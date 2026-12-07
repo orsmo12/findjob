@@ -438,4 +438,5 @@ def write_letter_v4(cv: str, job: dict, name: str, brief: dict | None = None, st
                          "own_letters": own_letters or [], "may_reuse": may_reuse}, {"recursion_limit": 25})
     pr = (out.get("need") or {}).get("projects") or []
     return {"text": out["text"], "lang": out.get("lang") or "English", "v": LETTER_V, "checked": bool(out.get("checked")),
-            "rounds": out.get("rounds") or 0, "projects": pr, "score": letter_score(out["text"], job, cv, pr)}
+            "rounds": out.get("rounds") or 0, "projects": pr, "score": letter_score(out["text"], job, cv, pr),
+            "parts": bool(out.get("parts"))}   # 7.12: כדי למדוד ב-user_diag בחלקים מול מכתב מלא

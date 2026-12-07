@@ -15,12 +15,7 @@ from agent_core.profile import normalize_answers, build_search_plan
 from scripts.insights import get
 
 
-# כמו cvMixed באפליקציה: שתי כותרות של חלקים באותה שורה = הקריאה של קורות החיים התערבבה
-_CV_HEADS = re.compile(r"\b(experience|education|skills|projects|summary|languages|military service|certifications)\b|ניסיון|השכלה|כישורים|פרויקטים|שירות צבאי|שפות", re.I)
-
-
-def cv_mixed(t) -> bool:
-    return any(len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2 for l in str(t or "").split("\n"))
+from agent_core.handoffs import cv_mixed   # noqa: E402  (עבר לשם 7.12: גם הסריקה משתמשת בזה)
 
 
 def age(p):
@@ -126,6 +121,10 @@ def main(idx=None, days=10):
         sc = [x["score"] for x in lt if x.get("score")]
         if sc:
             print(f"   6 הכללים (מכתבים חדשים, {len(sc)}): " + ", ".join(f"{k} {sum(bool(d.get(k)) for d in sc)}/{len(sc)}" for k in sc[0]))
+            for lab, grp in (("בחלקים", [x["score"] for x in lt if x.get("score") and x.get("parts")]),
+                             ("מלא או לפני הסימון (7.12)", [x["score"] for x in lt if x.get("score") and not x.get("parts")])):
+                if grp:
+                    print(f"     {lab} ({len(grp)}): " + ", ".join(f"{k} {sum(bool(d.get(k)) for d in grp)}/{len(grp)}" for k in grp[0]))
         from agent_core.agents.letter_graph import letter_why   # למה נכשל: קודים בלבד, בלי טקסט
         cards = {j["id"]: j.get("card") or {} for j in (get("jobs", select="id,card", user_id=f"eq.{uid}", letter="not.is.null") or [])}
         why = Counter(c for j in lrows if (j["letter"].get("v") or 0) >= LETTER_V

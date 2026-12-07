@@ -9,6 +9,7 @@ handoffs.py — משימות בין סוכנים (טבלת agent_tasks ב-Supaba
 והסוכנים חוזרים לעבודה הישנה, בלי משימות.
 """
 from __future__ import annotations
+import re
 from datetime import datetime, timezone
 
 from agent_core import activity as act
@@ -264,3 +265,19 @@ def report_bad_key(uid: str) -> None:
         return
     db.add_run(uid, "key_bad", "המפתח האישי שלך ל-AI לא עובד (פג תוקף או בוטל). בינתיים הסוכנים עובדים במכסה המשותפת. "
                "כדאי ליצור מפתח חדש ולהדביק אותו בהגדרות.", plan={"day": date.today().isoformat()})
+
+
+# כמו cvMixed באפליקציה: שתי כותרות של חלקים באותה שורה = הקריאה של קורות החיים התערבבה (שתי עמודות)
+_CV_HEADS = re.compile(r"\b(experience|education|skills|projects|summary|languages|military service|certifications)\b|ניסיון|השכלה|כישורים|פרויקטים|שירות צבאי|שפות", re.I)
+
+
+def cv_mixed(t) -> bool:
+    return any(len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2 for l in str(t or "").split("\n"))
+
+
+def cv_redo_push(cv_text: str, sent: dict | None) -> bool:
+    """התראה אחת למשתמש שקורות החיים שלו נשמרו מעורבבים (לפני שהקריאה השתפרה): "כדאי להעלות שוב".
+    sent = הזיכרון cv_redo. אחרי העלאה מחדש הטקסט משתנה, ואם שוב מעורבב — התראה חדשה."""
+    if not cv_mixed(cv_text):
+        return False
+    return (sent or {}).get("len") != len(cv_text or "")

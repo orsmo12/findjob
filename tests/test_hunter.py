@@ -293,3 +293,16 @@ def test_company_logo_and_site():
     assert H.logo_url("https://media.licdn.com/dms/image/x/company-logo_200_200/0?e=1") .startswith("https://media.licdn.com")
     assert H.logo_url("http://x/logo.png") == "" and H.logo_url(None) == "" and H.logo_url(float("nan")) == ""
     assert H.site_domain("https://www.wix.com/jobs") == "wix.com" and H.site_domain("https://il.linkedin.com/company/x") == ""
+
+
+def test_rerate_due_stops_after_blocked_twice():
+    """7.12: משרה ש-LinkedIn חסם את המודעה שלה פעמיים לא נבדקת שוב בכל סריקה (הסריקה חרגה מ-55 דק')."""
+    from agent_core.agents import hunter as Hm
+    assert Hm.rerate_due({}) and Hm.rerate_due(None) and Hm.rerate_due({"rr_tries": 1})
+    assert not Hm.rerate_due({"rr_tries": 2})
+    old = Hm.RERATE_MAX_TRIES
+    try:
+        Hm.RERATE_MAX_TRIES = 0          # מתג החזרה: בלי הגבלה
+        assert Hm.rerate_due({"rr_tries": 9})
+    finally:
+        Hm.RERATE_MAX_TRIES = old

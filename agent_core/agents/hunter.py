@@ -725,6 +725,16 @@ def fill_blocked(r: dict, plan: dict) -> bool:
 RATING_V = 8  # גרסת שיטת הדירוג. משרות שדורגו בגרסה ישנה מדורגות מחדש
 
 
+RERATE_MAX_TRIES = 2     # מתג חזרה (7.12): משרה ש-LinkedIn חסם את המודעה שלה פעמיים לא נבדקת שוב בכל סריקה (0 = בלי הגבלה)
+RERATE_SECONDS = 180     # מתג חזרה (7.12): עד 3 דקות דירוג מחדש למשתמש בכל סריקה
+
+
+def rerate_due(card: dict | None) -> bool:
+    """האם לנסות שוב לדרג משרה מהתור. משרה ששמרת או שעוד לא נוסתה — כן. נחסמה RERATE_MAX_TRIES פעמים — לא."""
+    c = card or {}
+    return not RERATE_MAX_TRIES or int(c.get("rr_tries") or 0) < RERATE_MAX_TRIES
+
+
 def rerate(card: dict, profile: dict, plan: dict, min_fit: float = 3.5) -> tuple[str, dict | None, str]:
     """דירוג מחדש של משרה שכבר בפיד ועוד לא החלטת עליה.
     מחזיר ("ok", כרטיס חדש, ""), ("filtered", None, סיבה) או ("later", None, סיבה)."""

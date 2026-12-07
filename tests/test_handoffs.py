@@ -144,3 +144,14 @@ def test_portfolio_joins_the_cv_once():
     assert H.with_portfolio("CV noa.design", a) == "CV noa.design"          # כבר כתוב
     assert H.with_portfolio("CV text", {}) == "CV text"
     assert H.cv_for("CV text", a).endswith("Portfolio: https://noa.design")
+
+
+def test_cv_redo_push_once_per_upload():
+    """7.12: קורות חיים שנשמרו מעורבבים → התראה אחת. אחרי העלאה מחדש (טקסט אחר) ועדיין מעורבב → שוב."""
+    from agent_core.handoffs import cv_redo_push, cv_mixed
+    mixed = "Dana\nExperience Education\nAcme 2020"
+    assert cv_mixed(mixed) and not cv_mixed("Dana\nExperience\nAcme\nEducation\nHIT")
+    assert cv_redo_push(mixed, None) and cv_redo_push(mixed, {})
+    assert not cv_redo_push(mixed, {"len": len(mixed)})
+    assert cv_redo_push(mixed + " x", {"len": len(mixed)})
+    assert not cv_redo_push("Dana\nExperience\nAcme", None) and not cv_redo_push("", None)

@@ -85,6 +85,15 @@ for u in users:
     except Exception as e:  # noqa: BLE001
         print(f"טעם אישי: {e}")
     skip_scan = False
+    try:   # קורות חיים שנשמרו מעורבבים: התראה אחת "כדאי להעלות שוב" (באפליקציה יש גם כרטיס)
+        if H.cv_redo_push(u["cv_text"], db.latest_plan(u["user_id"], "cv_redo")):
+            from agent_core import push as P
+            P.send(ustate.get("push"), {"title": "findjob", "tag": "cv-redo", "url": "/#profile",
+                                        "body": "כדאי להעלות שוב את קורות החיים. הקובץ נקרא בסדר לא נכון, ומאז שיפרנו את הקריאה. זה ישפר את המכתבים וההתאמות."})
+            db.save_memory(u["user_id"], "cv_redo", {"len": len(u["cv_text"] or ""), "at": datetime.now(timezone.utc).isoformat()})
+            print(f"{u['user_id'][:8]}: קורות חיים מעורבבים, נשלחה התראה")
+    except Exception as e:  # noqa: BLE001
+        print(f"קורות חיים מעורבבים: {type(e).__name__}")
     if not (os.environ.get("ONLY_USER") or "").strip():   # סריקה שהמשתמש הפעיל בעצמו לא מואטת
         try:
             from agent_core.handoffs import scan_mode, pending_jobs, days_away
@@ -108,11 +117,15 @@ for u in users:
             db.save_memory(u["user_id"], "assistant", {"prep_started": datetime.now(timezone.utc).isoformat()})
         act.start(u["user_id"])
         try:  # דורון: דירוג מחדש של משרות בפיד שדורגו בלי מודעה מלאה או בשיטה ישנה
-            todo = db.to_rerate(u["user_id"], RATING_V)[:12]
+            from agent_core.agents.hunter import rerate_due, RERATE_SECONDS
+            todo = [x for x in db.to_rerate(u["user_id"], RATING_V) if rerate_due(x.get("card"))][:12]
+            t_rr = time.time()
             if todo:
                 act.log("hunter", f"בודק שוב {len(todo)} משרות שמחכות לך: קורא את המודעה המלאה ומדרג מחדש")
             gone = []
             for row in todo:
+                if time.time() - t_rr > RERATE_SECONDS:   # מגבלת זמן: LinkedIn שחוסם ומכסה בגבול האריכו את הסריקה מעבר ל-55 דק' (5.12)
+                    act.log("hunter", "את שאר המשרות אבדוק שוב בסריקה הבאה."); break
                 c = row["card"]
                 saved = row.get("decision") == "save"
                 try:
@@ -128,6 +141,10 @@ for u in users:
                 elif st == "filtered":
                     db.update_job(u["user_id"], row["id"], {"decision": "filtered", "card": {**c, "filtered_why": why_}})
                     gone.append(f"{c['title']} ב-{c['co']}")
+                elif st == "later" and why_ == "עדיין אין מודעה מלאה":   # LinkedIn חסם: סופרים ניסיונות (rerate_due)
+                    db.update_job(u["user_id"], row["id"], {"card": {**c, "rr_tries": int(c.get("rr_tries") or 0) + 1}})
+            if todo:
+                print(f"{u['user_id'][:8]}: דירוג מחדש: {len(todo)} משרות, {int(time.time() - t_rr)} שנ'")
             from agent_core.agents.hunter import QUEUE_REFILTER, hands_on, off_field, is_post
             if QUEUE_REFILTER:   # סבב ב: כללי סינון חדשים חלים גם על משרות שכבר מחכות בתור (לא על משרות ששמרת)
                 for row in db.all_jobs(u["user_id"], days=30):
