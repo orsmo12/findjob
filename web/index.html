@@ -1241,9 +1241,10 @@ a.person>svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--ink3);s
 .kc:has(.kc-eds[open]) .kc-diff{display:none}   /* כשהרשימה פתוחה לא רואים את ההתאמה הראשונה פעמיים */
 .cv-page{background:#fff;border:1px solid var(--brd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.08);padding:18px 16px;margin:10px 0 12px;max-height:52vh;overflow:auto;font:12px/1.5 Arial,Helvetica,sans-serif;color:#111;text-align:start}
 .cv-page h1,#printRoot h1{font-size:17px;margin:0 0 4px}.cv-page h2,#printRoot h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid #999;margin:12px 0 5px;padding-bottom:2px}
-.cv-page p,#printRoot p{margin:0 0 3px}.cv-page ul,#printRoot ul{margin:0 0 5px;padding-inline-start:16px}
+.cv-page p,#printRoot p{margin:0 0 3px}.cv-page .cv-c,#printRoot .cv-c{color:#555;font-size:.92em;margin-bottom:8px}.cv-page .cv-r,#printRoot .cv-r{font-weight:700;margin-top:6px}
+.cv-fit{border:1px solid var(--brd);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}.cv-fit b{display:block;margin-bottom:4px}.cv-fit p{font-size:13.5px;color:var(--ink2);margin:0 0 10px}.cv-fit ul{font-size:12.5px;color:var(--ink2);margin:6px 0 10px;padding-inline-start:18px}.cv-fit .btn-block{margin-bottom:8px}.cv-page ul,#printRoot ul{margin:0 0 5px;padding-inline-start:16px}
 #printRoot{display:none}
-@media print{@page{size:A4;margin:16mm 15mm}body>*:not(#printRoot){display:none!important}body{background:#fff!important}
+@media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important}#printRoot{padding:16mm 15mm}#printRoot li,#printRoot p{break-inside:avoid}body>*:not(#printRoot){display:none!important}body{background:#fff!important}
   #printRoot{display:block!important;font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:#111}#printRoot h1{font-size:17pt}#printRoot h2{font-size:11pt}}
 
 .fit-fold{margin:10px 0;border:1px solid var(--glass-brd);border-radius:14px;background:var(--card);padding:10px 12px}
@@ -1378,6 +1379,52 @@ a.row{color:inherit;text-decoration:none}
 .stl{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin:4px 0 0}.stl span{width:0;display:flex;justify-content:center;white-space:nowrap}
 .stl span:first-child{justify-content:flex-start}.stl span:last-child{justify-content:flex-end}.stl .on{color:var(--sc);font-weight:700}
 .nxt{font-size:12.5px;color:var(--sc);font-weight:600;margin-top:8px;text-align:right}
+.linkish{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;font:inherit;cursor:pointer}
+/* כפתור השלב בראש חלון ההגשה (7.12): במקום בולט, בכל הלשוניות */
+.app-stage{flex:none;margin-inline-start:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:6px 10px 6px 12px;cursor:pointer}
+.app-stage svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+/* ═════ הפרופיל ברשימות (7.12) ═════ */
+.pv{padding:6px 2px 24px}
+.pv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 4px 16px}
+.pv-name{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 3px;line-height:1.2}
+.pv-top p{margin:0;font-size:14.5px;color:var(--ink2)}
+.pv-ed{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--brd);background:transparent;display:grid;place-items:center;color:var(--brand);cursor:pointer}
+.pv-ed svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.pv-know{background:#2F4858;color:#fff;border-radius:22px;padding:18px 18px 16px;margin-bottom:24px}
+.pv-kh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pv-kh b{font-size:15px;font-weight:500}.pv-kh .num{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.pv-bar{display:flex;gap:3px;height:8px;margin-bottom:7px}
+.pv-bar i{position:relative;overflow:hidden;border-radius:3px;background:rgba(255,255,255,.18)}
+.pv-bar u{position:absolute;inset-block:0;inset-inline-start:0;background:#7FD1B0}
+.pv-leg{display:flex;gap:3px;font-size:11.5px;color:rgba(255,255,255,.66);margin-bottom:14px}
+.pv-next{display:flex;align-items:center;gap:12px;width:100%;background:rgba(255,255,255,.09);border:0;border-radius:14px;padding:11px 13px;color:#fff;font:inherit;text-align:start;cursor:pointer}
+.pv-next span{flex:1;font-size:14px;line-height:1.35}.pv-next small{display:block;color:rgba(255,255,255,.7);font-size:12.5px;margin-top:1px}
+.pv-next em{font-style:normal;font-size:13px;font-weight:600;color:#1F3D33;background:#7FD1B0;border-radius:10px;padding:7px 11px}
+.pv-done{margin:0;font-size:13.5px;color:rgba(255,255,255,.78)}
+.pv-g{font-size:13.5px;font-weight:500;color:var(--ink2);margin:0 6px 8px}
+.pv-list{background:var(--card);border:1px solid var(--brd);border-radius:18px;margin-bottom:22px;overflow:hidden}
+.pv-row{display:flex;align-items:center;gap:13px;width:100%;border:0;background:none;padding:13px 14px;font:inherit;text-align:start;color:inherit;position:relative;cursor:pointer}
+.pv-row+.pv-row::before{content:"";position:absolute;top:0;inset-inline-start:59px;inset-inline-end:0;border-top:1px solid var(--brd)}
+.pv-row:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.pv-ic{width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--brand) 11%,transparent);color:var(--brand);display:grid;place-items:center;flex:none}
+.pv-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pv-tx{flex:1;min-width:0}.pv-tx b{display:block;font-size:15.5px;font-weight:500}
+.pv-tx span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-tx .pv-warn{color:#B8650F}
+.pv-row .chev{width:8px;height:8px;border-left:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);flex-shrink:0}
+.pv-faces{display:flex;flex:none}.pv-faces canvas{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--brand) 11%,#fff);border:2px solid var(--card);margin-inline-start:-9px}
+.pv-faces canvas:first-child{margin-inline-start:0}
+[data-theme=dark] .pv-know{background:#24333C}[data-theme=dark] .pv-tx .pv-warn{color:#E8A55A}
+.psec .row:first-child{margin-top:4px}
+.cv-redo{border:1px solid color-mix(in srgb,#E8912D 45%,transparent);background:color-mix(in srgb,#E8912D 9%,var(--card));border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.cv-redo h2{font-size:15.5px;font-weight:600;margin:0 0 4px}.cv-redo p{font-size:13.5px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
+.ref-list{list-style:none;margin:0;padding:0}.ref-list .person{gap:12px}
+.ref-n{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 11%,transparent)}
+.person .tx .ref-deg{display:inline-block;width:auto;font-size:11px;font-weight:600;color:var(--ink2);border:1px solid var(--brd);border-radius:6px;padding:0 5px;margin-inline-start:4px;vertical-align:1px}
+.ref-seg{display:flex;gap:4px;background:color-mix(in srgb,var(--brand) 8%,transparent);border-radius:12px;padding:3px;margin-bottom:8px}
+.ref-seg button{flex:1;border:0;background:none;border-radius:9px;padding:7px 4px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
+.ref-seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ref-add{margin-top:14px}.ref-add label{display:block;font-size:13.5px;font-weight:500;margin-bottom:6px}.ref-add input{flex:1;min-width:0}.ref-add .card-sub{display:block;margin-top:6px}
 
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -2530,6 +2577,9 @@ function renderHome(){
   const shown=steps.slice(0,5);
   $('homeScroll').innerHTML=`
     <div class="greet"><h2 class="greet-h">${hi}, ${escB(prof().first)}</h2><p>${escB(date)}</p></div>
+    ${prof().cv&&typeof cvMixed==='function'&&cvMixed(prof().cv)?`<section class="cv-redo" aria-labelledby="cvRedoH"><h2 id="cvRedoH">כדאי להעלות שוב את קורות החיים</h2>
+      <p>הקובץ שלך נקרא בסדר לא נכון, כנראה בגלל עמודות. מאז שיפרנו את הקריאה. העלאה מחדש תשפר את המכתבים ואת ההתאמות למשרות, וזה לוקח דקה.</p>
+      <label for="cvFile" class="btn btn-primary btn-sm">להעלות קובץ</label></section>`:''}
     ${REAL?(FEEDD&&FEEDD.generated_at&&CLOUDM?'':`<div class="notice">${FEEDD&&FEEDD.generated_at?`המשרות אמיתיות, מהחיפוש של ${N('hunter')} ${escB(feedWhen())}.`:prof().cv?`${N('hunter')} יחפש לך משרות בסריקה הקרובה (07:00 או 15:00).`:`כדי ש${N('hunter')} יתחיל לחפש, צריך קורות חיים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('profile')">להעלאה</button>`} ${CLOUDM?'':'מסכי LinkedIn וההכנה לראיונות עוד מציגים דוגמאות.'}</div>`):prof().key?'':`<div class="notice">מוצגות דוגמאות עד שתחבר את הסוכנים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('settings')">לחיבור</button></div>`}
     ${shaiBrief()||oldBrief(brief)}
     <section class="next glass" aria-labelledby="nxH"><div class="next-h"><h2 id="nxH">הצעדים הבאים</h2>${steps.length>5?`<span>5 מתוך ${steps.length}</span>`:''}</div>
@@ -2644,8 +2694,14 @@ function decide(kind){
   save();lastAct={id,kind};
   setTimeout(()=>{busy=false;renderJobs();syncChrome()},340);
   if(kind==='save') toast(`${j.co} נשמרה בהגשות`,{undo:undoLast});
-  else toast('למה זה לא מתאים?',{undo:undoLast,ms:6500,chips:whyChips(id,j,'',t=>t==='לא עומד בדרישות'?askReq(id,j):toast('הבנתי. אציג פחות משרות כאלה'))});
+  else toast('למה זה לא מתאים?',{undo:undoLast,ms:6500,chips:[{t:'המשרה נסגרה',fn:()=>jobClosedSkip(id)},...whyChips(id,j,'',t=>t==='לא עומד בדרישות'?askReq(id,j):toast('הבנתי. אציג פחות משרות כאלה'))]});
 }
+/* "המשרה נסגרה" בדילוג: לא סיבה שמלמדת טעם. רק מסמנים סגורה (גם בענן, כדי שהסוכנים לא יעבדו עליה) */
+function jobClosedDeck(id){if(queue()[0]!==id)return;const j=JOBS[id],card=$('deck').querySelector(`.jcard[data-id="${id}"]`);
+  if(card){card.classList.add('fly');card.style.transform='translateX(-130%) rotate(-14deg)';card.style.opacity='0'}
+  busy=true;jobClosedSkip(id);lastAct=null;setTimeout(()=>{busy=false;renderJobs();syncChrome()},340)}
+function jobClosedSkip(id){const j=JOBS[id];if(!j)return;track('job_closed_skip');j.closed_at=new Date().toISOString();S.decisions[id]=S.decisions[id]||'skip';
+  save();closeInCloud(id,j.closed_at);toast('סימנתי שהמשרה נסגרה')}
 /* סיבות לדילוג ולהסרה מההגשות (אותה רשימה). "אחר…" = טקסט חופשי קצר. נשמר בענן: דורון לומד מזה (agent_core/taste.py) */
 const WHY=['לא עומד בדרישות','בכירה מדי','לא התחום שלי','מיקום','החברה','לא מעניין'];
 function skipWhy(id,j,t,x,from){S.skipReasons[id]=t;S.skip=S.skip||{};
@@ -2678,7 +2734,8 @@ function openJobInfo(id){
     ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
     ${CLOUDM?`<button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="askAboutJob('${id}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
     <div class="field" style="margin-top:14px"><label for="jNote">הערה שלך למשרה</label><input id="jNote" value="${escB((S.jnotes||{})[id]||'')}" placeholder="למשל: יש לי מכר שם, לשאול על משמרות" onchange="S.jnotes=S.jnotes||{};S.jnotes['${id}']=this.value.trim();save()"></div>
-    ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>`:''}`);
+    ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeSheet();jobClosedDeck('${id}')">המשרה כבר נסגרה למועמדים</button>`:''}`);
 }
 
 /* ═════════ כיוון טקסט בכל המסכים: עברית או טקסט משולב — מימין לשמאל; אנגלית — משמאל לימין ═════════ */
@@ -2855,7 +2912,7 @@ function snoozeAsk(id){const a=appOf(id);a.snooze=new Date(Date.now()+7*DAY).toI
 function appHead(a,j){if(a.status==='saved')return askHtml(a);   // שמרתי / מכתב מוכן / פתח והגש — בערכת ההגשה, לא בפרטים
   const act=['screening','task','interview'].includes(a.status)?`<button class="btn btn-primary btn-block" onclick="${REAL?`closeSheet();openPrep('${a.jobId}')`:`appTab='prep';paintAppTab('${a.id}')`}">להכנה עם ${escB(N('coach'))}</button>`
     :a.status==='offer'&&CLOUDM?`<button class="btn btn-primary btn-block" onclick="askAboutJob('${a.jobId}')">בדיקת ההצעה עם ${escB(N('assistant'))}</button>`:'';
-  return`<div class="app-head"><div><span class="status st-${a.status}">${stLabel(a)}</span></div><p class="app-now">${escB(nowTxt(a))}</p>${act}${askHtml(a)}</div>`}
+  return`<div class="app-head"><p class="app-now">${escB(nowTxt(a))}</p>${act}${askHtml(a)}</div>`}
 const STEP_TXT={saved:'נשמרה',applied:'הוגשה',screening:'שיחה ראשונה',task:'מטלה או מבחן',interview:'ראיון',offer:'הצעה',accepted:'התקבלתי',rejected:'לא ממשיכים',ghosted:'אין מענה',withdrew:'ויתרתי',closed:'המשרה נסגרה'};
 const AG_EV=[['brief','researcher','חקירה על החברה'],['tailor','linkedin','התאמת קורות חיים'],['letter','assistant','כתיבת מכתב פנייה']];
 let tlAll=false,tlQ=[];
@@ -2891,7 +2948,8 @@ function openApp(id,tab){
   appTab=tab==='prep'&&!hasPrep?'details':(tab||(a.status==='saved'?'letter':'details'));   // משרה שעוד לא הוגשה נפתחת בערכת ההגשה
   const j=JOBS[a.jobId];
   const tabs=[['details','פרטים'],['letter','ערכת הגשה'],['ref','קשרים'],...(hasPrep?[['prep',a.status==='interview'?'הכנה':'סינון']]:[])];
-  openSheet(`<div style="display:flex;gap:13px;align-items:center">${logo(j)}<div style="min-width:0"><h3 id="sheetTitle" dir="${dirOf(j.title)||'auto'}" style="text-align:right">${escB(j.title)}</h3><div class="sheet-sub">${escB(j.co)} · ${escB(j.loc)}</div></div></div>
+  openSheet(`<div style="display:flex;gap:13px;align-items:center">${logo(j)}<div style="min-width:0"><h3 id="sheetTitle" dir="${dirOf(j.title)||'auto'}" style="text-align:right">${escB(j.title)}</h3><div class="sheet-sub">${escB(j.co)} · ${escB(j.loc)}</div></div>
+      <button class="status st-${a.status} app-stage" onclick="openStatus('${id}')" aria-label="שלב: ${stLabel(a)}. לשינוי">${stLabel(a)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" id="tab-${k}" aria-selected="${appTab===k}" onclick="appTab='${k}';paintAppTab('${id}')">${l}</button>`).join('')}</div>
     <div id="appTab" role="tabpanel"></div>`);
   paintAppTab(id);
@@ -2904,7 +2962,6 @@ function paintAppTab(id){
     const fu=followDue(a);
     el.innerHTML=`${appHead(a,j)}${(S.jnotes||{})[a.jobId]?`<p class="j-note"><b>ההערה שלך:</b> ${escB(S.jnotes[a.jobId])}</p>`:''}${fitFold(j,a.jobId)}${timelineHtml(a,j)}
       <details class="s-sec app-more"><summary>פרטים</summary><div class="s-sec" style="margin-top:12px">
-        <div class="kv"><span>שלב</span><button class="status st-${a.status}" onclick="openStatus('${id}')">${STATUSES[a.status]} · שינוי</button></div>
         <div class="kv"><span>${a.status==='saved'?'נשמרה':'הוגשה'}</span><b>${agoTxt(daysSince(a.date))}</b></div>
         ${a.iv?`<div class="kv"><span>ראיון</span><b>${escB(a.iv)}</b></div>`:''}
         <div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div>
@@ -2921,7 +2978,7 @@ function paintAppTab(id){
       <div class="s-sec"><a class="btn btn-ghost btn-block ext" href="${j.url||LI_URL+'jobs/'}" target="_blank" rel="noopener">פתח את המשרה${ICO.open}</a>
         ${CLOUDM?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="askAboutJob('${a.jobId}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
         </div></details>
-      <div class="app-foot">${CLOUDM&&!CLOSED.includes(a.status)&&a.status!=='saved'?`<button class="btn btn-ghost" onclick="openMail('${id}')">הדבקת מייל מהחברה</button>`:''}<button class="btn btn-ghost" onclick="openStatus('${id}')">שינוי שלב</button><button class="btn btn-ghost" style="color:var(--rose)" onclick="closeSheet();removeApp('${id}')">הסרה</button></div>`;
+      <div class="app-foot">${CLOUDM&&!CLOSED.includes(a.status)&&a.status!=='saved'?`<button class="btn btn-ghost" onclick="openMail('${id}')">הדבקת מייל מהחברה</button>`:''}<button class="btn btn-ghost" style="color:var(--rose)" onclick="closeSheet();removeApp('${id}')">הסרה</button></div>`;
     tlFaces();
   }else if(appTab==='letter'){
     el.innerHTML=kitTabHtml(a,j,id);
@@ -3070,18 +3127,42 @@ function tailorHtml(j){
 }
 /* קשרים: חיפושים מוכנים ב-LinkedIn. החיפוש וההודעה נעשים בחשבון שלך, על ידך */
 const SCHOOLS=['HIT','Technion','Tel Aviv University','Hebrew University','Bar-Ilan','Ben-Gurion','Reichman','Ariel University','Afeka','Open University','University of Haifa','Shenkar','Ruppin','Sapir','Azrieli','Jerusalem College of Technology'];
-function refHtml(j,id){
-  const cv=prof().cv||'',school=SCHOOLS.find(s=>cv.toLowerCase().includes(s.toLowerCase()));
-  const role=(j.title.match(/frontend|backend|full.?stack|data|machine learning|ml|ai|qa|devops|mobile|software/i)||['software'])[0];
-  const rows=[school&&{t:`בוגרי ${school} ב-${j.co}`,s:'קשר משותף מקל לפתוח שיחה',q:`${j.co} ${school}`},
-    {t:`מפתחים ב-${j.co}`,s:`אנשי ${role} מהצוות שתעבוד איתו`,q:`${j.co} ${role}`},
-    {t:`גיוס ב-${j.co}`,s:'מגייסים ורכזי גיוס',q:`${j.co} recruiter`}].filter(Boolean);
-  const note=`היי, ראיתי שאתה ב-${j.co}. אני ${prof().first||''}${school?`, סטודנט ב-${school}`:''}, ומתעניין במשרת ה-${nb(j.title)}. אשמח לשמוע ממך כמה מילים על הצוות, ואם זה מתאים, גם להמלצה. תודה!`;
-  return`<p style="font-size:13.5px;color:var(--ink2);margin:12px 0 8px">המלצה מבפנים מקפיצה מועמדות. אלה חיפושים מוכנים ב-LinkedIn. אתה פותח, בוחר עם מי לדבר ושולח בעצמך.</p>
-    ${rows.map(r=>`<a class="person ext" href="${liSearch(r.q)}" target="_blank" rel="noopener">${pav(r.t)}<div class="tx"><b dir="auto">${escB(r.t)}</b><span>${escB(r.s)}</span></div>${ICO.open}</a>`).join('')}
-    <div class="s-sec"><h4>הודעה לדוגמה</h4><label for="refNote" class="vh">הודעה</label><textarea class="textbox" id="refNote" rows="5">${esc(note)}</textarea>
-    <button class="btn btn-ghost btn-block" onclick="copyText($('refNote').value,'ההודעה הועתקה')">${ICO.copy}העתק</button></div>`;
-}
+/* קשרים (7.12, משוב של לירן): לפי סדר עדיפות, עם דרגת הקשר כמו ב-LinkedIn. כל שורה פותחת חיפוש מסונן; אין גישה לחשבון שלך,
+   אז אין כאן שמות או מספרים. ההודעה משתנה לפי סוג הקשר, ו"משהו שלי להוסיף" נשמר לכל ההודעות הבאות */
+const liNet=(q,n)=>liSearch(q)+(n?'&network='+encodeURIComponent(JSON.stringify([n])):'');
+function refSchool(){const cv=prof().cv||'';return SCHOOLS.find(s=>cv.toLowerCase().includes(s.toLowerCase()))}
+function refRows(j){const school=refSchool(),role=(j.title.match(/frontend|backend|full.?stack|data|machine learning|ml|ai|qa|devops|mobile|software|mechanical|design|ux|ui/i)||['software'])[0];
+  return[{k:'direct',deg:'1st',t:`קשרים ישירים שלך ב-${j.co}`,s:'הכי קל לבקש מהם המלצה',u:liNet(j.co,'F')},
+    {k:'mutual',deg:'2nd',t:`חברים של חברים ב-${j.co}`,s:'חבר משותף יכול להכיר ביניכם',u:liNet(j.co,'S')},
+    school&&{k:'cold',t:`בוגרי ${school} ב-${j.co}`,s:'רקע משותף מקל לפתוח שיחה',u:liSearch(`${j.co} ${school}`)},
+    {k:'cold',t:`אנשי ${role} ב-${j.co}`,s:'מהצוות שתעבוד איתו',u:liSearch(`${j.co} ${role}`)},
+    {k:'cold',t:`גיוס ב-${j.co}`,s:'מגייסים ורכזי גיוס',u:liSearch(`${j.co} recruiter`)}].filter(Boolean)}
+/* משפט על עצמך בלי לשון זכר או נקבה (אין לנו את זה בפרופיל) */
+function refMe(){const a=ans(),st=String(a.status||'')+' '+String(a.study||''),school=refSchool();
+  return /סטודנט|לומד/.test(st)?(school?`אני בשלבי סיום התואר ב-${school}`:'אני בשלבי סיום התואר'):/בוגר|סיימתי/.test(st)?(school?`סיימתי תואר ב-${school}`:'סיימתי לאחרונה את התואר')
+    :/ג׳וניור|ג'וניור/.test(st)?'יש לי ניסיון של עד שנתיים בתחום':'אני בחיפוש אחרי התפקיד הבא שלי'}
+function refMsg(j,k){const add=(S.refAdd||'').trim(),me=refMe(),hi=prof().first?`היי, נעים מאוד. אני ${prof().first}.`:'היי, נעים מאוד.',
+    ask=`אשמח לשמוע ממך כמה מילים על הצוות${k==='cold'?' ועל העבודה שם':', ואם זה מתאים, גם להמלצה'}. תודה!`,mine=add?(/[.!?]$/.test(add)?add:add+'.')+' ':'';
+  return k==='direct'?`היי! ראיתי את משרת ה-${nb(j.title)} ב-${j.co} ואני רוצה להגיש מועמדות. ${me}. ${mine}${ask}`
+    :k==='mutual'?`${hi} ראיתי שיש לנו חבר משותף, [שם החבר]. ${me}, וראיתי את משרת ה-${nb(j.title)} ב-${j.co}. ${mine}${ask}`
+    :`${hi} ${me}, וראיתי את משרת ה-${nb(j.title)} ב-${j.co}. ${mine}${ask}`}
+const REF_K=[['direct','קשר ישיר'],['mutual','חבר של חבר'],['cold','לא מכירים']];
+function refHtml(j,id){const k=S.refKind||'direct';
+  return`<p style="font-size:13.5px;color:var(--ink2);margin:12px 0 8px">המלצה מבפנים מקפיצה מועמדות. מתחילים מלמעלה: חיפושים מוכנים ב-LinkedIn, ואתה בוחר עם מי לדבר ושולח בעצמך.</p>
+    <ol class="ref-list">${refRows(j).map((r,i)=>`<li><a class="person ext" href="${r.u}" target="_blank" rel="noopener" onclick="refPick('${r.k}','${id}')"><span class="ref-n num" aria-hidden="true">${i+1}</span><div class="tx"><b dir="auto">${escB(r.t)}${r.deg?` <span class="ref-deg" dir="ltr">${r.deg}</span>`:''}</b><span>${escB(r.s)}</span></div>${ICO.open}</a></li>`).join('')}</ol>
+    <div class="s-sec"><h4>הודעה לשליחה</h4>
+    <div class="ref-seg" role="radiogroup" aria-label="למי ההודעה">${REF_K.map(([v,l])=>`<button role="radio" aria-checked="${k===v}" class="${k===v?'on':''}" onclick="refPick('${v}','${id}')">${l}</button>`).join('')}</div>
+    <label for="refNote" class="vh">הודעה</label><textarea class="textbox" id="refNote" rows="6" data-gen="${escB(refMsg(j,k))}">${esc(refMsg(j,k))}</textarea>
+    <button class="btn btn-ghost btn-block" onclick="refCopy('${id}')">${ICO.copy}העתק</button>
+    <div class="ref-add"><label for="refAdd">משהו שלי להוסיף לכל ההודעות</label>
+      <div style="display:flex;gap:8px"><input id="refAdd" value="${escB(S.refAdd||'')}" placeholder="למשל: אני משרת במילואים כקצין לוגיסטיקה" maxlength="160"><button class="btn btn-sm btn-ghost" onclick="refSaveAdd($('refAdd').value,'${id}')">שמירה</button></div>
+      <span class="card-sub">נכנס להודעות הבאות לכל המשרות. אפשר לשנות או למחוק בכל זמן.</span></div></div>`}
+function refPick(k,id){S.refKind=k;save();const a=appOf(id),el=$('appTab');if(a&&el&&appTab==='ref')el.innerHTML=refHtml(JOBS[a.jobId],id)}
+function refSaveAdd(v,id){S.refAdd=String(v||'').trim().slice(0,160);save();track('ref_add');refPick(S.refKind||'direct',id);toast(S.refAdd?'נשמר. ייכנס לכל ההודעות הבאות':'התוספת נמחקה')}
+/* העתקה: אם הוספת משפט משלך להודעה — שואלים אם לשמור אותו להבא */
+function refSentNew(txt,gen){const sp=t=>String(t).split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean),g=new Set(sp(gen));return sp(txt).filter(x=>!g.has(x)&&!/\[שם החבר\]/.test(x)).join(' ')}
+function refCopy(id){const el=$('refNote');copyText(el.value,'ההודעה הועתקה');track('ref_copy');
+  const n=refSentNew(el.value,el.dataset.gen);if(n&&n.length>8&&n!==S.refAdd&&n.length<=160)setTimeout(()=>toast('לשמור את מה שהוספת גם להודעות הבאות?',{ms:7000,chips:[{t:'כן, לשמור',fn:()=>refSaveAdd(n,id)},{t:'רק הפעם',fn:()=>{}}]}),900)}
 
 /* LinkedIn אמיתי: פוסטים מהשבוע (קובי), שיפורי פרופיל מה-PDF שלך (מאיה), טיוטת פוסט שבועית */
 function renderLinkedInReal(){
@@ -3347,32 +3428,116 @@ function tailorLink(j,id){const n=((j.tailor||{}).edits||[]).length;if(!n)return
   return `<button class="row-link" onclick="openApp('${id}','letter')"><span>קורות חיים למשרה: ${n} התאמות של ${escB(N('linkedin'))}</span><span aria-hidden="true">‹</span></button>`}
 /* PDF למשרה: קורות החיים עם ההתאמות שסומנו. נבנה בדפדפן (בלי שרת ובלי AI), ולכן מהיר: חלון הדפסה → "שמירה כ-PDF" */
 function cvWithEdits(cv,edits){let out=String(cv||''),miss=0;for(const e of edits){if(e.before&&out.includes(e.before))out=out.replace(e.before,e.after);else miss++}return{text:out,miss}}
-function cvHtml(text){const L=String(text).split('\n');let h='',ul=false;const close=()=>{if(ul){h+='</ul>';ul=false}};
-  L.forEach((r,i)=>{const x=r.trim();if(!x){close();return}
-    if(i===0||(!h&&x)){h+=`<h1>${escB(x)}</h1>`;return}
-    if(/^[A-Z][A-Z &/]{3,}:?$/.test(x)||/^[א-ת ]{3,20}:$/.test(x)){close();h+=`<h2>${escB(x.replace(/:$/,''))}</h2>`;return}
-    if(/^[-•*·]\s+/.test(x)){if(!ul){h+='<ul>';ul=true}h+=`<li>${escB(x.replace(/^[-•*·]\s+/,''))}</li>`;return}
-    close();h+=`<p>${escB(x)}</p>`});close();return h}
+/* CVPDF-START: קורות חיים כבלוקים (שם, פרטי קשר, כותרת, תפקיד, תבליט, פסקה) ופריסה לעמוד A4. בדיקה: tests/test_cv_pdf.py */
+const CV_H=/^(professional |work |technical |personal |academic |key |selected )?(summary|profile|about( me)?|experiences?|education|skills|projects?|military( service)?|languages|certifications|courses|awards|volunteering|publications|additional information)\s*:?$/i;
+const CV_HH=/^(תקציר|פרופיל|ניסיון( תעסוקתי| מקצועי)?|השכלה|כישורים|פרויקטים|שירות צבאי|שפות|קורסים|התנדבות)\s*:?$/;
+const CV_BUL=/^[-•*·●▪◦‣■►➢–]\s+/;
+/* שורות שהקובץ המקורי שבר באמצע משפט מתחברות בחזרה (לירן, 29.11: חצאי שורות ב-PDF) */
+function cvBlocks(text){const out=[];let last=null,lastLen=0;
+  const L=String(text||'').split('\n').map(x=>x.replace(/\s+([,.;:)])/g,'$1').replace(/\(\s+/g,'(').replace(/\s{2,}/g,' ').trim());
+  const cont=(prev,x)=>/^[a-z(]/.test(x)||/[,(&/\-–]$|\b(and|or|of|in|with|for|the|to|a|an|on|at|by|as|using|including|from)$/i.test(prev)||(lastLen>=60&&!/[.!?:]$/.test(prev)&&!/^[A-Z][\w &/+.#-]{1,30}:\s/.test(x));
+  for(const x of L){
+    if(!x){last=null;continue}
+    if(!out.length){out.push({t:'name',x});lastLen=0;continue}
+    if(out.length===1&&/@|\d[\d\s-]{6,}|linkedin|github|\|/i.test(x)){out.push(last={t:'contact',x});lastLen=x.length;continue}
+    if(x.length<45&&(CV_H.test(x)||CV_HH.test(x)||/^[A-Z][A-Z &/]{3,}:?$/.test(x))){out.push({t:'h',x:x.replace(/:$/,'')});last=null;continue}
+    const b=CV_BUL.test(x);
+    if(!b&&last&&cont(last.x,x)){last.x+=' '+x;lastLen=x.length;continue}
+    if(b)out.push(last={t:'li',x:x.replace(CV_BUL,'')});
+    else out.push(last={t:x.length<110&&(/ \| /.test(x)||/\b(19|20)\d\d\s*[-–]\s*((19|20)\d\d|present|now|current|היום|כיום)/i.test(x))?'role':'p',x});
+    lastLen=x.length}
+  return out}
+function cvHtml(text){let h='',ul=false;const close=()=>{if(ul){h+='</ul>';ul=false}};
+  for(const b of cvBlocks(text)){if(b.t==='li'){if(!ul){h+='<ul>';ul=true}h+=`<li>${escB(b.x)}</li>`;continue}close();
+    h+=b.t==='name'?`<h1>${escB(b.x)}</h1>`:b.t==='h'?`<h2>${escB(b.x)}</h2>`:`<p${b.t==='contact'?' class="cv-c"':b.t==='role'?' class="cv-r"':''}>${escB(b.x)}</p>`}
+  close();return h}
+/* רמות צפיפות: קודם מרווח רגיל, ואז פחות רווח ושוליים. הגופן לא יורד מתחת ל-10 */
+const CV_LV=[{s:10.5,lh:1.32,m:50,g:9},{s:10.25,lh:1.25,m:42,g:7},{s:10,lh:1.2,m:36,g:5}];
+/* פריסה בלי ציור: מחזירה עמודים של פעולות (טקסט/קו). f={r,b} עם widthOfTextAtSize, כמו גופן של pdf-lib */
+function cvLayout(B,f,lv,letter){const W=595.28,H=841.89,m=lv.m,cw=W-2*m,s=lv.s,pages=[[]];let y=H-m;
+  const op=o=>pages[pages.length-1].push(o),need=h=>{if(y-h<m){pages.push([]);y=H-m}};
+  const wrap=(t,font,size,w)=>{const o=[];let cur='';for(const wd of String(t).split(' ')){const tr=cur?cur+' '+wd:wd;if(cur&&font.widthOfTextAtSize(tr,size)>w){o.push(cur);cur=wd}else cur=tr}if(cur)o.push(cur);return o};
+  const put=(t,font,size,x,w,c)=>{for(const l of wrap(t,font,size,w)){need(size*lv.lh);y-=size*lv.lh;op({t:l,x,y:y+size*(lv.lh-1)/2,size,font,c})}};
+  B.forEach((b,i)=>{
+    if(b.t==='name'){put(b.x,f.b,s*1.75,m,cw,'ink');y-=3}
+    else if(b.t==='contact'){put(b.x,f.r,s*.9,m,cw,'mute');y-=letter?s*1.6:lv.g*.6}
+    else if(b.t==='h'){y-=i>2?lv.g:0;need(s*1.1*lv.lh+4+s*lv.lh*2);put(b.x,f.b,s*1.1,m,cw,'brand');y-=2;op({line:1,x1:m,x2:W-m,y});y-=4}
+    else if(b.t==='role'){y-=lv.g*.45;put(b.x,f.b,s,m,cw,'ink')}
+    else if(b.t==='li'){const n0=pages.length,k0=pages[n0-1].length;put(b.x,f.r,s,m+12,cw-12,'ink');   // התבליט בגובה השורה הראשונה, גם אם עברה לעמוד הבא
+      const pg=pages[n0-1].length>k0?pages[n0-1]:pages[n0],o=pg[pg===pages[n0-1]?k0:0];pg.push({t:'•',x:m+2,y:o.y,size:s,font:f.r,c:'ink'})}
+    else{put(b.x,f.r,s,m,cw,'ink');if(letter)y-=s*.8}});
+  return pages}
+const cvWin=t=>String(t).replace(/[●▪◦‣■►➢]/g,'•').replace(/[‎‏‪-‮]/g,'').replace(/[^\x20-\x7E -ÿ•–—‘’“”…€™]/g,'').replace(/ {2,}/g,' ');   // מה שגופן Helvetica יודע לכתוב
+/* PDF אמיתי (pdf-lib): בלי כתובת האתר, תאריך ו"עמוד 1 מתוך 2" שהדפדפן מוסיף בהדפסה. maxPages: אם לא נכנס — מחזיר כמה שורות עודפות */
+async function cvPdfBytes(L,B,lv,maxPages,letter,title){const doc=await L.PDFDocument.create(),f={r:await doc.embedFont(L.StandardFonts.Helvetica),b:await doc.embedFont(L.StandardFonts.HelveticaBold)};
+  const pages=cvLayout(B.map(b=>({...b,x:cvWin(b.x)})),f,lv,letter);
+  if(maxPages&&pages.length>maxPages)return{over:pages.slice(maxPages).reduce((a,p)=>a+p.filter(o=>o.t&&o.t!=='•').length,0),pages:pages.length};
+  doc.setTitle(cvWin(title||''));doc.setCreator('');doc.setProducer('');
+  const C={ink:L.rgb(.07,.07,.07),mute:L.rgb(.33,.37,.4),brand:L.rgb(.184,.282,.345)};
+  for(const ops of pages){const pg=doc.addPage([595.28,841.89]);for(const o of ops)o.line?pg.drawLine({start:{x:o.x1,y:o.y},end:{x:o.x2,y:o.y},thickness:.6,color:L.rgb(.75,.78,.8)}):pg.drawText(o.t,{x:o.x,y:o.y,size:o.size,font:o.font,color:C[o.c]})}
+  return{bytes:await doc.save(),pages:pages.length}}
+/* קודם מנסים עמוד אחד בכל רמות הצפיפות. two: המשתמש בחר שני עמודים */
+async function cvFit(L,B,letter,title,two){for(const lv of CV_LV){const r=await cvPdfBytes(L,B,lv,two?2:1,letter,title);if(r.bytes)return r}
+  return two?cvPdfBytes(L,B,CV_LV[0],0,letter,title):cvPdfBytes(L,B,CV_LV[CV_LV.length-1],1,letter,title)}
+/* CVPDF-END */
 /* התאמות שלא מוחקות כלום: גם הצעות ישנות (לפני הבדיקה בשרת) לא מוצגות אם נעלמו מהן כלים, מספרים או שמות */
 function lostTerms(b,a){const first=new Set([...String(b).matchAll(/(?:^|[.:;•\-–]\s*)([A-Za-z]+)/g)].map(m=>m[1])),low=String(a).toLowerCase();
   return [...new Set((String(b).match(/[A-Za-z0-9][A-Za-z0-9+#./-]*/g)||[]).filter(w=>/[A-Z0-9]/.test(w)&&!first.has(w)).map(w=>w.replace(/[.,]+$/,'')))].filter(w=>w&&!low.includes(w.toLowerCase()))}
 function tailorEdits(j){return (((j||{}).tailor||{}).edits||[]).filter(e=>!lostTerms(e.before,e.after).length)}
 /* PDF למשרה: תצוגה מקדימה במקום (מיידית, בלי שרת ובלי AI), ואז "שמירה כ-PDF" מאותו מסך. בלי חלון או לשונית חדשה */
 function cvPreview(jobId,appId){const j=JOBS[jobId]||{},on=new Set(((S.tailorOn||{})[jobId])||[]),ed=tailorEdits(j).filter((_,x)=>on.has(x));
-  const {text,miss}=cvWithEdits(cvFor(j),ed),rtl=/[֐-׿]/.test(text.slice(0,400));track('cv_pdf');
-  window.__cvDoc={html:cvHtml(text),rtl,title:`${cvFacts(cvEnOr(prof())).full_en||prof().name||'CV'} - CV - ${j.co||''}`.trim()};
+  const own=((S.cvOwn||{})[jobId])||'',{text,miss}=own?{text:own,miss:0}:cvWithEdits(cvFor(j),ed),rtl=/[֐-׿]/.test(text.slice(0,400));track('cv_pdf');
+  window.__cvDoc={html:cvHtml(text),blocks:cvBlocks(text),text,jobId,appId,kind:'cv',rtl,title:`${cvFacts(cvEnOr(prof())).full_en||prof().name||'CV'} - CV - ${j.co||''}`.trim().replace(/[\\/:*?"<>|]/g,'')};
   openSheet(`<h3 id="sheetTitle">קורות חיים ל-${escB(j.co||'')}</h3>
-    <div class="sheet-sub">${ed.length?`עם ${ed.length} התאמות של ${escB(N('linkedin'))}`:'כמו בפרופיל'}${miss?` · ${miss} לא נכנסו כי הטקסט בקורות החיים השתנה`:''}</div>
+    <div class="sheet-sub">${own?`הגרסה שערכת למשרה הזו · <button class="linkish" onclick="delete S.cvOwn['${jobId}'];save();cvPreview('${jobId}','${appId}')">לחזור לקורות החיים מהפרופיל</button>`:ed.length?`עם ${ed.length} התאמות של ${escB(N('linkedin'))}`:'כמו בפרופיל'}${miss?` · ${miss} לא נכנסו כי הטקסט בקורות החיים השתנה`:''}</div>
     <div class="cv-page" dir="${rtl?'rtl':'ltr'}">${window.__cvDoc.html}</div>
-    <div class="duo"><button class="btn btn-ghost" onclick="openApp('${appId}','letter')">חזרה</button><button class="btn btn-primary" onclick="cvPrint(this)">שמירה כ-PDF</button></div>
-    <p class="card-sub" style="margin-top:8px">בחלון ההדפסה בוחרים "שמירה כ-PDF". הקובץ נשמר בשם ${escB(window.__cvDoc.title)}.</p>`)}
+    <div class="duo"><button class="btn btn-ghost" onclick="openApp('${appId}','letter')">חזרה</button><button class="btn btn-primary" onclick="cvSave(this)">שמירה כ-PDF</button></div>
+    <div id="cvFitBox" aria-live="polite"></div>
+    <p class="card-sub" style="margin-top:8px">${rtl?'בחלון ההדפסה בוחרים "שמירה כ-PDF". ':''}הקובץ נשמר בשם ${escB(window.__cvDoc.title)}.</p>`)}
 function cvCopy(jobId){const j=JOBS[jobId]||{},on=new Set(((S.tailorOn||{})[jobId])||[]);track('cv_copy');
   copyText(cvWithEdits(cvFor(j),tailorEdits(j).filter((_,x)=>on.has(x))).text,on.size?'קורות החיים הועתקו, עם ההתאמות שסימנת':'קורות החיים הועתקו')}
 /* מכתב כ-PDF: שם ופרטי קשר בראש הדף, ואז המכתב. אותו מנגנון הדפסה כמו קורות החיים */
 function letterPrint(btn,jobId){const j=JOBS[jobId]||{},d=kitData(),t=($('letterBox')||{}).value||'';if(!t.trim())return;track('letter_pdf');
   const head=[d.email,d.phone,d.linkedin].filter(Boolean).map(escB).join(' · ');
   window.__cvDoc={html:`<div class="lp"><h1>${escB(d.full||prof().name||'')}</h1>${head?`<p class="lp-c">${head}</p>`:''}${t.split(/\n\s*\n/).map(x=>`<p>${escB(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}</div>`,
-    rtl:/[\u0590-\u05FF]/.test(t.slice(0,200)),title:`${d.full||prof().name||''} - Cover Letter - ${j.co||''}`.trim()};cvPrint(btn)}
+    blocks:[{t:'name',x:d.full||prof().name||''},...(head?[{t:'contact',x:[d.email,d.phone,d.linkedin].filter(Boolean).join(' | ')}]:[]),...t.split(/\n\s*\n/).map(x=>({t:'p',x:x.trim().replace(/\s*\n\s*/g,' ')})).filter(x=>x.x)],letter:true,kind:'letter',
+    rtl:/[\u0590-\u05FF]/.test(t.slice(0,200)),title:`${d.full||prof().name||''} - Cover Letter - ${j.co||''}`.trim().replace(/[\\/:*?"<>|]/g,'')};cvSave(btn)}
+/* שמירה כ-PDF. באנגלית: קובץ אמיתי בלי שורות הדפדפן, עמוד אחד אם אפשר. בעברית: הדפסה (Helvetica לא כותבת עברית)
+   TODO: עברית ב-PDF אמיתי דורשת גופן עברי והיפוך כיוון */
+const PDFLIB_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+async function pdfLib(){if(window.PDFLib)return PDFLib;await new Promise((ok,no)=>{const x=document.createElement('script');x.src=PDFLIB_URL;x.onload=ok;x.onerror=no;document.head.appendChild(x)});return PDFLib}
+async function pdfOut(bytes,name){const file=new File([bytes],name+'.pdf',{type:'application/pdf'});
+  if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function cvSave(btn,two){const d=window.__cvDoc;if(!d)return;if(d.rtl)return cvPrint(btn);btnBusy(btn,true);
+  try{const L=await pdfLib(),r=await cvFit(L,d.blocks,d.letter,d.title,two||(S.cvFit||{})[d.kind]==='two');
+    if(r.bytes){await pdfOut(r.bytes,d.title);if(r.pages>1&&!two&&$('cvFitBox'))$('cvFitBox').innerHTML=''}else cvOver(r.over)}
+  catch(e){toast('לא הצלחתי ליצור את הקובץ. בדוק את החיבור ונסה שוב.')}finally{btnBusy(btn,false)}}
+/* לא נכנס לעמוד אחד גם בצפיפות המרבית: שואלים מה עדיף (לירן, 29.11) */
+function cvOver(over){const box=$('cvFitBox');if(!box)return;const cv=window.__cvDoc.kind==='cv';
+  box.innerHTML=`<div class="cv-fit"><b>${cv?'קורות החיים':'המכתב'} יוצא${cv?'ים':''} עמוד אחד ועוד ${over} שורות</b><p>כבר צמצמנו רווחים ושוליים. מה עדיף?</p>
+    ${cv?`<button class="btn btn-primary btn-block" onclick="cvTrim(this)">לקצר לעמוד אחד</button>`:''}
+    <div class="duo"><button class="btn btn-ghost" onclick="cvTwo(this)">שני עמודים</button>${cv?`<button class="btn btn-ghost" onclick="cvEditOwn()">לערוך בעצמי</button>`:''}</div>
+    ${cv?`<p class="card-sub">לקצר: ${escB(N('linkedin'))} מציע אילו שורות הכי פחות חשובות למשרה הזו, ואתה מאשר לפני השמירה.</p>`:''}</div>`}
+function cvTwo(btn){const d=window.__cvDoc;S.cvFit={...(S.cvFit||{}),[d.kind]:'two'};save();$('cvFitBox').innerHTML='';cvSave(btn,true)}
+function cvEditOwn(){const d=window.__cvDoc;openSheet(`<h3 id="sheetTitle">עריכה למשרה הזו</h3><div class="sheet-sub">השינוי נשמר רק לקורות החיים של המשרה הזו. הפרופיל לא משתנה.</div>
+  <label for="cvOwnBox" class="vh">קורות החיים</label><textarea class="textbox ltr" id="cvOwnBox" rows="18" dir="ltr">${esc(d.text)}</textarea>
+  <div class="duo"><button class="btn btn-ghost" onclick="cvPreview('${d.jobId}','${d.appId}')">ביטול</button><button class="btn btn-primary" onclick="S.cvOwn={...(S.cvOwn||{}),['${d.jobId}']:$('cvOwnBox').value};save();cvPreview('${d.jobId}','${d.appId}')">שמירה</button></div>`)}
+async function cvTrim(btn){const d=window.__cvDoc,j=JOBS[d.jobId]||{},box=$('cvFitBox');btnBusy(btn,true,'בודק מה הכי פחות חשוב למשרה…');
+  const idx=d.blocks.map((b,i)=>(b.t==='li'||b.t==='p')?i:-1).filter(i=>i>=0);
+  try{const {data:{session}}=await SB.auth.getSession();
+    const r=await fetch('/api/cvtrim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:session&&session.access_token,
+      lines:idx.map(i=>d.blocks[i].x),over:+(box.querySelector('b').textContent.match(/\d+/)||[3])[0],job:{title:j.title||'',co:j.co||'',ad:String(j.ad||j.desc||'').slice(0,1500)}})});
+    const drop=new Set(cvTrimPick((r.ok?(await r.json()).drop:[])||[],idx.length).map(k=>idx[k]));
+    if(!drop.size)throw new Error('none');
+    const nb=d.blocks.filter((_,i)=>!drop.has(i)),out=await cvFit(await pdfLib(),nb,false,d.title,false);
+    if(!out.bytes){box.querySelector('p').textContent='גם אחרי קיצור זה לא נכנס. אפשר לשמור בשני עמודים או לערוך בעצמך.';btn.remove();return}
+    window.__cvTrimmed=out.bytes;
+    box.innerHTML=`<div class="cv-fit"><b>נכנס לעמוד אחד בלי ${drop.size} השורות האלה:</b><ul>${[...drop].map(i=>`<li dir="ltr">${escB(d.blocks[i].x)}</li>`).join('')}</ul>
+      <div class="duo"><button class="btn btn-ghost" onclick="$('cvFitBox').innerHTML=''">ביטול</button><button class="btn btn-primary" onclick="pdfOut(window.__cvTrimmed,window.__cvDoc.title)">לשמור PDF</button></div></div>`}
+  catch(e){box.querySelector('p').textContent='לא הצלחתי לקצר כרגע. אפשר לשמור בשני עמודים או לערוך בעצמך.';btnBusy(btn,false)}}
+/* מה שה-AI החזיר: רק מספרי שורות קיימים, בלי כפילויות, ולא יותר מ-40% מהשורות */
+function cvTrimPick(drop,n){return [...new Set((drop||[]).map(Number).filter(k=>Number.isInteger(k)&&k>=0&&k<n))].slice(0,Math.max(1,Math.floor(n*.4)))}
 function cvPrint(btn){const d=window.__cvDoc;if(!d)return;btnBusy(btn,true);
   let r=$('printRoot');if(!r){r=document.createElement('div');r.id='printRoot';document.body.appendChild(r)}
   r.dir=d.rtl?'rtl':'ltr';r.innerHTML=d.html;const t0=document.title;document.title=d.title;   // שם הקובץ ב-PDF
@@ -3772,14 +3937,11 @@ function seekRows(){const a=ans(),j=x=>[].concat(x||[]).filter(v=>v&&v!==OTHER).
     ['איפה ומתי',[j(a.locs),a.mode,a.start&&('התחלה '+a.start),j(a.scope)].filter(Boolean).join(' · '),'locs'],
     ['שכר',a.salary?`${a.salary} ברוטו לחודש`:'','salary']];
   return R.map(([l,v,q])=>`<button class="row seek" onclick="openQuestions('${q}')"><span class="rl"><small class="rlab">${l}</small><b dir="auto">${escB(v||'עוד לא ענית')}</b></span><span class="chev" aria-hidden="true"></span></button>`).join('')}
-function renderProfile(){
-  const p=prof(),a=ans(),{done,total}=qProgress(),applied=S.apps.filter(x=>x.status!=='saved').length,ivs=S.apps.filter(x=>['interview','offer'].includes(x.status)).length,learned=learnedChips();
+/* 7.12: הפרופיל כרשימות. כל שורה פותחת חלון עם התוכן המלא (לא נעלם מידע, רק יורד מהמסך הראשי) */
+const PSEC={
+  seek:['החיפוש שלי',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
   const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
-  $('profScroll').innerHTML=`
-    <div class="p-hero glass"><div class="ph-top"><div class="avatar" aria-hidden="true">${escB(initials(p.first||p.name))}</div><div class="ph-id"><h2 class="p-name">${escB(p.name||'השם שלך')}</h2><span dir="auto">${escB(goalTxt())}</span></div><button class="ph-edit" aria-label="עריכת שם" onclick="editMe()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button></div>
-      ${knowHtml()}</div>
-
-    <section class="card glass" aria-labelledby="seekH"><h2 class="card-h" id="seekH">מה אני מחפש</h2>
+  return`
       ${typeof suggestionsHtml==='function'?suggestionsHtml():''}
       ${seekRows()}
       ${done<total?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:10px" onclick="openQuestions()">להשלים את השאלון (${done} מתוך ${total})</button>`:''}
@@ -3797,14 +3959,17 @@ function renderProfile(){
       <div class="learned">${((p.ans||{}).telegram||[]).map(c=>`<span class="chip" dir="ltr">${escB(c)}<button aria-label="להסיר את ${escB(c)}" onclick="rmChannel('${escB(c).replace(/'/g,"\\'")}')">×</button></span>`).join('')}</div>
       <div class="todo-foot" style="padding:8px 0 0;border:0"><label for="tgCh" class="vh">ערוץ טלגרם להוספה</label><input id="tgCh" class="ltr" placeholder="t.me/channel" onkeydown="if(event.key==='Enter')addChannel()"><button class="btn btn-sm btn-ghost" onclick="addChannel()">הוסף</button></div>
       </details>
-      <details class="sub-d"><summary>חברות יעד<span class="cd-s">${targetCompanies().length}</span></summary>
+      </details>`}],
+  targets:['חברות יעד',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="card-sub">כך ${escB(N('hunter'))} בדק אותן בסריקה האחרונה:</div>
       ${(()=>{const rt=realTargets();return rt?targetsHtml(rt):`<div class="learned">${targetCompanies().map(c=>`<span class="chip" title="${escB(c.why.join(' · '))}">${escB(c.name)}<button aria-label="להסיר את ${escB(c.name)}" onclick="removeTarget('${escB(c.name).replace(/'/g,"\\'")}')">×</button></span>`).join('')}</div>`})()}
       <div class="todo-foot" style="padding:12px 0 0;border:0"><label for="tgIn" class="vh">חברה להוספה</label><input id="tgIn" placeholder="להוסיף חברה" onkeydown="if(event.key==='Enter')addTarget()"><button class="btn btn-sm btn-ghost" onclick="addTarget()">הוסף</button></div>
-      ${(S.targets&&(S.targets.added.length||S.targets.removed.length))?`<button class="link" style="font-size:13px;color:var(--brand);margin-top:8px" onclick="S.targets={added:[],removed:[]};save();renderProfile()">להחזיר לבחירה של ${escB(N('strategist'))}</button>`:''}</details></details></section>
-</section>
-
-    <section class="card glass" data-fold="docH"><details class="card-d"${!(p.cv||p.cvName)?' open':''}><summary><h2 class="card-h" id="docH">המסמכים שלי</h2><span class="cd-s">${escB(!(p.cv||p.cvName)?'חסרים קורות חיים':isHeb(p.cv||'')&&!(p.ans||{}).cv_en?'חסר: באנגלית':domainOf(ans())!=='פיתוח תוכנה'&&!kitOf(p).site?'חסר: תיק עבודות':'קורות חיים ✓')}</span></summary>
+      ${(S.targets&&(S.targets.added.length||S.targets.removed.length))?`<button class="link" style="font-size:13px;color:var(--brand);margin-top:8px" onclick="S.targets={added:[],removed:[]};save();renderProfile()">להחזיר לבחירה של ${escB(N('strategist'))}</button>`:''}`}],
+  docs:['קורות חיים ומסמכים',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="row"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>${escB(p.cvName||(p.cv?'הודבקו כטקסט':'עוד לא הועלו'))}</b><span>${p.cv||p.cvName?'כל הסוכנים עובדים לפיהם':'בלעדיהם הסוכנים לא יכולים להתאים לך משרות'}</span></span>${p.cv||p.cvName?'<span class="pill-ok">פעיל</span>':'<span class="pill-warn">חסר</span>'}</div>
       <div class="duo"><label for="cvFile" class="btn btn-sm btn-ghost">${p.cvName?'להחליף קובץ':'להעלות קובץ'}</label><button class="btn btn-sm btn-ghost" onclick="editCvText()">לערוך כטקסט</button></div>
       ${CLOUDM&&domainOf(ans())!=='פיתוח תוכנה'?`<div class="field" style="margin-top:12px"><label for="pfIn">קישור לתיק עבודות או לפרויקטים</label><div style="display:flex;gap:8px"><input id="pfIn" class="ltr" type="url" placeholder="https://" value="${escB(kitOf(p).site||'')}" autocomplete="off"><button class="btn btn-sm btn-ghost" onclick="savePortfolio()">שמירה</button></div><div class="help">נכנס לטפסי הגשה ולמכתבים. ב${escB(domainOf(ans()))} תיק עבודות שווה יותר מ-GitHub.</div></div>`:''}
@@ -3812,41 +3977,74 @@ function renderProfile(){
       ${(p.cv&&isHeb(p.cv))||(p.ans||{}).cv_en?`<div class="row"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>קורות חיים באנגלית</b><span>${(p.ans||{}).cv_en?'הועלו ✓ משמשים לטפסים, למכתבים ולמשרות באנגלית':'רוב המשרות והטפסים באנגלית. גרסה באנגלית תיכנס ל-PDF ולמכתבים'}</span></span><label for="cvEnFile" class="btn btn-sm btn-ghost">${(p.ans||{}).cv_en?'להחליף':'להעלות'}</label></div><input type="file" id="cvEnFile" class="vh" accept=".pdf,.docx,.txt,application/pdf" onchange="onCvEnFile(this)">`:''}
       ${CLOUDM?`<button class="row" style="margin-top:8px" onclick="openLetterPrefs()"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>מכתבים שכתבת בעבר</b><span>${(S.my_letters||[]).length?`${S.my_letters.length} מכתבים. שי לומד מהם את הסגנון שלך`:'לא חובה. שי ילמד מהם את הסגנון שלך'}</span></span><span class="chev" aria-hidden="true"></span></button>`:''}
       ${typeof cvSuggestHtml==='function'?cvSuggestHtml():''}
-      ${CLOUDM?`<details class="sub-d"><summary>LinkedIn<span class="cd-s">${escB((p.ans||{}).linkedin?'קישור נשמר ✓':'אין קישור')}</span></summary>
+      `}],
+  linkedin:['LinkedIn',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="field"><label for="liUrl">הקישור לפרופיל שלך</label><div style="display:flex;gap:8px"><input id="liUrl" class="ltr" type="url" placeholder="https://www.linkedin.com/in/…" value="${escB((p.ans||{}).linkedin||'')}" autocomplete="off"><button class="btn btn-sm btn-ghost" onclick="saveLinkedin()">שמירה</button></div></div>
        <div class="card-sub" style="margin-top:6px">הקישור נכנס לטפסים ולמכתבים.</div>
        <details class="sub-d"${p.li_text?'':''}><summary>ניתוח הפרופיל (לא חובה)<span class="cd-s">${p.li_text?'הועלה ✓':''}</span></summary>
        <div class="card-sub">LinkedIn לא מאפשר לקרוא פרופיל מקישור. כדי ש${escB(N('linkedin'))} יציע שיפורים, מעלים עותק PDF של הפרופיל. <button class="link" style="color:var(--brand);font-weight:600" onclick="liHow()">איך?</button></div>
       <label for="liFile" class="btn btn-sm btn-ghost btn-block">${p.li_text?'עדכנתי את הפרופיל':'להעלות PDF של הפרופיל'}</label>
-      <input type="file" id="liFile" class="vh" accept=".pdf,application/pdf" onchange="onLiFile(this)"></details></details>`:''}</details></section>
-
-    <section class="card glass" aria-labelledby="forH"><h2 class="card-h" id="forH">להגשות ולמכתבים</h2>
-      ${(()=>{const d=kitData(),m=['phone','email','city','edu','auth'].filter(k=>!d[k]).length;return `<button class="row" onclick="openKitEdit()"><span class="ri">${ROW_IC.doc}</span><span class="rl"><small class="rlab">פרטים לטפסי הגשה</small><b>${m?`חסרים ${m} פרטים`:'מוכן ✓'}</b><span>טלפון, מייל, עיר, השכלה, אישור עבודה. הטופס מתמלא מהם</span></span><span class="chev" aria-hidden="true"></span></button>`})()}
-      ${CLOUDM?`<button class="row" onclick="openLetterPrefs()"><span class="ri">${ROW_IC.target}</span><span class="rl"><small class="rlab">מצבי הנוכחי</small><b>${escB((p.ans||{}).now?String(p.ans.now).slice(0,48):'עוד לא כתבת')}</b><span>משפט על המצב שלך היום. ${escB(N('assistant'))} משלב אותו במכתבים</span></span><span class="chev" aria-hidden="true"></span></button>`:''}</section>
-
-    <section class="card glass" data-fold="tmH"><details class="card-d"${false?' open':''}><summary><h2 class="card-h" id="tmH">הצוות שלי</h2><span class="cd-s">${'שמות הסוכנים'}</span></summary>
+      <input type="file" id="liFile" class="vh" accept=".pdf,application/pdf" onchange="onLiFile(this)"></details>`}],
+  team:['הצוות שלי',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="card-sub">אפשר לתת לכל סוכן שם אחר. התפקיד נשאר אותו תפקיד.</div>
       ${CAREER.agents.map((g,i)=>`<div class="row tm-row"><span class="tm-face" aria-hidden="true"><canvas id="tm-${i}" width="96" height="96"></canvas></span>
         <span class="rl"><label for="tmn-${i}" class="vh">השם של ${escB(g.role)}</label><input class="tm-in" id="tmn-${i}" value="${escB(g.name)}" maxlength="14" autocomplete="off" onchange="renameAgent('${g.key}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>${escB(g.role)}</span></span>
         <button class="tm-info" aria-label="מה ${escB(g.name)} עושה" onclick="openAgSheet(${i})">?</button></div>`).join('')}
-      ${Object.keys(S.team).length?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:8px" onclick="S.team={};save();applyTeam();renderProfile();syncChrome();toast('השמות חזרו לברירת המחדל')">לשמות המקוריים</button>`:''}</details></section>`;
-  drawTeam();
+      ${Object.keys(S.team).length?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:8px" onclick="S.team={};save();applyTeam();renderProfile();syncChrome();toast('השמות חזרו לברירת המחדל')">לשמות המקוריים</button>`:''}`}]};
+let profSec='';
+function openProfSec(k){if(!PSEC[k])return;profSec=k;openSheet(`<h3 id="sheetTitle">${PSEC[k][0]}</h3><div id="profSecBody" class="psec">${PSEC[k][1]()}</div>`);if(k==='team')drawTeam()}
+/* מה מוצג בשורה: הנתון האמיתי, ומה שחסר בענבר */
+function profRows(){const p=prof(),a=ans(),{done,total}=qProgress(),d=kitData(),km=['phone','email','city','edu','auth'].filter(k=>!d[k]).length,list=x=>[].concat(x||[]).filter(v=>v&&v!==OTHER);
+  const roles=list(a.roles),rl=roles.length>3?roles.slice(0,3).join(', ')+` ועוד ${roles.length-3}`:roles.join(', '),tc=targetCompanies().length,
+    conf=(()=>{const rt=typeof realTargets==='function'&&realTargets();return rt?(rt.filter?rt.filter(b=>b.status==='confirm').length:0):0})(),
+    soft=domainOf(a)==='פיתוח תוכנה',cvNo=!(p.cv||p.cvName),cvEnNo=p.cv&&isHeb(p.cv)&&!(p.ans||{}).cv_en,pfNo=!soft&&!kitOf(p).site,redo=p.cv&&cvMixed(p.cv);
+  const R=(k,ic,t,v,warn,go)=>`<button class="pv-row" onclick="${go||`openProfSec('${k}')`}"><span class="pv-ic" aria-hidden="true">${PV_IC[ic]}</span><span class="pv-tx"><b>${t}</b><span${warn?' class="pv-warn"':''} dir="auto">${escB(v)}</span></span><span class="chev" aria-hidden="true"></span></button>`;
+  return`<h3 class="pv-g">החיפוש</h3><div class="pv-list">
+    ${R('seek','target','תפקידים, מקום ושכר',roles.length?rl+(a.locs&&a.locs.length?`. ${list(a.locs).slice(0,2).join(', ')}`:''):'השאלון עוד לא הושלם',!roles.length||done<total&&done<total*.6)}
+    ${R('targets','build','חברות יעד',tc?`${tc} חברות${conf?`, ${conf} מחכות לאישור שלך`:''}`:'הצוות יבחר לפי קורות החיים',conf>0)}</div>
+  <h3 class="pv-g">המסמכים שלי</h3><div class="pv-list">
+    ${R('docs','doc','קורות חיים',cvNo?'עוד לא הועלו':redo?'כדאי להעלות שוב: הקובץ נקרא בסדר לא נכון':cvEnNo?'חסרה גרסה באנגלית':pfNo?'חסר קישור לתיק עבודות':(p.ans||{}).cv_en?'עברית ואנגלית':(p.cvName||'הודבקו כטקסט'),cvNo||redo||cvEnNo||pfNo)}
+    ${R('','form','פרטים לטפסים',km?`חסרים ${km} פרטים`:'הטפסים מתמלאים מהם',km>0,'openKitEdit()')}
+    ${CLOUDM?R('linkedin','li','LinkedIn',(p.ans||{}).linkedin?(p.li_text?'קישור ופרופיל לניתוח':'הקישור נשמר'):'אין קישור',!(p.ans||{}).linkedin):''}
+    ${CLOUDM?R('','me','המצב הנוכחי שלי',(p.ans||{}).now?String(p.ans.now).slice(0,60):'משפט אחד שנכנס למכתבים',!(p.ans||{}).now,'openLetterPrefs()'):''}</div>
+  <h3 class="pv-g">הצוות שלי</h3><div class="pv-list"><button class="pv-row" onclick="openProfSec('team')"><span class="pv-faces" aria-hidden="true">${CAREER.agents.map((_,i)=>`<canvas id="pvf-${i}" width="96" height="96"></canvas>`).join('')}</span><span class="pv-tx"><b>${CAREER.agents.length} סוכנים</b><span>שמות, תפקידים ומתי כל אחד עובד</span></span><span class="chev" aria-hidden="true"></span></button></div>`}
+const PV_IC={target:ROW_IC.target,doc:ROW_IC.doc,
+  build:'<svg viewBox="0 0 24 24"><path d="M4 20V6l7-2v16M11 9h9v11M7 9h1M7 13h1M15 13h1M15 16h1M2.5 20h19"/></svg>',
+  form:'<svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8.5h8M8 12.5h8M8 16.5h4"/></svg>',
+  li:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5v6M8 7.5v.01M12 16.5v-3.5a2.5 2.5 0 015 0v3.5M12 10.5v6"/></svg>',
+  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'};
+function renderProfile(){
+  const p=prof();
+  $('profScroll').innerHTML=`<div class="pv">
+    <div class="pv-top"><div style="min-width:0"><h2 class="pv-name">${escB(p.name||'השם שלך')}</h2><p dir="auto">${escB(goalTxt())}</p></div><button class="pv-ed" aria-label="עריכת שם" onclick="editMe()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10z"/></svg></button></div>
+    ${knowHtml()}
+    ${profRows()}</div>`;
+  CAREER.agents.forEach((g,i)=>face($('pvf-'+i),i,'idle'));
+  if(profSec&&$('profSecBody')&&$('sheet').classList.contains('open')){$('profSecBody').innerHTML=PSEC[profSec][1]();if(profSec==='team')drawTeam()}
 }
 function renameAgent(key,v){v=v.trim();const i=CAREER.agents.findIndex(a=>a.key===key);
   if(!v||v===TEAM_DEFAULT[i].name){delete S.team[key]}else S.team[key]=v;save();applyTeam();syncChrome();renderProfile();toast(`נשמר: ${N(key)}, ${AG(key).role}`)}
 /* כמה הסוכנים מכירים אותך: כל מקור שהסוכנים משתמשים בו, לפי משקל. מקור שלא קיים בגרסה (בלי ענן) לא נספר */
 function knowParts(){const p=prof(),a=ans(),{done,total}=qProgress(),d=kitData(),kf=['phone','email','city','edu','auth'],kv=kf.filter(k=>d[k]).length,
-  docs="knowOpen('docH')",P=[['השאלון',40,total?done/total:1,"openQuestions()"],['קורות חיים',25,(p.cv||'').trim().length>=CV_MIN?1:0,docs],
+  docs="openProfSec('docs')",P=[['השאלון',40,total?done/total:1,"openQuestions()"],['קורות חיים',25,(p.cv||'').trim().length>=CV_MIN?1:0,docs],
    ['קורות חיים באנגלית',10,p.cv&&!isHeb(p.cv)||(p.ans||{}).cv_en?1:0,docs],['פרטים לטפסי הגשה',10,kv/kf.length,"openKitEdit()"]];
   if(domainOf(ans())!=='פיתוח תוכנה')P.push(['תיק עבודות',10,kitOf(p).site?1:0,docs]);   // בעיצוב ובתחומים אחרים: שווה יותר מ-GitHub
-  if(CLOUDM)P.push(['מצבי הנוכחי',5,(a.now||'').trim()?1:0,"openLetterPrefs()"],['LinkedIn',5,a.linkedin||p.li_text?1:0,docs],['מכתבים שכתבת',5,(S.my_letters||[]).length?1:0,"openLetterPrefs()"]);
+  if(CLOUDM)P.push(['מצבי הנוכחי',5,(a.now||'').trim()?1:0,"openLetterPrefs()"],['LinkedIn',5,a.linkedin||p.li_text?1:0,"openProfSec('linkedin')"],['מכתבים שכתבת',5,(S.my_letters||[]).length?1:0,"openLetterPrefs()"]);
   return P}
 function knowPct(P){const w=P.reduce((s,x)=>s+x[1],0);return Math.round(100*P.reduce((s,x)=>s+x[1]*x[2],0)/w)}
+/* הפס מחולק לפי המשקל האמיתי של כל מקור. מה שמולא צבוע; לחיצה על "הכי שווה עכשיו" פותחת אותו */
 function knowHtml(){const P=knowParts(),pct=knowPct(P),w=P.reduce((s,x)=>s+x[1],0),nx=P.filter(x=>x[2]<1).sort((x,y)=>y[1]*(1-y[2])-x[1]*(1-x[2]))[0];
-  return`<div class="know"><div class="know-h"><b>כמה הסוכנים מכירים אותך</b><span class="num">${pct}%</span></div>
-    <div class="quota-bar" aria-hidden="true"><div class="quota-fill" style="width:${pct}%;background:var(--brand)"></div></div>
-    ${nx?`<button class="know-next" onclick="${nx[3]}"><span class="kn-dot" aria-hidden="true"></span><span class="kn-t">הכי שווה עכשיו: <b>${nx[0]}</b></span><span class="num kn-p" dir="ltr">+${Math.max(1,Math.round(100*nx[1]*(1-nx[2])/w))}%</span></button>`
-      :'<div class="card-sub" style="margin:8px 0 0">יש לסוכנים את כל מה שהם צריכים ✓</div>'}</div>`}
+  const hint={'השאלון':'התשובות שלך קובעות מה מחפשים ואיך מדרגים','קורות חיים':'בלעדיהם אי אפשר להתאים משרות','קורות חיים באנגלית':'רוב המשרות והטפסים באנגלית',
+    'פרטים לטפסי הגשה':'הטפסים מתמלאים מהם מהר יותר','תיק עבודות':'נכנס למכתבים ולהתאמות','מצבי הנוכחי':'משפט אחד שנכנס למכתבים','LinkedIn':'הקישור נכנס לטפסים ולמכתבים','מכתבים שכתבת':'כדי ללמוד את הסגנון שלך'};
+  return`<section class="pv-know" aria-label="כמה הסוכנים מכירים אותך: ${pct}%"><div class="pv-kh"><b>כמה הסוכנים מכירים אותך</b><span class="num" dir="ltr">${pct}%</span></div>
+    <div class="pv-bar" aria-hidden="true">${P.map(x=>`<i style="flex:${x[1]}"><u style="width:${Math.round(x[2]*100)}%"></u></i>`).join('')}</div>
+    <div class="pv-leg" aria-hidden="true"><span style="flex:${P[0][1]}">שאלון</span><span style="flex:${P[1][1]}">קורות חיים</span><span style="flex:${w-P[0][1]-P[1][1]}">השאר</span></div>
+    ${nx?`<button class="pv-next" onclick="${nx[3]}"><span>להשלים: ${nx[0]}<small>${hint[nx[0]]||''}</small></span><em class="num" dir="ltr">+${Math.max(1,Math.round(100*nx[1]*(1-nx[2])/w))}%</em></button>`
+      :'<p class="pv-done">יש לסוכנים את כל מה שהם צריכים</p>'}</section>`}
 function knowOpen(id){const c=document.querySelector(`[data-fold="${id}"]`);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}
 function editMe(){const p=prof();openSheet(`<h3 id="sheetTitle">השם שלך</h3><div class="sheet-sub">כך נפנה אליך באפליקציה ובמכתבים</div>
   <div class="field" style="margin-top:14px"><label for="meFirst">איך לקרוא לך</label><input id="meFirst" value="${escB(p.first)}" maxlength="20"></div>

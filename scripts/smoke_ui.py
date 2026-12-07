@@ -13,7 +13,10 @@ CHECK = r"""()=>{const out=[];const ok=(n,f)=>{try{f();out.push([n,'ok'])}catch(
   for(const p of ['main','jobs','apps','prep','linkedin','profile','settings'])ok('page:'+p,()=>goPage(p));
   for(const g of ['open','progress','waiting','closed'])ok('apps:'+g,()=>{appGrp=g;renderApps()});
   for(const t of ['details','letter','ref'])ok('app:'+t,()=>{openApp('a-j1',t);if(document.getElementById('sheetBody').innerHTML.length<200)throw new Error('empty')});
-  ok('job info',()=>openJobInfo('j1'));ok('fill how',()=>{goPage('apps');openApp('a-j1','letter');fillHow(null);if(!document.querySelector('.kc-how'))throw Error('no how')});ok('know meter',()=>{goPage('profile');const t=document.querySelector('.know-h .num').textContent;if(!/^\d+%$/.test(t))throw Error('know '+t)});ok('kit help',()=>{openApp('a-j1','letter');kitHelp('cv','a-j1',document.querySelector('.kc-q'));if(!document.querySelector('.kc-bub'))throw Error('no bubble')});
+  ok('job info',()=>openJobInfo('j1'));ok('fill how',()=>{goPage('apps');openApp('a-j1','letter');fillHow(null);if(!document.querySelector('.kc-how'))throw Error('no how')});ok('know meter',()=>{goPage('profile');const t=document.querySelector('.pv-kh .num').textContent;if(!/^\d+%$/.test(t))throw Error('know '+t)});ok('profile sections',()=>{for(const k of Object.keys(PSEC)){openProfSec(k);if(document.getElementById('profSecBody').innerHTML.length<80)throw Error('empty '+k)}closeSheet()});
+  ok('ref kinds',()=>{openApp('a-j2','ref');for(const k of ['direct','mutual','cold'])refPick(k,'a-j2');if(!document.querySelector('.ref-seg'))throw Error('no seg')});
+  ok('stage btn',()=>{openApp('a-j2','details');if(!document.querySelector('.app-stage'))throw Error('no stage')});
+  ok('kit help',()=>{openApp('a-j1','letter');kitHelp('cv','a-j1',document.querySelector('.kc-q'));if(!document.querySelector('.kc-bub'))throw Error('no bubble')});
   if(typeof openDev==='function')ok('dev tools',()=>{RUNS=[{created_at:new Date().toISOString(),stats:{usage_report:{rows:[{}],feedback:[{key:'k',name:'#1',at:'x',t:'y'}],funnel:[['a',1]],errors:[['e',1]]}}},{created_at:new Date().toISOString(),stats:{job:'n',failures:[{where:'w',user:'u',error:'e'}]}}];openDev()});ok('cv preview',()=>cvPreview('j1','a-j1'));
   return out}"""
 

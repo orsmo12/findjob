@@ -16,14 +16,11 @@ function seekRows(){const a=ans(),j=x=>[].concat(x||[]).filter(v=>v&&v!==OTHER).
     ['איפה ומתי',[j(a.locs),a.mode,a.start&&('התחלה '+a.start),j(a.scope)].filter(Boolean).join(' · '),'locs'],
     ['שכר',a.salary?`${a.salary} ברוטו לחודש`:'','salary']];
   return R.map(([l,v,q])=>`<button class="row seek" onclick="openQuestions('${q}')"><span class="rl"><small class="rlab">${l}</small><b dir="auto">${escB(v||'עוד לא ענית')}</b></span><span class="chev" aria-hidden="true"></span></button>`).join('')}
-function renderProfile(){
-  const p=prof(),a=ans(),{done,total}=qProgress(),applied=S.apps.filter(x=>x.status!=='saved').length,ivs=S.apps.filter(x=>['interview','offer'].includes(x.status)).length,learned=learnedChips();
+/* 7.12: הפרופיל כרשימות. כל שורה פותחת חלון עם התוכן המלא (לא נעלם מידע, רק יורד מהמסך הראשי) */
+const PSEC={
+  seek:['החיפוש שלי',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
   const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
-  $('profScroll').innerHTML=`
-    <div class="p-hero glass"><div class="ph-top"><div class="avatar" aria-hidden="true">${escB(initials(p.first||p.name))}</div><div class="ph-id"><h2 class="p-name">${escB(p.name||'השם שלך')}</h2><span dir="auto">${escB(goalTxt())}</span></div><button class="ph-edit" aria-label="עריכת שם" onclick="editMe()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button></div>
-      ${knowHtml()}</div>
-
-    <section class="card glass" aria-labelledby="seekH"><h2 class="card-h" id="seekH">מה אני מחפש</h2>
+  return`
       ${typeof suggestionsHtml==='function'?suggestionsHtml():''}
       ${seekRows()}
       ${done<total?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:10px" onclick="openQuestions()">להשלים את השאלון (${done} מתוך ${total})</button>`:''}
@@ -41,14 +38,17 @@ function renderProfile(){
       <div class="learned">${((p.ans||{}).telegram||[]).map(c=>`<span class="chip" dir="ltr">${escB(c)}<button aria-label="להסיר את ${escB(c)}" onclick="rmChannel('${escB(c).replace(/'/g,"\\'")}')">×</button></span>`).join('')}</div>
       <div class="todo-foot" style="padding:8px 0 0;border:0"><label for="tgCh" class="vh">ערוץ טלגרם להוספה</label><input id="tgCh" class="ltr" placeholder="t.me/channel" onkeydown="if(event.key==='Enter')addChannel()"><button class="btn btn-sm btn-ghost" onclick="addChannel()">הוסף</button></div>
       </details>
-      <details class="sub-d"><summary>חברות יעד<span class="cd-s">${targetCompanies().length}</span></summary>
+      </details>`}],
+  targets:['חברות יעד',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="card-sub">כך ${escB(N('hunter'))} בדק אותן בסריקה האחרונה:</div>
       ${(()=>{const rt=realTargets();return rt?targetsHtml(rt):`<div class="learned">${targetCompanies().map(c=>`<span class="chip" title="${escB(c.why.join(' · '))}">${escB(c.name)}<button aria-label="להסיר את ${escB(c.name)}" onclick="removeTarget('${escB(c.name).replace(/'/g,"\\'")}')">×</button></span>`).join('')}</div>`})()}
       <div class="todo-foot" style="padding:12px 0 0;border:0"><label for="tgIn" class="vh">חברה להוספה</label><input id="tgIn" placeholder="להוסיף חברה" onkeydown="if(event.key==='Enter')addTarget()"><button class="btn btn-sm btn-ghost" onclick="addTarget()">הוסף</button></div>
-      ${(S.targets&&(S.targets.added.length||S.targets.removed.length))?`<button class="link" style="font-size:13px;color:var(--brand);margin-top:8px" onclick="S.targets={added:[],removed:[]};save();renderProfile()">להחזיר לבחירה של ${escB(N('strategist'))}</button>`:''}</details></details></section>
-</section>
-
-    <section class="card glass" data-fold="docH"><details class="card-d"${!(p.cv||p.cvName)?' open':''}><summary><h2 class="card-h" id="docH">המסמכים שלי</h2><span class="cd-s">${escB(!(p.cv||p.cvName)?'חסרים קורות חיים':isHeb(p.cv||'')&&!(p.ans||{}).cv_en?'חסר: באנגלית':domainOf(ans())!=='פיתוח תוכנה'&&!kitOf(p).site?'חסר: תיק עבודות':'קורות חיים ✓')}</span></summary>
+      ${(S.targets&&(S.targets.added.length||S.targets.removed.length))?`<button class="link" style="font-size:13px;color:var(--brand);margin-top:8px" onclick="S.targets={added:[],removed:[]};save();renderProfile()">להחזיר לבחירה של ${escB(N('strategist'))}</button>`:''}`}],
+  docs:['קורות חיים ומסמכים',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="row"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>${escB(p.cvName||(p.cv?'הודבקו כטקסט':'עוד לא הועלו'))}</b><span>${p.cv||p.cvName?'כל הסוכנים עובדים לפיהם':'בלעדיהם הסוכנים לא יכולים להתאים לך משרות'}</span></span>${p.cv||p.cvName?'<span class="pill-ok">פעיל</span>':'<span class="pill-warn">חסר</span>'}</div>
       <div class="duo"><label for="cvFile" class="btn btn-sm btn-ghost">${p.cvName?'להחליף קובץ':'להעלות קובץ'}</label><button class="btn btn-sm btn-ghost" onclick="editCvText()">לערוך כטקסט</button></div>
       ${CLOUDM&&domainOf(ans())!=='פיתוח תוכנה'?`<div class="field" style="margin-top:12px"><label for="pfIn">קישור לתיק עבודות או לפרויקטים</label><div style="display:flex;gap:8px"><input id="pfIn" class="ltr" type="url" placeholder="https://" value="${escB(kitOf(p).site||'')}" autocomplete="off"><button class="btn btn-sm btn-ghost" onclick="savePortfolio()">שמירה</button></div><div class="help">נכנס לטפסי הגשה ולמכתבים. ב${escB(domainOf(ans()))} תיק עבודות שווה יותר מ-GitHub.</div></div>`:''}
@@ -56,41 +56,74 @@ function renderProfile(){
       ${(p.cv&&isHeb(p.cv))||(p.ans||{}).cv_en?`<div class="row"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>קורות חיים באנגלית</b><span>${(p.ans||{}).cv_en?'הועלו ✓ משמשים לטפסים, למכתבים ולמשרות באנגלית':'רוב המשרות והטפסים באנגלית. גרסה באנגלית תיכנס ל-PDF ולמכתבים'}</span></span><label for="cvEnFile" class="btn btn-sm btn-ghost">${(p.ans||{}).cv_en?'להחליף':'להעלות'}</label></div><input type="file" id="cvEnFile" class="vh" accept=".pdf,.docx,.txt,application/pdf" onchange="onCvEnFile(this)">`:''}
       ${CLOUDM?`<button class="row" style="margin-top:8px" onclick="openLetterPrefs()"><span class="ri">${ROW_IC.doc}</span><span class="rl"><b>מכתבים שכתבת בעבר</b><span>${(S.my_letters||[]).length?`${S.my_letters.length} מכתבים. שי לומד מהם את הסגנון שלך`:'לא חובה. שי ילמד מהם את הסגנון שלך'}</span></span><span class="chev" aria-hidden="true"></span></button>`:''}
       ${typeof cvSuggestHtml==='function'?cvSuggestHtml():''}
-      ${CLOUDM?`<details class="sub-d"><summary>LinkedIn<span class="cd-s">${escB((p.ans||{}).linkedin?'קישור נשמר ✓':'אין קישור')}</span></summary>
+      `}],
+  linkedin:['LinkedIn',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="field"><label for="liUrl">הקישור לפרופיל שלך</label><div style="display:flex;gap:8px"><input id="liUrl" class="ltr" type="url" placeholder="https://www.linkedin.com/in/…" value="${escB((p.ans||{}).linkedin||'')}" autocomplete="off"><button class="btn btn-sm btn-ghost" onclick="saveLinkedin()">שמירה</button></div></div>
        <div class="card-sub" style="margin-top:6px">הקישור נכנס לטפסים ולמכתבים.</div>
        <details class="sub-d"${p.li_text?'':''}><summary>ניתוח הפרופיל (לא חובה)<span class="cd-s">${p.li_text?'הועלה ✓':''}</span></summary>
        <div class="card-sub">LinkedIn לא מאפשר לקרוא פרופיל מקישור. כדי ש${escB(N('linkedin'))} יציע שיפורים, מעלים עותק PDF של הפרופיל. <button class="link" style="color:var(--brand);font-weight:600" onclick="liHow()">איך?</button></div>
       <label for="liFile" class="btn btn-sm btn-ghost btn-block">${p.li_text?'עדכנתי את הפרופיל':'להעלות PDF של הפרופיל'}</label>
-      <input type="file" id="liFile" class="vh" accept=".pdf,application/pdf" onchange="onLiFile(this)"></details></details>`:''}</details></section>
-
-    <section class="card glass" aria-labelledby="forH"><h2 class="card-h" id="forH">להגשות ולמכתבים</h2>
-      ${(()=>{const d=kitData(),m=['phone','email','city','edu','auth'].filter(k=>!d[k]).length;return `<button class="row" onclick="openKitEdit()"><span class="ri">${ROW_IC.doc}</span><span class="rl"><small class="rlab">פרטים לטפסי הגשה</small><b>${m?`חסרים ${m} פרטים`:'מוכן ✓'}</b><span>טלפון, מייל, עיר, השכלה, אישור עבודה. הטופס מתמלא מהם</span></span><span class="chev" aria-hidden="true"></span></button>`})()}
-      ${CLOUDM?`<button class="row" onclick="openLetterPrefs()"><span class="ri">${ROW_IC.target}</span><span class="rl"><small class="rlab">מצבי הנוכחי</small><b>${escB((p.ans||{}).now?String(p.ans.now).slice(0,48):'עוד לא כתבת')}</b><span>משפט על המצב שלך היום. ${escB(N('assistant'))} משלב אותו במכתבים</span></span><span class="chev" aria-hidden="true"></span></button>`:''}</section>
-
-    <section class="card glass" data-fold="tmH"><details class="card-d"${false?' open':''}><summary><h2 class="card-h" id="tmH">הצוות שלי</h2><span class="cd-s">${'שמות הסוכנים'}</span></summary>
+      <input type="file" id="liFile" class="vh" accept=".pdf,application/pdf" onchange="onLiFile(this)"></details>`}],
+  team:['הצוות שלי',()=>{const p=prof(),a=ans(),{done,total}=qProgress(),learned=learnedChips();
+  const L={'בכירה מדי':'פחות משרות בכירות','מיקום':'משרות קרובות יותר','טכנולוגיה':'טכנולוגיות שמתאימות לך','לא מעניין אותי':'פחות תפקידים מהסוג שדילגת'};
+  return`
       <div class="card-sub">אפשר לתת לכל סוכן שם אחר. התפקיד נשאר אותו תפקיד.</div>
       ${CAREER.agents.map((g,i)=>`<div class="row tm-row"><span class="tm-face" aria-hidden="true"><canvas id="tm-${i}" width="96" height="96"></canvas></span>
         <span class="rl"><label for="tmn-${i}" class="vh">השם של ${escB(g.role)}</label><input class="tm-in" id="tmn-${i}" value="${escB(g.name)}" maxlength="14" autocomplete="off" onchange="renameAgent('${g.key}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>${escB(g.role)}</span></span>
         <button class="tm-info" aria-label="מה ${escB(g.name)} עושה" onclick="openAgSheet(${i})">?</button></div>`).join('')}
-      ${Object.keys(S.team).length?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:8px" onclick="S.team={};save();applyTeam();renderProfile();syncChrome();toast('השמות חזרו לברירת המחדל')">לשמות המקוריים</button>`:''}</details></section>`;
-  drawTeam();
+      ${Object.keys(S.team).length?`<button class="btn btn-sm btn-ghost btn-block" style="margin-top:8px" onclick="S.team={};save();applyTeam();renderProfile();syncChrome();toast('השמות חזרו לברירת המחדל')">לשמות המקוריים</button>`:''}`}]};
+let profSec='';
+function openProfSec(k){if(!PSEC[k])return;profSec=k;openSheet(`<h3 id="sheetTitle">${PSEC[k][0]}</h3><div id="profSecBody" class="psec">${PSEC[k][1]()}</div>`);if(k==='team')drawTeam()}
+/* מה מוצג בשורה: הנתון האמיתי, ומה שחסר בענבר */
+function profRows(){const p=prof(),a=ans(),{done,total}=qProgress(),d=kitData(),km=['phone','email','city','edu','auth'].filter(k=>!d[k]).length,list=x=>[].concat(x||[]).filter(v=>v&&v!==OTHER);
+  const roles=list(a.roles),rl=roles.length>3?roles.slice(0,3).join(', ')+` ועוד ${roles.length-3}`:roles.join(', '),tc=targetCompanies().length,
+    conf=(()=>{const rt=typeof realTargets==='function'&&realTargets();return rt?(rt.filter?rt.filter(b=>b.status==='confirm').length:0):0})(),
+    soft=domainOf(a)==='פיתוח תוכנה',cvNo=!(p.cv||p.cvName),cvEnNo=p.cv&&isHeb(p.cv)&&!(p.ans||{}).cv_en,pfNo=!soft&&!kitOf(p).site,redo=p.cv&&cvMixed(p.cv);
+  const R=(k,ic,t,v,warn,go)=>`<button class="pv-row" onclick="${go||`openProfSec('${k}')`}"><span class="pv-ic" aria-hidden="true">${PV_IC[ic]}</span><span class="pv-tx"><b>${t}</b><span${warn?' class="pv-warn"':''} dir="auto">${escB(v)}</span></span><span class="chev" aria-hidden="true"></span></button>`;
+  return`<h3 class="pv-g">החיפוש</h3><div class="pv-list">
+    ${R('seek','target','תפקידים, מקום ושכר',roles.length?rl+(a.locs&&a.locs.length?`. ${list(a.locs).slice(0,2).join(', ')}`:''):'השאלון עוד לא הושלם',!roles.length||done<total&&done<total*.6)}
+    ${R('targets','build','חברות יעד',tc?`${tc} חברות${conf?`, ${conf} מחכות לאישור שלך`:''}`:'הצוות יבחר לפי קורות החיים',conf>0)}</div>
+  <h3 class="pv-g">המסמכים שלי</h3><div class="pv-list">
+    ${R('docs','doc','קורות חיים',cvNo?'עוד לא הועלו':redo?'כדאי להעלות שוב: הקובץ נקרא בסדר לא נכון':cvEnNo?'חסרה גרסה באנגלית':pfNo?'חסר קישור לתיק עבודות':(p.ans||{}).cv_en?'עברית ואנגלית':(p.cvName||'הודבקו כטקסט'),cvNo||redo||cvEnNo||pfNo)}
+    ${R('','form','פרטים לטפסים',km?`חסרים ${km} פרטים`:'הטפסים מתמלאים מהם',km>0,'openKitEdit()')}
+    ${CLOUDM?R('linkedin','li','LinkedIn',(p.ans||{}).linkedin?(p.li_text?'קישור ופרופיל לניתוח':'הקישור נשמר'):'אין קישור',!(p.ans||{}).linkedin):''}
+    ${CLOUDM?R('','me','המצב הנוכחי שלי',(p.ans||{}).now?String(p.ans.now).slice(0,60):'משפט אחד שנכנס למכתבים',!(p.ans||{}).now,'openLetterPrefs()'):''}</div>
+  <h3 class="pv-g">הצוות שלי</h3><div class="pv-list"><button class="pv-row" onclick="openProfSec('team')"><span class="pv-faces" aria-hidden="true">${CAREER.agents.map((_,i)=>`<canvas id="pvf-${i}" width="96" height="96"></canvas>`).join('')}</span><span class="pv-tx"><b>${CAREER.agents.length} סוכנים</b><span>שמות, תפקידים ומתי כל אחד עובד</span></span><span class="chev" aria-hidden="true"></span></button></div>`}
+const PV_IC={target:ROW_IC.target,doc:ROW_IC.doc,
+  build:'<svg viewBox="0 0 24 24"><path d="M4 20V6l7-2v16M11 9h9v11M7 9h1M7 13h1M15 13h1M15 16h1M2.5 20h19"/></svg>',
+  form:'<svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8.5h8M8 12.5h8M8 16.5h4"/></svg>',
+  li:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5v6M8 7.5v.01M12 16.5v-3.5a2.5 2.5 0 015 0v3.5M12 10.5v6"/></svg>',
+  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'};
+function renderProfile(){
+  const p=prof();
+  $('profScroll').innerHTML=`<div class="pv">
+    <div class="pv-top"><div style="min-width:0"><h2 class="pv-name">${escB(p.name||'השם שלך')}</h2><p dir="auto">${escB(goalTxt())}</p></div><button class="pv-ed" aria-label="עריכת שם" onclick="editMe()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10z"/></svg></button></div>
+    ${knowHtml()}
+    ${profRows()}</div>`;
+  CAREER.agents.forEach((g,i)=>face($('pvf-'+i),i,'idle'));
+  if(profSec&&$('profSecBody')&&$('sheet').classList.contains('open')){$('profSecBody').innerHTML=PSEC[profSec][1]();if(profSec==='team')drawTeam()}
 }
 function renameAgent(key,v){v=v.trim();const i=CAREER.agents.findIndex(a=>a.key===key);
   if(!v||v===TEAM_DEFAULT[i].name){delete S.team[key]}else S.team[key]=v;save();applyTeam();syncChrome();renderProfile();toast(`נשמר: ${N(key)}, ${AG(key).role}`)}
 /* כמה הסוכנים מכירים אותך: כל מקור שהסוכנים משתמשים בו, לפי משקל. מקור שלא קיים בגרסה (בלי ענן) לא נספר */
 function knowParts(){const p=prof(),a=ans(),{done,total}=qProgress(),d=kitData(),kf=['phone','email','city','edu','auth'],kv=kf.filter(k=>d[k]).length,
-  docs="knowOpen('docH')",P=[['השאלון',40,total?done/total:1,"openQuestions()"],['קורות חיים',25,(p.cv||'').trim().length>=CV_MIN?1:0,docs],
+  docs="openProfSec('docs')",P=[['השאלון',40,total?done/total:1,"openQuestions()"],['קורות חיים',25,(p.cv||'').trim().length>=CV_MIN?1:0,docs],
    ['קורות חיים באנגלית',10,p.cv&&!isHeb(p.cv)||(p.ans||{}).cv_en?1:0,docs],['פרטים לטפסי הגשה',10,kv/kf.length,"openKitEdit()"]];
   if(domainOf(ans())!=='פיתוח תוכנה')P.push(['תיק עבודות',10,kitOf(p).site?1:0,docs]);   // בעיצוב ובתחומים אחרים: שווה יותר מ-GitHub
-  if(CLOUDM)P.push(['מצבי הנוכחי',5,(a.now||'').trim()?1:0,"openLetterPrefs()"],['LinkedIn',5,a.linkedin||p.li_text?1:0,docs],['מכתבים שכתבת',5,(S.my_letters||[]).length?1:0,"openLetterPrefs()"]);
+  if(CLOUDM)P.push(['מצבי הנוכחי',5,(a.now||'').trim()?1:0,"openLetterPrefs()"],['LinkedIn',5,a.linkedin||p.li_text?1:0,"openProfSec('linkedin')"],['מכתבים שכתבת',5,(S.my_letters||[]).length?1:0,"openLetterPrefs()"]);
   return P}
 function knowPct(P){const w=P.reduce((s,x)=>s+x[1],0);return Math.round(100*P.reduce((s,x)=>s+x[1]*x[2],0)/w)}
+/* הפס מחולק לפי המשקל האמיתי של כל מקור. מה שמולא צבוע; לחיצה על "הכי שווה עכשיו" פותחת אותו */
 function knowHtml(){const P=knowParts(),pct=knowPct(P),w=P.reduce((s,x)=>s+x[1],0),nx=P.filter(x=>x[2]<1).sort((x,y)=>y[1]*(1-y[2])-x[1]*(1-x[2]))[0];
-  return`<div class="know"><div class="know-h"><b>כמה הסוכנים מכירים אותך</b><span class="num">${pct}%</span></div>
-    <div class="quota-bar" aria-hidden="true"><div class="quota-fill" style="width:${pct}%;background:var(--brand)"></div></div>
-    ${nx?`<button class="know-next" onclick="${nx[3]}"><span class="kn-dot" aria-hidden="true"></span><span class="kn-t">הכי שווה עכשיו: <b>${nx[0]}</b></span><span class="num kn-p" dir="ltr">+${Math.max(1,Math.round(100*nx[1]*(1-nx[2])/w))}%</span></button>`
-      :'<div class="card-sub" style="margin:8px 0 0">יש לסוכנים את כל מה שהם צריכים ✓</div>'}</div>`}
+  const hint={'השאלון':'התשובות שלך קובעות מה מחפשים ואיך מדרגים','קורות חיים':'בלעדיהם אי אפשר להתאים משרות','קורות חיים באנגלית':'רוב המשרות והטפסים באנגלית',
+    'פרטים לטפסי הגשה':'הטפסים מתמלאים מהם מהר יותר','תיק עבודות':'נכנס למכתבים ולהתאמות','מצבי הנוכחי':'משפט אחד שנכנס למכתבים','LinkedIn':'הקישור נכנס לטפסים ולמכתבים','מכתבים שכתבת':'כדי ללמוד את הסגנון שלך'};
+  return`<section class="pv-know" aria-label="כמה הסוכנים מכירים אותך: ${pct}%"><div class="pv-kh"><b>כמה הסוכנים מכירים אותך</b><span class="num" dir="ltr">${pct}%</span></div>
+    <div class="pv-bar" aria-hidden="true">${P.map(x=>`<i style="flex:${x[1]}"><u style="width:${Math.round(x[2]*100)}%"></u></i>`).join('')}</div>
+    <div class="pv-leg" aria-hidden="true"><span style="flex:${P[0][1]}">שאלון</span><span style="flex:${P[1][1]}">קורות חיים</span><span style="flex:${w-P[0][1]-P[1][1]}">השאר</span></div>
+    ${nx?`<button class="pv-next" onclick="${nx[3]}"><span>להשלים: ${nx[0]}<small>${hint[nx[0]]||''}</small></span><em class="num" dir="ltr">+${Math.max(1,Math.round(100*nx[1]*(1-nx[2])/w))}%</em></button>`
+      :'<p class="pv-done">יש לסוכנים את כל מה שהם צריכים</p>'}</section>`}
 function knowOpen(id){const c=document.querySelector(`[data-fold="${id}"]`);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}
 function editMe(){const p=prof();openSheet(`<h3 id="sheetTitle">השם שלך</h3><div class="sheet-sub">כך נפנה אליך באפליקציה ובמכתבים</div>
   <div class="field" style="margin-top:14px"><label for="meFirst">איך לקרוא לך</label><input id="meFirst" value="${escB(p.first)}" maxlength="20"></div>

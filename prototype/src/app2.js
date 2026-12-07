@@ -193,6 +193,9 @@ function renderHome(){
   const shown=steps.slice(0,5);
   $('homeScroll').innerHTML=`
     <div class="greet"><h2 class="greet-h">${hi}, ${escB(prof().first)}</h2><p>${escB(date)}</p></div>
+    ${prof().cv&&typeof cvMixed==='function'&&cvMixed(prof().cv)?`<section class="cv-redo" aria-labelledby="cvRedoH"><h2 id="cvRedoH">כדאי להעלות שוב את קורות החיים</h2>
+      <p>הקובץ שלך נקרא בסדר לא נכון, כנראה בגלל עמודות. מאז שיפרנו את הקריאה. העלאה מחדש תשפר את המכתבים ואת ההתאמות למשרות, וזה לוקח דקה.</p>
+      <label for="cvFile" class="btn btn-primary btn-sm">להעלות קובץ</label></section>`:''}
     ${REAL?(FEEDD&&FEEDD.generated_at&&CLOUDM?'':`<div class="notice">${FEEDD&&FEEDD.generated_at?`המשרות אמיתיות, מהחיפוש של ${N('hunter')} ${escB(feedWhen())}.`:prof().cv?`${N('hunter')} יחפש לך משרות בסריקה הקרובה (07:00 או 15:00).`:`כדי ש${N('hunter')} יתחיל לחפש, צריך קורות חיים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('profile')">להעלאה</button>`} ${CLOUDM?'':'מסכי LinkedIn וההכנה לראיונות עוד מציגים דוגמאות.'}</div>`):prof().key?'':`<div class="notice">מוצגות דוגמאות עד שתחבר את הסוכנים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('settings')">לחיבור</button></div>`}
     ${shaiBrief()||oldBrief(brief)}
     <section class="next glass" aria-labelledby="nxH"><div class="next-h"><h2 id="nxH">הצעדים הבאים</h2>${steps.length>5?`<span>5 מתוך ${steps.length}</span>`:''}</div>
@@ -307,8 +310,14 @@ function decide(kind){
   save();lastAct={id,kind};
   setTimeout(()=>{busy=false;renderJobs();syncChrome()},340);
   if(kind==='save') toast(`${j.co} נשמרה בהגשות`,{undo:undoLast});
-  else toast('למה זה לא מתאים?',{undo:undoLast,ms:6500,chips:whyChips(id,j,'',t=>t==='לא עומד בדרישות'?askReq(id,j):toast('הבנתי. אציג פחות משרות כאלה'))});
+  else toast('למה זה לא מתאים?',{undo:undoLast,ms:6500,chips:[{t:'המשרה נסגרה',fn:()=>jobClosedSkip(id)},...whyChips(id,j,'',t=>t==='לא עומד בדרישות'?askReq(id,j):toast('הבנתי. אציג פחות משרות כאלה'))]});
 }
+/* "המשרה נסגרה" בדילוג: לא סיבה שמלמדת טעם. רק מסמנים סגורה (גם בענן, כדי שהסוכנים לא יעבדו עליה) */
+function jobClosedDeck(id){if(queue()[0]!==id)return;const j=JOBS[id],card=$('deck').querySelector(`.jcard[data-id="${id}"]`);
+  if(card){card.classList.add('fly');card.style.transform='translateX(-130%) rotate(-14deg)';card.style.opacity='0'}
+  busy=true;jobClosedSkip(id);lastAct=null;setTimeout(()=>{busy=false;renderJobs();syncChrome()},340)}
+function jobClosedSkip(id){const j=JOBS[id];if(!j)return;track('job_closed_skip');j.closed_at=new Date().toISOString();S.decisions[id]=S.decisions[id]||'skip';
+  save();closeInCloud(id,j.closed_at);toast('סימנתי שהמשרה נסגרה')}
 /* סיבות לדילוג ולהסרה מההגשות (אותה רשימה). "אחר…" = טקסט חופשי קצר. נשמר בענן: דורון לומד מזה (agent_core/taste.py) */
 const WHY=['לא עומד בדרישות','בכירה מדי','לא התחום שלי','מיקום','החברה','לא מעניין'];
 function skipWhy(id,j,t,x,from){S.skipReasons[id]=t;S.skip=S.skip||{};
@@ -341,7 +350,8 @@ function openJobInfo(id){
     ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
     ${CLOUDM?`<button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="askAboutJob('${id}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
     <div class="field" style="margin-top:14px"><label for="jNote">הערה שלך למשרה</label><input id="jNote" value="${escB((S.jnotes||{})[id]||'')}" placeholder="למשל: יש לי מכר שם, לשאול על משמרות" onchange="S.jnotes=S.jnotes||{};S.jnotes['${id}']=this.value.trim();save()"></div>
-    ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>`:''}`);
+    ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeSheet();jobClosedDeck('${id}')">המשרה כבר נסגרה למועמדים</button>`:''}`);
 }
 
 /* ═════════ כיוון טקסט בכל המסכים: עברית או טקסט משולב — מימין לשמאל; אנגלית — משמאל לימין ═════════ */
