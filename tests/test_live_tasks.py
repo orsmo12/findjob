@@ -37,6 +37,7 @@ def test_linkedin_429_waits_and_retries():
     calls, slept = [], []
     old = L._sleep
     L._sleep = slept.append
+    L._li_blocked[0] = 0
     try:
         seq = iter([429, 429, 200])
         cx = httpx.Client(transport=httpx.MockTransport(lambda req: (calls.append(1), httpx.Response(next(seq), text="Apply now"))[1]))
@@ -91,3 +92,30 @@ def test_linkedin_logo_from_the_same_page():
     L.check("https://www.linkedin.com/jobs/view/123", cx, meta)
     assert meta == {}
     assert L.li_logo('<img src="https://evil.com/company-logo.png">') == ""
+
+
+
+def test_linkedin_blocked_stops_checks_for_the_run():
+    """8.12: LinkedIn חוסם הכל → אחרי LI_BREAK משרות חסומות ברצף לא שולחים יותר בקשות ל-LinkedIn בריצה הזו
+    (כל משרה חסומה לקחה כדקה והסריקה חרגה). דפי קריירה אחרים ממשיכים להיבדק."""
+    calls, old = [], L._sleep
+    L._sleep = lambda s: None
+    L._li_blocked[0] = 0
+    try:
+        cx = httpx.Client(transport=httpx.MockTransport(lambda req: (calls.append(str(req.url)), httpx.Response(429, text=""))[1]))
+        for i in range(L.LI_BREAK):
+            assert L.check(f"https://www.linkedin.com/jobs/view/{i}", cx) == "unknown"
+        n = len(calls)
+        assert L.check("https://www.linkedin.com/jobs/view/99", cx) == "unknown" and len(calls) == n   # בלי בקשה נוספת
+        ok = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, text="Apply now")))
+        assert L.check("https://example.com/careers/job/5", ok) == "open"                               # אתר אחר עדיין נבדק
+        L._li_blocked[0], old_b = 0, L.LI_BREAK
+        L.LI_BREAK = 0                                                                                    # מתג החזרה
+        try:
+            for i in range(5):
+                L.check(f"https://www.linkedin.com/jobs/view/{i}", cx)
+            assert len(calls) > n
+        finally:
+            L.LI_BREAK = old_b
+    finally:
+        L._sleep, L._li_blocked[0] = old, 0

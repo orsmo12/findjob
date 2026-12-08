@@ -68,6 +68,12 @@ def ats_check(url: str, cx: httpx.Client) -> str | None:
 # LinkedIn מחזיר 429 כשבודקים מהר מדי (17.11: 17 מתוך 19 בבדיקה רצופה). קצב קבוע + ניסיון חוזר אחרי המתנה.
 LI_GAP, LI_WAIT, LI_TRIES = 2.5, 20.0, 3
 _li_last = [0.0]
+# מתג חזרה (8.12): אחרי LI_BREAK משרות רצופות ש-LinkedIn חסם (429 גם בניסיון האחרון) לא בודקים LinkedIn עד סוף הריצה.
+# בלי זה כל משרה חסומה לקחה כדקה, ~25 דק' למשתמש, והסריקה חרגה מהמגבלה (5.12–8.12). 0 = בלי עצירה.
+LI_BREAK = 3
+_li_blocked = [0]
+# מתג חזרה (8.12): בדיקת "עדיין פתוחה" בסריקת הבוקר — עד 3 דקות למשתמש. מה שלא נבדק נבדק מחר.
+LIVE_SECONDS = 180
 _sleep = time.sleep
 
 
@@ -133,7 +139,11 @@ def check(url: str, client: httpx.Client | None = None, meta: dict | None = None
             return indeed_check(mi.group(1), cx)
         m = re.search(r"linkedin\.com/jobs/view/(?:[^/?#]*-)?(\d+)", url)
         target = f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{m.group(1)}" if m else url
+        if m and LI_BREAK and _li_blocked[0] >= LI_BREAK:
+            return "unknown"
         r = _li_get(cx, target) if m else cx.get(target)
+        if m:
+            _li_blocked[0] = _li_blocked[0] + 1 if r.status_code == 429 else 0
         if r.status_code in (404, 410):
             return "closed"
         if r.status_code != 200:

@@ -309,10 +309,15 @@ for u in users:
             act.flush()
     act.start(u["user_id"])
     try:  # דורון: האם המשרות ששמרת עדיין פתוחות להגשה (פעם ביום, בסריקת הבוקר)
+        from agent_core.agents import live as LV
         saved = db.saved_open(u["user_id"]) if MORNING else []
+        t_live, live_cut = time.time(), 0
         closed = []
         with _httpx.Client(timeout=12, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124"}) as cx:
             for row in saved:
+                if time.time() - t_live > LV.LIVE_SECONDS:   # השמורות קודם; מה שלא נבדק — מחר
+                    live_cut += 1
+                    continue
                 meta = {}
                 st = still_open(row["card"].get("url", ""), cx, meta)
                 c = row["card"]
@@ -329,9 +334,11 @@ for u in users:
                     n = ((c.get("check") or {}).get("n") or 0) + 1 if st == "unknown" else 0
                     db.update_job(u["user_id"], row["id"], {"card": {**c, "check": {"st": st, "at": now_iso, "n": n}}})
             # משרות שמחכות בתור כמה ימים (משתמש שלא נכנס): נסגרו = יורדות מהתור, בלי לגעת בשמורות
-            from agent_core.agents import live as LV
             gone_q = []
             for row in (LV.stale_pending(db.all_jobs(u["user_id"], days=30), datetime.now(timezone.utc)) if MORNING and LV.QUEUE_LIVE else []):
+                if time.time() - t_live > LV.LIVE_SECONDS:
+                    live_cut += 1
+                    continue
                 meta = {}
                 if still_open(row["card"]["url"], cx, meta) != "closed":
                     if meta.get("logo") and not row["card"].get("logo"):
@@ -343,6 +350,9 @@ for u in users:
                 db.add_run(u["user_id"], "hunter", "הורדתי מהרשימה משרות שנסגרו לפני שהספקת לעבור עליהן: "
                            + "; ".join(f"{c['title']} ב-{c.get('co') or ''}" for c in gone_q) + ".")
                 print(f"{u['user_id'][:8]}: {len(gone_q)} משרות בתור נסגרו")
+        if MORNING and (saved or live_cut):
+            print(f"{u['user_id'][:8]}: בדיקת משרות פתוחות: {int(time.time() - t_live)} שנ'"
+                  + (f", {live_cut} יחכו למחר" if live_cut else "") + (", LinkedIn חוסם" if LV.LI_BREAK and LV._li_blocked[0] >= LV.LI_BREAK else ""))
         if closed:
             db.add_run(u["user_id"], "hunter", ("המשרות האלה נסגרו ולא מקבלות יותר מועמדים: " if len(closed) > 1 else "המשרה הזו נסגרה ולא מקבלת יותר מועמדים: ")
                        + "; ".join(f"{c['title']} ב-{c['co']}" for c in closed) + ". הוצאתי מההגשות, והיא בהיסטוריה.")
