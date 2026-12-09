@@ -327,7 +327,10 @@ def part_issues(parts: dict, job: dict, cv: str = "") -> list[str]:
 PART_RULE = {
     "opening": lambda j: (f'1-2 sentences. Must name the role "{j["title"]}"' + (f' and {j["loc"]}' if j.get("loc") else "")
                           + (" and the candidate's current role and years of experience, as written in the CV (e.g. Senior Product Manager"
-                             " with 12 years in fintech). Mention the degree only if it matters for this role." if j.get("seasoned") else
+                             " with 12 years in fintech). Mention the degree only if it matters for this role."
+                             + (" The candidate is moving into this field from another one: say so in one plain clause and name what carries over"
+                                " from the CV (e.g. years leading product definition with customers)." if j.get("switch_from") else "")
+                             if j.get("seasoned") else
                              " and the candidate's current status: the degree or studies as written in the CV (e.g. B.Sc. in ...),"
                              " plus current role and years if the CV has work experience.")),
     "body": lambda j: ("1-2 short paragraphs: the main project in the job's own terms tied to requirements in the ad; an honest gap with "

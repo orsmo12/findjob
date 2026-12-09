@@ -288,4 +288,6 @@ SEASONED = ("3–5 שנים", "יותר מ-5 שנים", "יותר מ-10 שנים
 
 def seasoned(answers: dict | None) -> bool:
     """בעל ניסיון (3 שנים ומעלה בתחום): המכתב פותח בתפקיד ובשנים, לא בתואר (9.12)."""
-    return (answers or {}).get("exp") in SEASONED
+    a = answers or {}
+    from agent_core.profile import switch_from
+    return a.get("exp") in SEASONED or bool(switch_from(a))   # מחליף תחום: גם הוא פותח בתפקיד ובשנים

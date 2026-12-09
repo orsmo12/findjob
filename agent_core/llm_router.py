@@ -221,6 +221,8 @@ def chat(agent: str, task: str, messages: list, tier: str = "judge",
          max_tokens: int = 600, temperature: float | None = None, json_mode: bool = False,
          max_wait: float = 75.0) -> str:
     """max_wait: מגבלות הדקה של Groq מתאפסות תוך שניות — מחכים במקום לדחות למחר."""
+    if not _key and bg.user_over_cap():   # תקרה יומית למשתמש על המפתח המשותף: המשימה תרוץ מחר
+        raise bg.BudgetDeferred("התקרה היומית של המשתמש על המפתח המשותף")
     try:
         return _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode)
     except bg.BudgetDeferred:
@@ -244,6 +246,10 @@ def _is_auth(err) -> bool:
 def key_failed() -> bool:
     """המפתח האישי הנוכחי נדחה (פג תוקף, בוטל, שגוי)."""
     return bool(_key) and _key in KEY_FAILED
+
+
+GEMINI_FALLBACK = True   # מתג חזרה (9.12). פועל רק כשיש GEMINI_API_KEY ב-Secrets
+_in_fallback = [False]
 
 
 def _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode) -> str:
@@ -316,6 +322,16 @@ def _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode) 
             return _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode)
         finally:
             use_key(own)
+    if tier == "light" and GEMINI_FALLBACK and not _key and not _in_fallback[0] and os.environ.get("GEMINI_API_KEY"):
+        # 9.12: המפתח המשותף של Groq נגמר — משימות קלות (סיווג, שליפה) עוברות ל-Gemini Flash-Lite החינמי.
+        # רק light: דירוג ומכתבים נשארים על אותם מודלים, כדי שהאיכות והעקביות לא ישתנו באמצע יום
+        _in_fallback[0] = True
+        use_key(os.environ["GEMINI_API_KEY"])
+        try:
+            return _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode)
+        finally:
+            use_key(None)
+            _in_fallback[0] = False
     if tier == "write" and os.environ.get("ENABLE_CLAUDE") == "1" and os.environ.get("ANTHROPIC_API_KEY"):
         import anthropic
         msg = anthropic.Anthropic().messages.create(model=CLAUDE_MODEL, max_tokens=max_tokens, messages=messages)

@@ -589,10 +589,104 @@ def ad_core(desc: str) -> str:
     return core if cut and len(core) >= 200 else desc
 
 
+# ── 9.12: ניתוח מודעה משותף. דרישות המשרה (core בלי met, nice, level, required_years) לא תלויות במשתמש.
+# המשתמש הראשון מדורג כרגיל (בלי עלות נוספת), והדרישות נשמרות בכרטיס (adx). משתמש נוסף שרואה את אותה משרה
+# מקבל דירוג התאמה בלבד מול הדרישות האלה — בלי המודעה בפרומפט, כ-35% פחות טוקנים, ודרישות זהות לכולם.
+# מתג חזרה. הופעל רק אחרי השוואת איכות (scripts/shared_ad_check.py): ראה הערה ליד הערך.
+SHARED_AD = False
+AD_LOOKUP = None   # nightly מחבר: job_id → adx שמור אצל משתמש אחר (cloud_store.shared_ad)
+
+MATCH_PROMPT = """You rate how well a job fits a candidate. Use ONLY facts written in the CV and the preferences.
+Never invent experience or numbers. The job's requirements were already extracted from the full ad and are given below.
+
+CANDIDATE CV:
+{cv}
+
+CANDIDATE PREFERENCES:
+{prefs}
+
+JOB: {title} at {company} ({location}). Written for level: {level}. Minimum years of work the ad demands: {years}.
+CORE REQUIREMENTS (numbered, from the ad):
+{core}
+NICE-TO-HAVE (from the ad):
+{nice}
+
+How to judge:
+1. For each CORE requirement decide "met":
+   - kind "skill": met if the CV shows it in a job OR a project OR a course.
+   - kind "work": met ONLY by a paid job written in the CV. Personal, academic or side projects never meet it.
+   - kind "degree": met only if the CV states that degree, diploma or certification (or a higher one in the same field).
+2. For juniors and students, personal, academic and side projects written in the CV DO count as hands-on experience
+   with the technologies they use. If the job needs no prior job and the CV shows the skills (in projects too), the score should be high (4+).
+3. Missing nice-to-have items lower the score by at most 0.3 in total. Missing CORE items matter most.
+
+Return JSON only:
+{{"met": [true/false for each CORE requirement, in the same order],
+  "nice_met": [true/false for each NICE-TO-HAVE item, in the same order],
+  "wrong_field": true/false (true only if the job is in a different profession than the CV, e.g. sales, cyber research, hardware),
+  "fit": number 1.0-5.0 with one decimal,
+  "reasons": [up to 3 short reasons. Each names ONE fact that is written in the CV (a project name, job, course or tool) and the requirement it matches. No praise and no claims the CV does not state],
+  "gaps": [up to 2 CORE requirements above that the CV does not show; only nice-to-have if no core gaps. Write ONLY the requirement as a short noun phrase (e.g. "ניסיון ב-Java", "Design Patterns"), never a sentence about the CV or the candidate],
+  "seniority_ok": true/false (false if the job clearly needs more work experience than the candidate has)}}
+Write reasons and gaps in natural, fluent Hebrew (as a native Israeli recruiter would), max 12 words each.
+Keep technology, project and company names in English, spelled exactly as they appear in the CV or the requirements.
+Do not use location as a reason.
+Scale: 5 = almost every core requirement is shown in the CV and the level fits; 3 = partial match or a level gap; 1 = wrong field."""
+
+
+def ad_part(r: dict) -> dict:
+    """החלק שלא תלוי במשתמש מתוך דירוג מלא. נשמר בכרטיס (adx) עם גרסת הדירוג."""
+    return {"core": [{k: c.get(k) for k in ("req", "kind", "key", "src")} for c in r.get("core") or []],
+            "nice": [{"req": n.get("req")} for n in r.get("nice") or []], "level": r.get("level") or "",
+            "required_years": r.get("required_years") or 0, "v": RATING_V}
+
+
+def adx_ok(adx) -> bool:
+    return isinstance(adx, dict) and adx.get("v") == RATING_V and bool(adx.get("core"))
+
+
+def parse_match(text: str, adx: dict) -> dict | None:
+    """תשובת ההתאמה + הדרישות השמורות = אותו מבנה כמו parse_rating. מספר תשובות לא תואם → None (דירוג מלא)."""
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+        met, nm = d.get("met"), d.get("nice_met") or []
+        if not isinstance(met, list) or len(met) != len(adx["core"]):
+            return None
+        tf = lambda v: v is True or str(v).lower() == "true"
+        clip = lambda xs, n: [str(x).strip()[:140] for x in (xs or []) if str(x).strip()][:n]
+        nice = [{**n, "met": tf(nm[i]) if i < len(nm) else False} for i, n in enumerate(adx.get("nice") or [])]
+        return {"fit": round(max(1.0, min(5.0, float(d.get("fit", 0)))), 1), "reasons": clip(d.get("reasons"), 3),
+                "gaps": clip(d.get("gaps"), 2), "seniority_ok": bool(d.get("seniority_ok", True)),
+                "required_years": adx.get("required_years") or 0,
+                "core": [{**c, "met": tf(met[i])} for i, c in enumerate(adx["core"])], "nice": nice,
+                "nice_missing": sum(1 for n in nice if not n["met"]), "wrong_field": bool(d.get("wrong_field", False)),
+                "level": str(adx.get("level") or "").lower(), "shared": True}
+    except (ValueError, TypeError):
+        return None
+
+
 def rate(job: dict, cv: str, prefs: str) -> dict | None:
     desc = job.get("description", "")
     if AD_CORE:
         desc = ad_core(desc)
+    adx = None
+    if SHARED_AD and AD_LOOKUP and job.get("id"):
+        try:
+            adx = AD_LOOKUP(job["id"])
+        except Exception:  # noqa: BLE001  חיפוש שנכשל = דירוג מלא, כמו קודם
+            adx = None
+    if adx_ok(adx):
+        core = "\n".join(f"{i + 1}. {c['req']} (kind: {c.get('kind') or 'skill'}{', key' if c.get('key') else ''}"
+                         f"{', assumed (not written in the ad)' if str(c.get('src')) == 'guess' else ''})" for i, c in enumerate(adx["core"]))
+        nice = "\n".join(f"{i + 1}. {n['req']}" for i, n in enumerate(adx.get("nice") or [])) or "(none)"
+        mp = MATCH_PROMPT.format(cv=cv[:5000], prefs=prefs, title=job["title"], company=job["company"], location=job["location"],
+                                 level=adx.get("level") or "unknown", years=adx.get("required_years") or 0, core=core, nice=nice)
+        r = parse_match(chat("hunter", "rate_job_shared", [{"role": "user", "content": mp}], tier="judge", max_tokens=1200, temperature=0), adx)
+        if r:
+            return _finish(r, job, cv, desc)
     prompt = RANK_PROMPT.format(cv=cv[:5000], prefs=prefs, title=job["title"], company=job["company"],
                                 location=job["location"], desc=(desc[:3500] or "(no description available)"))
     r = parse_rating(chat("hunter", "rate_job", [{"role": "user", "content": prompt}], tier="judge", max_tokens=2200, temperature=0))
@@ -600,24 +694,30 @@ def rate(job: dict, cv: str, prefs: str) -> dict | None:
         r = parse_rating(chat("hunter", "rate_job_retry", [{"role": "user", "content": prompt + "\n\nReturn ONLY the JSON object, nothing else."}],
                               tier="judge", max_tokens=2200, temperature=0))
     if r is None:
-        act.log("hunter", f"לא הצלחתי לדרג את {job['title']} ב-{job['company']}. אנסה בריצה הבאה.")  # בלי json_mode: חלק מהמודלים נכשלים בו; parse_rating מחלץ את ה-JSON
-    if r:
-        try:
-            r["required_years"] = int(float(r.get("required_years") or 0))
-        except (TypeError, ValueError):
-            r["required_years"] = 0
-        r["fit_model"] = r["fit"]
-        r["fit"] = computed_fit(r)
-        act.debug(f"[דורון/אבחון] {job['title']} @ {job['company']}: fit={r['fit']} (model {r['fit_model']}, core {sum(1 for c in r['core'] if c.get('met'))}/{len(r['core'])}) years={r['required_years']} ok={r['seniority_ok']} "
-              f"reasons={r['reasons']} gaps={r['gaps']} desc_len={len(desc)}")
-        r["reasons"] = grounded(r["reasons"], cv)        # סיבה = עובדה מקורות החיים
-        r["gaps"] = grounded(r["gaps"], desc)             # חסר = דרישה שכתובה במודעה
-        if CLEAN_REASONS:
-            r["reasons"] = [x for x in r["reasons"] if cites_cv(x, cv)]
-            r["gaps"] = [g for g in (gap_text(x) for x in r["gaps"]) if g]
-        r["partial"] = len(desc) < 300
-        if r["partial"]:
-            r["gaps"] = []  # בלי המודעה המלאה אין לנו דרישות אמיתיות להשוות אליהן
+        act.log("hunter", f"לא הצלחתי לדרג את {job['title']} ב-{job['company']}. אנסה בריצה הבאה.")  # בלי json_mode: חלק מהמודלים נכשלים בו
+        return None
+    r["adx"] = ad_part(r)   # לשיתוף עם משתמשים אחרים שיראו את אותה משרה (נשמר בכרטיס)
+    return _finish(r, job, cv, desc)
+
+
+def _finish(r: dict, job: dict, cv: str, desc: str) -> dict:
+    """אותו עיבוד אחרי דירוג מלא או דירוג התאמה: ציון מחושב, סיבות מקורות החיים, חסרים מהמודעה."""
+    try:
+        r["required_years"] = int(float(r.get("required_years") or 0))
+    except (TypeError, ValueError):
+        r["required_years"] = 0
+    r["fit_model"] = r["fit"]
+    r["fit"] = computed_fit(r)
+    act.debug(f"[דורון/אבחון] {job['title']} @ {job['company']}: fit={r['fit']} (model {r['fit_model']}, core {sum(1 for c in r['core'] if c.get('met'))}/{len(r['core'])}) "
+              f"years={r['required_years']} shared={bool(r.get('shared'))} reasons={r['reasons']} gaps={r['gaps']} desc_len={len(desc)}")
+    r["reasons"] = grounded(r["reasons"], cv)        # סיבה = עובדה מקורות החיים
+    r["gaps"] = grounded(r["gaps"], desc)             # חסר = דרישה שכתובה במודעה
+    if CLEAN_REASONS:
+        r["reasons"] = [x for x in r["reasons"] if cites_cv(x, cv)]
+        r["gaps"] = [g for g in (gap_text(x) for x in r["gaps"]) if g]
+    r["partial"] = len(desc) < 300
+    if r["partial"]:
+        r["gaps"] = []  # בלי המודעה המלאה אין לנו דרישות אמיתיות להשוות אליהן
     return r
 
 
@@ -700,6 +800,7 @@ def to_card(j: dict, r: dict, cv: str = "") -> dict:
             "src": {"indeed": "Indeed", "linkedin": "LinkedIn", "google": "Google Jobs", "greenhouse": "אתר החברה",
                     "lever": "אתר החברה", "ashby": "אתר החברה"}.get(j["source"], j["source"]),
             "posted_days": days, "salary": j.get("salary", ""), "desc": j.get("description", "")[:600], "ad": j.get("description", "")[:4000], "url": j["url"], "rv": RATING_V,
+            **({"adx": r["adx"]} if r.get("adx") else {}),
             "q": j.get("query") or j.get("source", "")}   # מאיזה חיפוש הגיעה (לכלי הפיתוח)
 
 
@@ -818,8 +919,8 @@ def run(profile: dict, plan: dict, raw: list[dict] | None = None, rate_top: int 
         act.log("hunter", f"מדרג את {min(len(jobs), rate_top)} המבטיחות מול קורות החיים שלך")
     cards, deferred, rejected, near = [], 0, [], []
     # משרה שנבדקה ונפסלה נשמרת (decision=filtered), כדי שלא נבזבז עליה את מכסת ה-AI בכל סריקה מחדש
-    drop = lambda j, why, fit=None: rejected.append({"id": j["id"], "co": j["company"], "title": j["title"], "url": j["url"],
-                                                    "fit": fit or 0, "filtered_why": why, "rv": RATING_V})
+    drop = lambda j, why, fit=None, adx=None: rejected.append({"id": j["id"], "co": j["company"], "title": j["title"], "url": j["url"],
+                                                              "fit": fit or 0, "filtered_why": why, "rv": RATING_V, **({"adx": adx} if adx else {})})
     n_rated = 0
     for j, full in rating_slots(jobs, rate_top, stats):
         n_rated += full
@@ -843,7 +944,7 @@ def run(profile: dict, plan: dict, raw: list[dict] | None = None, rate_top: int 
         if ai_too_senior(r, plan, j["title"]):
             stats["too_senior"] += 1; stats["ai_senior"] = stats.get("ai_senior", 0) + 1
             act.log("hunter", f"{j['title']} ב-{j['company']}: " + (f"דורשת {r['required_years']} שנות ניסיון. מדלג." if r.get("required_years") else "תפקיד בכיר יותר ממה שמתאים לך. מדלג."))
-            drop(j, "בכירה מדי", r["fit"])
+            drop(j, "בכירה מדי", r["fit"], r.get("adx"))
             continue
         note_stretch(r, plan)
         level_cap(r, plan, j["title"])
@@ -851,7 +952,7 @@ def run(profile: dict, plan: dict, raw: list[dict] | None = None, rate_top: int 
         ok = r["fit"] >= min_fit
         act.log("hunter", f"{j['title']} ב-{j['company']}: {r['fit']:.1f}/5" + (f" (נדרשות {r['required_years']} שנים)" if r.get("required_years") else "") + f" {'✓ מתאימה' if ok else '· מתחת לסף'}")
         if not ok:
-            drop(j, f"ציון {r['fit']:.1f}", r["fit"])
+            drop(j, f"ציון {r['fit']:.1f}", r["fit"], r.get("adx"))
             if r["fit"] >= NEAR_FIT and not fill_blocked(r, plan):
                 near.append((j, r))
         if ok:

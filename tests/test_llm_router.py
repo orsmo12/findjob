@@ -145,3 +145,61 @@ def test_expired_personal_groq_key_falls_back_to_shared_once():
             os.environ.pop("GROQ_API_KEY", None)
         else:
             os.environ["GROQ_API_KEY"] = old_env
+
+
+def test_shared_key_daily_cap_per_user():
+    """9.12: על המפתח המשותף לכל משתמש תקרה יומית. מעבר לה — נדחה למחר. משתמש אחר עדיין עובד; מפתח אישי בלי תקרה."""
+    old = (bg._BASE, bg.SHARED_USER_TPD, bg._user[0])
+    bg._BASE, bg.SHARED_USER_TPD = bg.STATE_FILE, 200
+    try:
+        reset(FakeGroq())
+        bg.set_user("aaaaaaaa-1111")
+        lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light")
+        lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light")   # 240 טוקנים ≥ 200
+        try:
+            lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light")
+            assert False, "should defer"
+        except bg.BudgetDeferred:
+            pass
+        bg.set_user("bbbbbbbb-2222")
+        assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light").startswith("ok")
+        bg.set_user("aaaaaaaa-1111")
+        bg.SHARED_USER_TPD = 0                                                        # מתג החזרה
+        assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light").startswith("ok")
+    finally:
+        bg._BASE, bg.SHARED_USER_TPD, bg._user[0] = old
+
+
+def test_gemini_fallback_for_light_tasks_only():
+    """9.12: המפתח המשותף של Groq נגמר → משימות קלות עוברות ל-Gemini (אם יש GEMINI_API_KEY). דירוג (judge) — לא."""
+    import os
+    fake = FakeGroq(fail=set(lr.TIERS["light"] + lr.TIERS["judge"]))
+    reset(fake)
+    got = []
+    old = (lr._compat_models, lr._compat_call, os.environ.get("GEMINI_API_KEY"), lr._key)
+    lr._compat_models = lambda tier: ["gemini-2.5-flash-lite"]
+    lr._compat_call = lambda model, *a, **k: (got.append(model), ("ok from gemini", 50, {}))[1]
+    os.environ["GEMINI_API_KEY"] = "AIza" + "x" * 35
+    try:
+        lr.use_key(None)
+        assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light", max_wait=0) == "ok from gemini"
+        assert got == ["gemini-2.5-flash-lite"] and lr._key is None              # חזרנו למשותף
+        try:
+            lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="judge", max_wait=0)
+            assert False, "judge must not fall back"
+        except bg.BudgetDeferred:
+            pass
+        lr.GEMINI_FALLBACK = False
+        try:
+            lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light", max_wait=0)
+            assert False, "switch off"
+        except bg.BudgetDeferred:
+            pass
+    finally:
+        lr.GEMINI_FALLBACK = True
+        lr._compat_models, lr._compat_call = old[0], old[1]
+        if old[2] is None:
+            os.environ.pop("GEMINI_API_KEY", None)
+        else:
+            os.environ["GEMINI_API_KEY"] = old[2]
+        lr.use_key(old[3])

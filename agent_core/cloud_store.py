@@ -40,7 +40,20 @@ def profiles_ready() -> list[dict]:
         paused = set(system_memory("paused").get("ids") or [])
     except Exception:  # noqa: BLE001
         paused = set()
-    return [u for u in r.json() if u.get("user_id") not in paused]
+    users = [u for u in r.json() if u.get("user_id") not in paused]
+    return shard(users)
+
+
+def shard(users: list[dict]) -> list[dict]:
+    """9.12: סריקה במקביל. SHARD="k/n" — הריצה הזו מטפלת רק במשתמשים שהמיקום שלהם (לפי user_id) שווה k במודולו n.
+    WRAP=1 — ריצת הסיכום בסוף: בלי משתמשים, רק הדוחות הכלליים. בלי SHARD — כולם, כמו קודם."""
+    if (os.environ.get("WRAP") or "").strip():
+        return []
+    sh = (os.environ.get("SHARD") or "").strip()
+    if not sh:
+        return users
+    k, n = (int(x) for x in sh.split("/"))
+    return [u for i, u in enumerate(sorted(users, key=lambda u: u.get("user_id") or "")) if i % n == k]
 
 
 def seen_ids(user_id: str) -> set[str]:
@@ -207,3 +220,11 @@ def auth_users() -> list[dict]:
     r.raise_for_status()
     d = r.json()
     return d.get("users", d) if isinstance(d, dict) else d
+
+
+def shared_ad(job_id: str) -> dict | None:
+    """9.12: ניתוח מודעה שכבר נעשה למשרה הזו אצל משתמש כלשהו (card.adx). בלי פרטי משתמש — רק דרישות המודעה."""
+    r = httpx.get(_url("jobs"), headers=_h(), timeout=15,
+                  params={"select": "adx:card->adx", "id": f"eq.{job_id}", "card->adx": "not.is.null", "limit": "1"})
+    rows = r.json() if r.status_code == 200 else []
+    return (rows[0] or {}).get("adx") if rows else None

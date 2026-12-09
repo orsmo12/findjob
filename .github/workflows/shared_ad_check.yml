@@ -1,0 +1,21 @@
+name: "dev: shared ad check"   # כלי מפתח: דירוג מלא מול דירוג התאמה (ניתוח מודעה משותף), בלי לשמור. מדדים בלבד
+on:
+  workflow_dispatch:
+    inputs:
+      idx: { description: "מספרי משתמשים לפי סדר הרשמה, מופרדים בפסיק", default: "0,1" }
+      n: { description: "כמה משרות לכל משתמש", default: "6" }
+jobs:
+  check:
+    if: github.repository == 'orsmo12/findjob'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install groq httpx
+      - run: python -u scripts/shared_ad_check.py "${{ inputs.idx }}" "${{ inputs.n }}"
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

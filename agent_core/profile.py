@@ -157,6 +157,22 @@ REGIONS = {
 EXP_HAVE_YEARS = {"אין עדיין": 0, "פחות משנה": 0, "1–2 שנים": 1, "3–5 שנים": 3, "יותר מ-5 שנים": 5, "יותר מ-10 שנים": 10}   # כמה יש באמת
 JUNIOR_HE = re.compile(r"ג['׳]?וניור|גוניור")
 EXP_MAX_YEARS = {"אין עדיין": 1, "פחות משנה": 1, "1–2 שנים": 2, "3–5 שנים": 5, "יותר מ-5 שנים": None, "יותר מ-10 שנים": None}
+# 9.12: מחליף תחום. ניסיון רב בתחום אחד ומחפש בתחום אחר: הניסיון הקודם נחשב חלקית (שנה-שנתיים), וחיפוש של תפקיד גשר.
+# בהרצה היבשה (מהנדס מכונות → ניהול מוצר) 41 מתוך 48 משרות סוננו "בכירות מדי" ודורגה אחת. מתג חזרה
+SWITCHER = True
+BRIDGE = {("הנדסת מכונות", "ניהול מוצר"): "Hardware Product Manager", ("פיתוח תוכנה", "ניהול מוצר"): "Technical Product Manager",
+          ("עיצוב UI/UX וגרפי", "ניהול מוצר"): "Product Manager UX", ("הנדסת מכונות", "פיתוח תוכנה"): "Embedded Software Engineer"}
+SEASONED = ("3–5 שנים", "יותר מ-5 שנים", "יותר מ-10 שנים")
+
+
+def switch_from(a: dict) -> str:
+    """התחום הקודם של מחליף תחום, או "". לפי מה שנקרא מקורות החיים (cv_domains, cv_exp) מול התחום שבחר."""
+    doms, cv_doms = a.get("domains") or [], [d for d in a.get("cv_domains") or [] if d]
+    if not (SWITCHER and doms and cv_doms and a.get("cv_exp") in SEASONED) or doms[0] in cv_doms:
+        return ""
+    return "" if a.get("exp") in SEASONED else cv_doms[0]   # כבר יש לו ניסיון בתחום החדש: לא מחליף תחום
+
+
 # הניסיון קובע את הרמה, לא הלימודים: סטודנט עם 5 שנות ניסיון בתחום לא מחפש משרת ג׳וניור
 EXP_LEVELS = {"3–5 שנים": ["mid"], "יותר מ-5 שנים": ["mid", "senior"], "יותר מ-10 שנים": ["mid", "senior"]}
 
@@ -185,6 +201,7 @@ class SearchPlan:
     heads: list[str] = field(default_factory=list)  # הכותרת הראשית של כל תפקיד שבחרת
     area_cities: list[str] = field(default_factory=list)  # כל הערים באזורים שבחרת (לחברות יעד)
     domain: str = "פיתוח תוכנה"
+    switch_from: str = ""             # 9.12: מחליף תחום — התחום הקודם (בלי "Junior" בחיפושים, עם תפקידי גשר)
     he_queries: list[str] = field(default_factory=list)   # חיפושים בעברית (בתחומים שמפרסמים הרבה בעברית)
     exclude_words: list[str] = field(default_factory=list)  # כללי סינון שאישרת ("בלי .NET"): משרה שהמילה בכותרת שלה לא מוצגת
     learned_queries: list[str] = field(default_factory=list)  # חיפושים שיואב הוסיף מהמשרות ששמרת (ישיבה שבועית)
@@ -194,7 +211,10 @@ class SearchPlan:
         סדר עדיפות: הכותרת הראשית של כל תפקיד, אחר כך Graduate, אחר כך שאר הכותרות, ואז Entry level."""
         heads = list(dict.fromkeys((self.heads or self.titles[:3]) + self.extra_titles))
         rest = [t for t in self.titles if t not in heads]
-        jr = "junior" in self.levels or "entry" in self.levels
+        if self.switch_from:   # מחליף תחום: לא מחפשים Senior / Head / Lead בתחום החדש
+            rx = re.compile(r"\b(senior|head|director|vp|lead|principal|group)\b", re.I)
+            heads, rest = [t for t in heads if not rx.search(t)] or heads, [t for t in rest if not rx.search(t)]
+        jr = ("junior" in self.levels or "entry" in self.levels) and not self.switch_from   # מחליף תחום: "Junior" כמעט לא מתפרסם
         st = "student" in self.levels and self.student_positions
         mid = "mid" in self.levels
         st_inline = st and not mid   # עם ניסיון בתחום (סטודנט שעובד, למשל 3–5 שנים): משרות סטודנט רק כתוספת בסוף
@@ -211,7 +231,8 @@ class SearchPlan:
         # אחרי הכותרות הראשיות: שאילתות שנלמדו, עברית, ואז (סטודנט עם ניסיון) משרות סטודנט לתפקידים הראשיים, ורק אז השאר
         k = len(heads) * (1 + st_inline)
         he = [q for q in self.he_queries if jr or not JUNIOR_HE.search(q)]   # "ג׳וניור" בעברית רק למי שמחפש ג׳וניור
-        out = out[:k] + list(self.learned_queries) + he + st_tail + out[k:]
+        bridge = [BRIDGE[(self.switch_from, self.domain)]] if (self.switch_from, self.domain) in BRIDGE else []
+        out = out[:k] + bridge + list(self.learned_queries) + he + st_tail + out[k:]
         drop = {q.lower() for q in self.drop_queries}
         seen, uniq = set(), []
         for q in out:
@@ -307,6 +328,11 @@ def build_search_plan(profile: dict) -> SearchPlan:
     have_years = EXP_HAVE_YEARS.get(exp)   # לא ענה על שנות ניסיון: לפי המצב התעסוקתי
     if have_years is None and "mid" not in levels:
         have_years = 1 if status == "ג׳וניור עם ניסיון של עד שנתיים" else 0
+    sw = switch_from(a)
+    if sw:   # הניסיון הקודם נחשב חלקית: עד 3 שנים במודעה, "יש" שנתיים (שנה אם הניסיון הקודם 3–5)
+        vet = a.get("cv_exp") != "3–5 שנים"
+        levels, max_years, have_years = ["junior", "mid"], (3 if vet else 2), (2 if vet else 1)
+        why.append(f"מחליף תחום ({a.get('cv_exp')} ב{sw}): הניסיון הקודם נחשב חלקית, ובחיפוש בלי „Junior”")
 
     domains = a.get("domains") or [domain_of(profile)]
     domain = domains[0]
@@ -377,7 +403,7 @@ def build_search_plan(profile: dict) -> SearchPlan:
                       min_salary_month=sal, exclude_reasons=counts, why=why, have_years=have_years,
                       extra_titles=list(profile.get("extra_titles") or []), heads=heads, area_cities=area, domain=domain, he_queries=he_q, drop_queries=list(profile.get("drop_queries") or []), exclude_words=excl,
                       learned_queries=list(profile.get("learned_queries") or []),
-                      domains=domains, part_time=part_time)
+                      domains=domains, part_time=part_time, switch_from=sw)
 
 
 # ── חברות יעד ──────────────────────────────────────────────────────────────────

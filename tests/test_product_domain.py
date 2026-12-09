@@ -32,3 +32,23 @@ def test_domain_from_cv_and_seasoned():
     assert "Head of Product" in P.role_titles("ניהול מוצר")["הנהלת מוצר"]
     assert "Engineering Manager" in P.role_titles("הנדסת מכונות")["ניהול צוות הנדסי"]
     assert seasoned({"exp": "יותר מ-10 שנים"}) and seasoned({"exp": "3–5 שנים"}) and not seasoned({"exp": "1–2 שנים"}) and not seasoned(None)
+
+
+def test_career_switcher():
+    """9.12: מהנדס עם 10+ שנים שעובר לניהול מוצר: הניסיון נחשב חלקית, בלי Junior/Senior בחיפוש, עם תפקיד גשר."""
+    a = {"domains": ["ניהול מוצר"], "roles": ["ניהול מוצר", "מוצר טכני", "Product Owner", "ניהול צוות מוצר"], "exp": "פחות משנה",
+         "cv_domains": ["הנדסת מכונות"], "cv_exp": "יותר מ-10 שנים"}
+    assert P.switch_from(a) == "הנדסת מכונות" and seasoned(a)
+    p = P.build_search_plan({"cv_text": "Senior Mechanical Engineer, SolidWorks", "answers": a}).to_dict()
+    assert p["max_years"] == 3 and p["have_years"] == 2 and p["switch_from"] == "הנדסת מכונות"
+    q = P.SearchPlan(**{k: v for k, v in p.items() if k in P.SearchPlan.__dataclass_fields__}).queries()
+    assert "Hardware Product Manager" in q and not any(x.startswith(("Junior", "Senior", "Graduate")) or "Lead" in x for x in q)
+    # לא מחליף תחום: אותו תחום כמו בקורות החיים, או שכבר יש ניסיון בתחום החדש, או המתג כבוי
+    assert P.switch_from({**a, "domains": ["הנדסת מכונות"]}) == "" and P.switch_from({**a, "exp": "3–5 שנים"}) == ""
+    assert P.switch_from({**a, "cv_exp": "1–2 שנים"}) == "" and P.switch_from({"domains": ["ניהול מוצר"], "exp": "אין עדיין"}) == ""
+    old = P.SWITCHER
+    P.SWITCHER = False
+    try:
+        assert P.switch_from(a) == ""
+    finally:
+        P.SWITCHER = old

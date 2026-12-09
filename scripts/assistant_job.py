@@ -47,7 +47,8 @@ def do_kind(kind: str, row: dict, u: dict, cv: str, name: str) -> dict:
         st, a = u.get("state") or {}, u.get("answers") or {}
         note = str(((st.get("jnotes") or {}).get(job.get("id") or row.get("id")) or "")).strip()[:200]   # ההערה של המשתמש למשרה (למשל "יש לי מכר בצוות")
         status = str(a.get("now") or "")[:400] + (f"\nTHE CANDIDATE'S OWN NOTE ABOUT THIS JOB (true, use it if it helps): {note}" if note else "")
-        job = {**job, "seasoned": H.seasoned(a)}   # 9.12: פתיחה לפי רמה
+        from agent_core.profile import switch_from
+        job = {**job, "seasoned": H.seasoned(a), "switch_from": switch_from(a)}   # 9.12: פתיחה לפי רמה, ומחליף תחום מציג את המעבר
         return {"letter": write_letter_v4(H.cv_for(cv, a, english=True), job, name, row.get("brief"), status,
                                           [str(x) for x in st.get("my_letters") or []][:3], may_reuse=True)}
     if kind == "prep":
@@ -135,6 +136,8 @@ from agent_core.llm_router import use_key
 for u in db.profiles_ready():
     from agent_core.llm_router import valid_key
     use_key(valid_key((u.get("state") or {}).get("ai_key")))   # מפתח אישי (כל ספק) אם יש, אחרת המשותף
+    from agent_core.budget_guard import set_user
+    set_user(u.get("user_id") or u.get("id"))   # תקרה יומית למשתמש על המפתח המשותף
     cv, name = u["cv_text"], u.get("name") or u.get("first") or ""
     done: dict = {}
     if not H.active_recently(u.get("state")):

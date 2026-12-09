@@ -16,8 +16,11 @@ from agent_core.profile import build_search_plan
 from agent_core.agents.hunter import run, collect, rerate, RATING_V, BudgetDeferred, weak_queries
 from agent_core import activity as act
 from agent_core import handoffs as H
+from agent_core.budget_guard import set_user as bg_user
 from agent_core import run_report as RR, budget_sync
 from agent_core.agents.live import check as still_open
+from agent_core.agents import hunter as _hunter
+_hunter.AD_LOOKUP = db.shared_ad   # ניתוח מודעה משותף (פועל רק כש-SHARED_AD דלוק)
 import httpx as _httpx
 import httpx
 from agent_core.agents.ats import collect_targets, name_matches, same_company
@@ -65,7 +68,7 @@ MORNING = (not _daily_done and not (os.environ.get("ONLY_USER") or "").strip()) 
 users = db.profiles_ready()
 print(f"{len(users)} משתמשים עם קורות חיים")
 for u in users:
-    use_key(user_key(u))
+    use_key(user_key(u)); bg_user(u['user_id'])
     ustate = u.get("state") or {}
     learned = db.latest_plan(u["user_id"], "meeting")          # מה יואב והצוות למדו בישיבה האחרונה
     from agent_core.handoffs import with_portfolio
@@ -392,7 +395,7 @@ for u in users:
 
 # ── הישיבה השבועית: יואב והצוות בודקים מה עבד, מה לא, ומה לשנות ─────────────
 for u in users:
-    use_key(user_key(u))
+    use_key(user_key(u)); bg_user(u['user_id'])
     try:
         last = db.latest_plan(u["user_id"], "meeting")
         if not (M.due(last) or os.environ.get("FORCE_MEETING")):
@@ -420,7 +423,11 @@ for u in users:
 
 
 # ── דוח שימוש לבעל המערכת: פעם ביום, בסריקת הבוקר ─────────────────────────
+# בסריקה במקביל (SHARD) הדוחות הכלליים רצים פעם אחת, בריצת הסיכום (WRAP) אחרי כל החלקים
+SHARDED = bool((os.environ.get("SHARD") or "").strip())
 try:
+    if SHARDED:
+        raise StopIteration
     from agent_core import usage as U
     # הדוח מתעדכן אחרי כל סריקה (גם סריקה ראשונה של משתמש חדש), כדי שבעל המערכת יראה מצב עדכני של כל משתמש
     allp = httpx.get(db._url("profiles"), headers=db._h(), params={"select": "user_id,first,cv_text,answers,state"}, timeout=30).json()
@@ -460,11 +467,13 @@ try:
                 db.add_run(uid, "assistant", msg); seen[key] = st
             if ups:
                 db.save_system_memory("feedback", {"seen": seen})
+except StopIteration:
+    pass
 except Exception as e:  # noqa: BLE001
     print(f"דוח שימוש נכשל: {type(e).__name__}: {e}")
     RR.fail("דוח שימוש", None, e)
 
-if MORNING and not (os.environ.get("ONLY_USER") or "").strip():
+if MORNING and not (os.environ.get("ONLY_USER") or "").strip() and not SHARDED:
     try:
         db.save_system_memory("daily", {"day": TODAY})
     except Exception as e:  # noqa: BLE001

@@ -133,7 +133,7 @@ const QS=[
     other:'איזה תחום? למשל: הנדסה כימית, שיווק דיגיטלי',build:'domain',
     note:a=>(a.domains||[]).length>=4?'טיפ: חיפוש ממוקד בכמה תחומים מוצא משרות מדויקות יותר.':''},
   {id:'field',multi:true,t:'מה הרקע המקצועי?',sub:'אפשר לבחור כמה.',o:a=>[...pack(a).field,OTHER],other:'מה עוד ברקע?'},
-  {id:'exp',t:a=>`כמה ניסיון מעשי ${pack(a).work}?`,sub:'בתחום שבו מחפשים עכשיו. כולל עבודה, התמחות או פרויקטים בתשלום, גם בזמן הלימודים.',o:['אין עדיין','פחות משנה','1–2 שנים','3–5 שנים','יותר מ-5 שנים','יותר מ-10 שנים']},
+  {id:'exp',t:a=>`כמה ניסיון מעשי ${pack(a).work}?`,sub:a=>switcherA(a)?`רק בתחום החדש. הניסיון הקודם, ${a.cv_exp} ${(PACKS[(a.cv_domains||[])[0]]||{}).work||'בתחום הקודם'}, נשמר והסוכנים מתחשבים בו בנפרד.`:'בתחום שבו מחפשים עכשיו. כולל עבודה, התמחות או פרויקטים בתשלום, גם בזמן הלימודים.',o:['אין עדיין','פחות משנה','1–2 שנים','3–5 שנים','יותר מ-5 שנים','יותר מ-10 שנים']},
   {id:'mgmt',when:seasonedA,t:'איזה תפקיד מתאים עכשיו?',o:['בלי ניהול אנשים','ניהול צוות','ניהול מנהלים','פתוח לשני הכיוונים'],
     d:{'בלי ניהול אנשים':'מומחיות ועבודה ישירה על המוצר או המערכת','ניהול צוות':'Team Lead, Group Manager','ניהול מנהלים':'Head of, Director, VP'}},
   {id:'roles',multi:true,t:'אילו תפקידים מעניינים?',sub:'אפשר לבחור כמה ולהוסיף תפקיד שלא ברשימה.',o:a=>[...roleOrder(a,pack(a).roles),OTHER],other:'איזה תפקיד? אפשר כמה, מופרדים בפסיק',build:'roles'},
@@ -150,7 +150,7 @@ let qi=0;
 const ans=()=>normAns(prof().ans=prof().ans||{});
 const visibleQs=()=>{const a=ans();if(!(a.domains||[]).length){const d=cvDomain(prof().cv);if(d)a.domains=[d]}
   /* בהרשמה: מה שאושר במסך קורות החיים לא נשאל שוב */
-  return QS.filter(q=>(!q.when||q.when(a))&&(onbSingle||!(a._cv||[]).includes(q.id))).map(q=>({...q,o:typeof q.o==='function'?q.o(a):q.o,t:typeof q.t==='function'?q.t(a):q.t,note:typeof q.note==='function'?q.note(a):''}))};
+  return QS.filter(q=>(!q.when||q.when(a))&&(onbSingle||!(a._cv||[]).includes(q.id))).map(q=>({...q,o:typeof q.o==='function'?q.o(a):q.o,t:typeof q.t==='function'?q.t(a):q.t,sub:typeof q.sub==='function'?q.sub(a):q.sub,note:typeof q.note==='function'?q.note(a):''}))};
 const qTotal=()=>visibleQs().length+(ans().study?0:1);
 const answered=q=>{const v=ans()[q.id];return q.multi?Array.isArray(v)&&v.length>0:!!v};
 function qProgress(){const v=visibleQs();return{done:v.filter(answered).length,total:v.length}}
@@ -196,7 +196,7 @@ function qPick(i){
   const q=visibleQs()[qi],o=q.o[i],a=ans();
   if(q.multi){let arr=Array.isArray(a[q.id])?a[q.id]:[];
     if(arr.includes(o))arr=arr.filter(x=>x!==o);else{if(q.max&&arr.length>=q.max)arr=arr.slice(1);arr=q.none&&o===q.none?[o]:[...arr.filter(x=>x!==q.none),o]}
-    a[q.id]=arr;if(q.id==='domains'){const keep=pack(a).roles;a.roles=(a.roles||[]).filter(r=>keep.includes(r)||r===OTHER)}
+    a[q.id]=arr;if(q.id==='domains'){const keep=pack(a).roles;a.roles=(a.roles||[]).filter(r=>keep.includes(r)||r===OTHER);switchCheck(a)}
     normAns(a);save();renderQ();return}
   a[q.id]=o;normAns(a);save();
   if(o===OTHER&&q.other){renderQ();return}   // "אחר": מחכים לטקסט, לא מתקדמים לבד
@@ -222,7 +222,7 @@ function qDone(){
    נכשל או ריק → ממשיכים לשאלון הרגיל, בלי הודעת שגיאה. מה שהמשתמש כבר ענה לא נדרס. */
 const CONF=[['domains','תחום'],['cur_title','התפקיד היום'],['exp','ניסיון'],['mgmt','ניהול אנשים'],['study','לימודים'],['army','שירות'],['english','אנגלית'],['locs','אזור עבודה']];
 const CONF_ASK=['domains','exp','english'];   // לא נמצא → שאלה באותו מסך. השאר נשאל בהמשך השאלון
-const qDef=id=>{const a=ans(),q=QS.find(x=>x.id===id);return q&&{...q,o:typeof q.o==='function'?q.o(a):q.o}};
+const qDef=id=>{const a=ans(),q=QS.find(x=>x.id===id),f=v=>typeof v==='function'?v(a):v;return q&&{...q,o:f(q.o),t:f(q.t),sub:f(q.sub)}};
 let confOpen='';
 async function cvRead(){const a=ans(),w=$('onbBody');$('onb').classList.add('qmode');
   w.innerHTML=`<div class="cf-wait"><div class="spin" aria-hidden="true"></div><p id="cfStage" aria-live="polite"></p></div>`;$('onbFoot').innerHTML='';
@@ -237,6 +237,7 @@ function cvApply(a,d){const got=[];for(const [k] of CONF){const v=k==='cur_title
     const have=a[k];if(have&&(!Array.isArray(have)||have.length))continue;a[k]=v;got.push(k)}
   if(!a.domains||!a.domains.length){if(d.domain_other)a.domains_hint=d.domain_other}
   if(d.work&&!a.work){a.work=d.work;got.push('work')}
+  a.cv_domains=d.domains||[];a.cv_exp=d.exp||'';   // מה שכתוב בקורות החיים, לזיהוי מחליף תחום (profile.switch_from)
   a._cv=[...new Set([...(a._cv||[]).filter(k=>a[k]),...got])];return got}
 const confVal=(k,v)=>Array.isArray(v)?v.join(', '):String(v||'');
 function renderConf(){const a=ans(),found=CONF.filter(([k])=>(a._cv||[]).includes(k)&&a[k]&&(k!=='mgmt'||seasonedA(a))&&(k!=='army'||!veteranA(a)||(a.army||[]).length)),
@@ -249,12 +250,15 @@ function renderConf(){const a=ans(),found=CONF.filter(([k])=>(a._cv||[]).include
     <div class="cf-list">${found.map(([k,l])=>`<div class="cf-row${confOpen===k?' open':''}"><div class="cf-tx"><small>${l}</small><b dir="auto">${escB(confVal(k,a[k]))}</b></div>
       <button class="cf-ch" aria-expanded="${confOpen===k}" onclick="confOpen=confOpen==='${k}'?'':'${k}';renderConf()">${confOpen===k?'סגירה':'שינוי'}</button>
       ${confOpen===k?(k==='cur_title'?`<input class="cf-in" dir="auto" value="${escB(a.cur_title||'')}" maxlength="80" aria-label="התפקיד היום" onchange="ans().cur_title=this.value.trim();save()">`:chips(k)):''}</div>`).join('')}</div>
-    ${miss.map((k,i)=>`<h2 class="cf-miss">${i?'ועוד דבר':'דבר אחד לא מצאנו'}</h2><p class="cf-miss-q">${escB(typeof qDef(k).t==='function'?'':qDef(k).t)}</p>${chips(k,1)}`).join('')}`;
+    ${miss.map((k,i)=>`<h2 class="cf-miss">${i?'ועוד דבר':'דבר אחד לא מצאנו'}</h2><p class="cf-miss-q">${escB(qDef(k).t)}</p>${chips(k,1)}`).join('')}`;
   $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" onclick="confDone()">נכון, ממשיכים</button>`;$('onbBody').scrollTop=0}
+/* מחליף תחום: בחר תחום שלא בקורות החיים, והניסיון שנקרא הוא מהתחום הקודם → שואלים שוב על הניסיון בתחום החדש */
+const switcherA=a=>{const c=a.cv_domains||[],d=a.domains||[];return !!(d.length&&c.length&&SEASONED.includes(a.cv_exp)&&!c.includes(d[0]))};
+function switchCheck(a){if(switcherA(a)&&a.exp===a.cv_exp){a.exp='';a.mgmt='';a._cv=(a._cv||[]).filter(x=>!['exp','mgmt'].includes(x))}}
 function confPick(k,o){const a=ans(),q=qDef(k);track('cv_conf_edit',{k});   // איפה הקריאה טועה (בלי ערכים)
   if(q.multi){let v=Array.isArray(a[k])?a[k]:[];v=v.includes(o)?v.filter(x=>x!==o):[...v.filter(x=>x!==q.none),o];if(q.none&&o===q.none)v=[o];a[k]=v}else a[k]=o;
   if(k==='domains'){const keep=pack(a).roles;a.roles=(a.roles||[]).filter(r=>keep.includes(r))}
-  if(!(a._cv||[]).includes(k))a._cv=[...(a._cv||[]),k];normAns(a);save();if(!q.multi&&CONF_ASK.includes(k)&&confOpen!==k){}else if(!q.multi)confOpen='';renderConf()}
+  if(!(a._cv||[]).includes(k))a._cv=[...(a._cv||[]),k];if(k==='domains')switchCheck(a);normAns(a);save();if(!q.multi&&CONF_ASK.includes(k)&&confOpen!==k){}else if(!q.multi)confOpen='';renderConf()}
 /* "משהו אחר": לא מנחשים. השאלה תישאל בהמשך, עם שדה לכתוב */
 function confLater(k){const a=ans();a._cv=(a._cv||[]).filter(x=>x!==k);if(k==='domains')a.domains=[];confOpen='';normAns(a);save();toast('נשאל על זה בהמשך');renderConf()}
 function confDone(){track('cv_conf_ok');qi=0;S.qi=0;save();onbGo(1)}

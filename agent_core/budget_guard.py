@@ -29,6 +29,24 @@ MIN_REQUESTS_LEFT = 3
 MIN_TOKENS_LEFT = 1500
 
 
+# 9.12: תקרה יומית למשתמש על המפתח המשותף, כדי שמשתמש אחד לא ירוקן אותו לכולם.
+# 3 מודלים × 200K טוקנים ביום ≈ 600K; משתמש פעיל צורך ~100–150K. מפתח אישי — בלי תקרה (מכסה משלו). 0 = בלי תקרה (מתג חזרה)
+SHARED_USER_TPD = 150_000
+_user = [""]
+
+
+def set_user(user_id: str | None) -> None:
+    """המשתמש שהעבודה הנוכחית שייכת לו (רק 8 תווים נשמרים)."""
+    _user[0] = (user_id or "")[:8]
+
+
+def user_over_cap() -> bool:
+    """על המפתח המשותף בלבד (scope shared), ורק כשידוע מי המשתמש."""
+    if not SHARED_USER_TPD or not _user[0] or STATE_FILE != _BASE:
+        return False
+    return int(_load()["users"].get(_user[0], 0)) >= SHARED_USER_TPD
+
+
 class BudgetDeferred(Exception):
     """כל המודלים בשכבה הגיעו לגבול. המשימה תרוץ בפעם הבאה."""
 
@@ -59,6 +77,7 @@ def _load() -> dict:
         data = {"date": date.today().isoformat(), "models": data.get("models", {}), "usage": {}}
     data.setdefault("models", {})
     data.setdefault("usage", {})
+    data.setdefault("users", {})   # 9.12: טוקנים היום לכל משתמש על המפתח המשותף (8 תווים מהמזהה)
     return data
 
 
@@ -106,6 +125,8 @@ def record(model: str, agent: str, task: str, tokens: int, headers: dict | None 
     u["calls"] += 1
     u["tokens"] += int(tokens or 0)
     u["tasks"][task] = u["tasks"].get(task, 0) + 1
+    if _user[0] and STATE_FILE == _BASE:
+        data["users"][_user[0]] = int(data["users"].get(_user[0], 0)) + int(tokens or 0)
     _save(data)
 
 
