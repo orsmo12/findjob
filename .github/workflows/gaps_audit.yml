@@ -1,0 +1,19 @@
+name: "dev: gaps audit"   # כלי מפתח: "למה מתאים" / "מה חסר" בכל המשרות שהוצגו. מונים ודרישות מהמודעה בלבד
+on:
+  workflow_dispatch:
+    inputs:
+      days: { description: "כמה ימים אחורה", default: "21" }
+jobs:
+  audit:
+    if: github.repository == 'orsmo12/findjob'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install groq httpx
+      - run: python -u scripts/gaps_audit.py "${{ inputs.days }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
