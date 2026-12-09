@@ -470,6 +470,7 @@ Return JSON only:
 Write reasons, gaps and "about" in natural, fluent Hebrew (as a native Israeli recruiter would), max 12 words per reason or gap.
 Keep technology, project and company names in English, spelled exactly as they appear in the CV or ad.
 Do not use location as a reason. Never add anything to "about" that the ad does not say.
+Write "about" in neutral Hebrew noun phrases (e.g. "פיתוח שירותי Backend", "עבודה מול לקוחות"): no "you", no "the candidate", no gendered verbs. Use common Hebrew words; when unsure of a Hebrew term keep the English term as in the ad (e.g. roadmap, validation). Highlights are in Hebrew and never repeat the job title, location or seniority (shown elsewhere).
 Scale: 5 = almost every core requirement is shown in the CV and the level fits; 3 = partial match or a level gap; 1 = wrong field."""
 
 
@@ -510,7 +511,8 @@ JOB: {title} at {company}
 Return JSON only:
 {{"role": "2-3 short sentences: what this person will actually do day to day and with whom (not the company's marketing text)",
   "company": "1-2 short sentences: what the company does, for whom, and what the team works on. Size or stage only if the ad states it",
-  "highlights": [up to 4 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model, team, product, main technology, published salary, a notable perk]}}"""
+  "highlights": [up to 4 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model, team, product, main technology, published salary, a notable perk]}}
+Write "about" in neutral Hebrew noun phrases (e.g. "פיתוח שירותי Backend", "עבודה מול לקוחות"): no "you", no "the candidate", no gendered verbs. Use common Hebrew words; when unsure of a Hebrew term keep the English term as in the ad (e.g. roadmap, validation). Highlights are in Hebrew and never repeat the job title, location or seniority (shown elsewhere)."""
 
 
 def summarize(card: dict) -> dict | None:
@@ -527,13 +529,24 @@ def summarize(card: dict) -> dict | None:
         return None
 
 
+_DASH = re.compile(r"[\u2010\u2011\u2012\u00AD]")   # מקפים מיוחדים שהמודל כותב ("ב‑PayFlow") → מקף רגיל
+_LOC_TAG = re.compile(r"מיקום|תל.?אביב|ירושלים|חיפה|הרצליה|רמת.?גן|פתח.?תקווה|רעננה|באר.?שבע|נתניה|יקנעם|רחובות|location|"
+                      r"סיניור|ג'?וניור|בכיר|senior|junior|תפקיד מוביל", re.I)
+
+
+def tidy(t: str) -> str:
+    """ניקוי טקסט מהמודל לפני תצוגה: מקפים מיוחדים, רווחים כפולים, רווח לפני סימן פיסוק."""
+    t = _DASH.sub("-", str(t or ""))
+    return re.sub(r"\s+([,.;:)])", r"\1", re.sub(r"\s{2,}", " ", t)).strip()
+
+
 def ground_about(a: dict | None, ad: str) -> dict | None:
     """9.12: כל שם באנגלית בתקציר חייב להופיע במודעה (כמו grounded). משפט או תגית שלא עוברים — נמחקים."""
     if not a:
         return None
     ok = lambda x: bool(x) and bool(grounded([x], ad))   # TODO: בדיקה לפי משפט, כדי שמשפט אחד שגוי לא ימחק את כל התיאור
-    out = {"role": a["role"] if ok(a.get("role")) else "", "company": a["company"] if ok(a.get("company")) else "",
-           "highlights": [x for x in a.get("highlights") or [] if ok(x)]}
+    out = {"role": tidy(a["role"]) if ok(a.get("role")) else "", "company": tidy(a["company"]) if ok(a.get("company")) else "",
+           "highlights": [tidy(x) for x in a.get("highlights") or [] if ok(x) and _HEB.search(x) and not _LOC_TAG.search(x)][:4]}
     return out if out["role"] or out["company"] else None
 
 
@@ -605,8 +618,9 @@ def req_view(r: dict) -> dict:
     """לפירוט המשרה: דרישות החובה מהמודעה והיתרונות, שם קצר וסימון אם יש. gn = כל דרישות החובה מתקיימות,
     אז מה ש"חסר" בכרטיס הוא רק יתרון."""
     core = [c for c in r.get("core") or [] if _counted(c)]
-    row = lambda c: [str(c["req"]).strip()[:56], 1 if _met(c) else 0]   # 9.12: הדרישות בעברית, קצת יותר ארוכות
-    return {"req": [row(c) for c in core][:10], "nice": [row(c) for c in r.get("nice") or []][:8],
+    row = lambda c: [tidy(c["req"])[:56], 1 if _met(c) else 0]   # 9.12: הדרישות בעברית, קצת יותר ארוכות
+    nice = [n for n in r.get("nice") or [] if not (GAP_FIX and SOFT_GAP.search(str(n.get("req") or "")))]   # כישור רך אינו "יתרון" שאפשר לבדוק
+    return {"req": [row(c) for c in core][:10], "nice": [row(c) for c in nice][:8],
             "gn": bool(core) and all(_met(c) for c in core)}
 
 
@@ -766,6 +780,7 @@ def _finish(r: dict, job: dict, cv: str, desc: str) -> dict:
     if CLEAN_REASONS:
         r["reasons"] = [x for x in r["reasons"] if cites_cv(x, cv)]
         r["gaps"] = [g for g in (gap_text(x) for x in r["gaps"]) if g]
+    r["reasons"], r["gaps"] = [tidy(x) for x in r["reasons"]], [tidy(x) for x in r["gaps"]]
     if GAP_FIX:
         r["gaps"] = fix_gaps(r["gaps"], cv)
         if not r["reasons"] and r["fit"] >= 3.5:
@@ -801,8 +816,8 @@ def gap_text(g: str) -> str:
 # חסר שהוא כישור רך ("Strong interpersonal skills"), חסר שכתוב בקורות החיים (Java), ומשרה "מתאימה" בלי אף סיבה. מתג חזרה
 GAP_FIX = True
 SOFT_GAP = re.compile(r"interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|"
-                      r"passion|can.?do|positive attitude|work ethic|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|"
-                      r"יכולת למידה|יכולת ביטוי", re.I)
+                      r"passion|can.?do|positive attitude|work ethic|problem.?solving|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|"
+                      r"יכולת למידה|למידה מהירה|יכולת ביטוי|מיומנויות תקשורת|כישורי תקשורת|תשוקה|פתרון בעיות|חשיבה יצירתית|עצמאות", re.I)
 _GENERIC = re.compile(r"\b(experience|knowledge|years?|degree|background|understanding|familiarity|skills?|proven|hands[- ]on|"
                       r"professional|industry|domain|ability|working|strong|solid)\b", re.I)
 _HEB = re.compile(r"[\u0590-\u05FF]")

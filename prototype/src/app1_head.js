@@ -139,7 +139,7 @@ function coIni(n){const w=String(n||'?').replace(/[^A-Za-z0-9\u0590-\u05FF ]/g,'
 const GAP_LEAD=/^\s*(?:חסר[:\s]+|חוסר\s+|אין\s+(?:ל[וה]\s+)?|(?:קורות החיים|קו"ח|הקודמת|המועמד(?:ת)?|היא|הוא|לא)\s+(?:לא\s+|אינ[והם]\s+)?(?:מציינ\S*|מרא\S*|מזכיר\S*|כולל\S*|מפרט\S*|מופיע\S*)\s+(?:על\s+)?)/;
 /* 9.12: כמו hunter.fix_gaps — גם למשרות שכבר נשמרו. בלי כישורים רכים, בלי מיומנות שכתובה בקורות החיים, בעברית, בלי כפילויות.
    בדיקה: tests/test_gaps_fix.py (אותן דוגמאות) */
-const SOFT_GAP=/interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|passion|can.?do|positive attitude|work ethic|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|יכולת למידה|יכולת ביטוי/i,
+const SOFT_GAP=/interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|passion|can.?do|positive attitude|work ethic|problem.?solving|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|יכולת למידה|למידה מהירה|יכולת ביטוי|מיומנויות תקשורת|כישורי תקשורת|תשוקה|פתרון בעיות|חשיבה יצירתית|עצמאות/i,
   GAP_GEN=/\b(experience|knowledge|years?|degree|background|understanding|familiarity|skills?|proven|hands[- ]on|professional|industry|domain|ability|working|strong|solid)\b/i,
   GAP_ADJ="(?:proven |hands[- ]on |professional |industry |practical |strong |solid |relevant |previous |prior )*",
   gAnd=x=>x.replace(/^[\s.,:;-]+|[\s.,:;-]+$/g,'').replace(/\s+and\s+/g,' ו-'),

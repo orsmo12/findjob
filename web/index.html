@@ -1056,7 +1056,7 @@ a.person>svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--ink3);s
 .dims{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}.dims span{padding:4px 10px;border-radius:10px;background:var(--hi-lt,#E6F7EF);color:var(--hi-ink,#173B33)}
 .dims span.gap{background:#FBF1E1;color:#7A4E12}.dims b{font-weight:700;margin-inline-end:4px}
 .rq{margin-top:12px}.rq-h{font-size:12px;font-weight:700;color:var(--muted,#5B6B66);margin:8px 0 5px}
-.rq-l{display:flex;flex-wrap:wrap;gap:6px}.rq-c{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 9px;border-radius:8px;background:#EEF3F1;color:#1F3A33}
+.rq-l{display:flex;flex-direction:column;gap:7px}.rq-r{margin:0}.rq-r span[dir]{line-height:1.45}.rq-c{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 9px;border-radius:8px;background:#EEF3F1;color:#1F3A33}
 .rq-c i{font-style:normal;font-weight:700;font-size:12px}.rq-c.ok i{color:#1E8A5A}.rq-c.no{background:#FBF1E1;color:#7A4E12}.rq-c.no i{color:#B36B12}
 
 /* ── טעינה: "הצוות עובד" ── */
@@ -1773,7 +1773,7 @@ function coIni(n){const w=String(n||'?').replace(/[^A-Za-z0-9\u0590-\u05FF ]/g,'
 const GAP_LEAD=/^\s*(?:חסר[:\s]+|חוסר\s+|אין\s+(?:ל[וה]\s+)?|(?:קורות החיים|קו"ח|הקודמת|המועמד(?:ת)?|היא|הוא|לא)\s+(?:לא\s+|אינ[והם]\s+)?(?:מציינ\S*|מרא\S*|מזכיר\S*|כולל\S*|מפרט\S*|מופיע\S*)\s+(?:על\s+)?)/;
 /* 9.12: כמו hunter.fix_gaps — גם למשרות שכבר נשמרו. בלי כישורים רכים, בלי מיומנות שכתובה בקורות החיים, בעברית, בלי כפילויות.
    בדיקה: tests/test_gaps_fix.py (אותן דוגמאות) */
-const SOFT_GAP=/interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|passion|can.?do|positive attitude|work ethic|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|יכולת למידה|יכולת ביטוי/i,
+const SOFT_GAP=/interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|passion|can.?do|positive attitude|work ethic|problem.?solving|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|יכולת למידה|למידה מהירה|יכולת ביטוי|מיומנויות תקשורת|כישורי תקשורת|תשוקה|פתרון בעיות|חשיבה יצירתית|עצמאות/i,
   GAP_GEN=/\b(experience|knowledge|years?|degree|background|understanding|familiarity|skills?|proven|hands[- ]on|professional|industry|domain|ability|working|strong|solid)\b/i,
   GAP_ADJ="(?:proven |hands[- ]on |professional |industry |practical |strong |solid |relevant |previous |prior )*",
   gAnd=x=>x.replace(/^[\s.,:;-]+|[\s.,:;-]+$/g,'').replace(/\s+and\s+/g,' ו-'),
@@ -2706,8 +2706,9 @@ function renderJobs(){
 function fitLbl(f,j){return j&&j.lvl?j.lvl:f>=4.3?'התאמה חזקה':f>=4?'התאמה טובה':'שווה בדיקה'}
 /* פירוק הציון לשני ממדים (ברוח Jobright): כישורים (מפרויקטים, קורסים ועבודה) ורמת ניסיון (רק עבודה בתשלום) */
 /* דרישות המודעה (רק מה שהמודעה כותבת, לא ניחושים): חסר קודם. משרות שדורגו לפני השינוי: כמו קודם, "X מתוך Y" */
-function rqList(xs){return[...xs].sort((a,b)=>a[1]-b[1]).map(([t,m])=>{const h=typeof gapHe==='function'?gapHe(String(t)):String(t);   // 9.12: "QA automation experience" → "ניסיון ב-QA automation"
-  return`<span class="rq-c ${m?'ok':'no'}" dir="auto"><i aria-hidden="true">${m?'✓':'✗'}</i>${escB(h)}</span>`}).join('')}
+/* 9.12: דרישה בשורה משלה (כמו "למה זה מתאים"), כי הדרישות בעברית ארוכות מדי לענן תגיות. מה שיש קודם, אחר כך מה שחסר */
+function rqList(xs){return[...xs].sort((a,b)=>b[1]-a[1]).map(([t,m])=>{const h=typeof gapHe==='function'?gapHe(String(t)):String(t);   // "QA automation experience" → "ניסיון ב-QA automation"
+  return`<div class="jc-r rq-r"><span class="ic ${m?'ok':'gap'}" aria-hidden="true">${m?'✓':'!'}</span><span dir="auto">${escB(h)}</span><span class="vh">${m?'יש':'חסר'}</span></div>`}).join('')}
 function dimsHtml(j){const d=j.dims;if(!d)return'';const [m,n]=String(d.skills||'0/0').split('/'),rq=Array.isArray(d.req)&&d.req.length;
   return`${rq?`<div class="rq"><div class="rq-h">דרישות חובה</div><div class="rq-l">${rqList(d.req)}</div>${(d.nice||[]).length?`<div class="rq-h">יתרון</div><div class="rq-l">${rqList(d.nice)}</div>`:''}</div>`:''}<div class="dims">${rq?'':`<span><b>כישורים</b> ${m} מתוך ${n} דרישות</span>`}<span class="${d.level==='ok'?'ok':'gap'}"><b>ניסיון</b> ${d.level==='ok'?'מתאים לרמה שלך':escB(j.lvl||'דורשת יותר ניסיון')}</span></div>`}
 function pills(f){const full=Math.floor(f),part=f-full;return`<div class="pills" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i>${i<full?'<b></b>':i===full&&part>0?`<b style="right:${((1-part)*100).toFixed(0)}%"></b>`:''}</i>`).join('')}</div>`}

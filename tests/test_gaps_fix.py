@@ -56,3 +56,13 @@ def test_about_only_what_the_ad_says():
     assert g["role"] and g["company"] and g["highlights"] == ["היברידי"]          # Kubernetes לא במודעה → נמחק
     assert h.ground_about(h.about_of({"role": "עבודה עם Rust", "company": ""}), ad) is None
     assert h.about_of("x") is None and h.about_of({"role": "", "company": ""}) is None
+
+
+def test_tidy_and_about_cleanup():
+    """9.12 (הרצה יבשה): מקפים מיוחדים, תגיות שחוזרות על מקום/בכירות או באנגלית, כישור רך ב"יתרון"."""
+    assert h.tidy("ניסיון ב‑PayFlow ,  ו-SQL .") == "ניסיון ב-PayFlow, ו-SQL."
+    ad = "Hybrid work in Tel Aviv. Small PM team. Build AI search. " * 4
+    g = h.ground_about({"role": "בניית חיפוש AI", "company": "חברת AI", "highlights": ["מודל היברידי", "מיקום בתל אביב", "Small PM team", "תפקיד סיניור", "צוות מוצר קטן"]}, ad)
+    assert g["highlights"] == ["מודל היברידי", "צוות מוצר קטן"]
+    v = h.req_view({"core": [{"req": "Python", "met": True, "kind": "skill"}], "nice": [{"req": "יכולת למידה מהירה"}, {"req": "Docker"}]})
+    assert [n[0] for n in v["nice"]] == ["Docker"]
