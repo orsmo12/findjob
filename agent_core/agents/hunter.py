@@ -463,10 +463,13 @@ Return JSON only:
   "required_years": integer,
   "reasons": [up to 3 short reasons. Each names ONE fact that is written in the CV (a project name, job, course or tool) and the requirement it matches. No praise and no claims the CV does not state],
   "gaps": [up to 2 CORE requirements written in the ad that the CV does not show; only nice-to-have if no core gaps. Write ONLY the requirement as a short noun phrase (e.g. "ניסיון ב-Java", "Design Patterns"), never a sentence about the CV or the candidate],
-  "seniority_ok": true/false (false if the ad clearly needs more work experience than the candidate has)}}
-Write reasons and gaps in natural, fluent Hebrew (as a native Israeli recruiter would), max 12 words each.
+  "seniority_ok": true/false (false if the ad clearly needs more work experience than the candidate has),
+  "about": {{"role": "2 short sentences: what this person will actually do day to day, from the ad (not the company's marketing text)",
+            "company": "1 short sentence: what the company does and for whom, from the ad. Size or stage only if the ad states it",
+            "highlights": [up to 3 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model (hybrid, remote), team, product, main technology, published salary, a notable perk]}}}}
+Write reasons, gaps and "about" in natural, fluent Hebrew (as a native Israeli recruiter would), max 12 words per reason or gap.
 Keep technology, project and company names in English, spelled exactly as they appear in the CV or ad.
-Do not use location as a reason.
+Do not use location as a reason. Never add anything to "about" that the ad does not say.
 Scale: 5 = almost every core requirement is shown in the CV and the level fits; 3 = partial match or a level gap; 1 = wrong field."""
 
 
@@ -483,9 +486,55 @@ def parse_rating(text: str) -> dict | None:
                 "core": [c for c in (d.get("core") or []) if isinstance(c, dict) and c.get("req")][:15],
                 "nice": [c for c in (d.get("nice") or []) if isinstance(c, dict) and c.get("req")][:8],
                 "nice_missing": d.get("nice_missing", 0), "wrong_field": bool(d.get("wrong_field", False)),
-                "level": str(d.get("level") or "").lower()}
+                "level": str(d.get("level") or "").lower(), "about": about_of(d.get("about"))}
     except (ValueError, TypeError):
         return None
+
+
+def about_of(a) -> dict | None:
+    """תקציר המשרה מתוך תשובת הדירוג: תפקיד (עד 2 משפטים), חברה (משפט), עד 3 תגיות. ריק או לא תקין → None."""
+    if not isinstance(a, dict):
+        return None
+    t = lambda x, n: re.sub(r"\s+", " ", str(x or "")).strip()[:n]
+    out = {"role": t(a.get("role"), 260), "company": t(a.get("company"), 160),
+           "highlights": [t(x, 40) for x in (a.get("highlights") or []) if t(x, 40)][:3]}
+    return out if out["role"] or out["company"] else None
+
+
+ABOUT_PROMPT = """Summarize this job ad for a candidate, in natural, fluent Hebrew. Use ONLY what the ad says.
+Keep technology, product and company names in English, spelled exactly as in the ad.
+
+JOB: {title} at {company}
+{desc}
+
+Return JSON only:
+{{"role": "2 short sentences: what this person will actually do day to day (not the company's marketing text)",
+  "company": "1 short sentence: what the company does and for whom. Size or stage only if the ad states it",
+  "highlights": [up to 3 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model, team, product, main technology, published salary, a notable perk]}}"""
+
+
+def summarize(card: dict) -> dict | None:
+    """9.12: תקציר למשרה שדורגה לפני שהיה תקציר (מילוי חד-פעמי למשרות שמחכות בתור). קריאה קצרה אחת."""
+    ad = (card.get("ad") or "")[:3500]
+    if len(ad) < 300:
+        return None
+    raw = chat("hunter", "about_job", [{"role": "user", "content": ABOUT_PROMPT.format(title=card.get("title", ""), company=card.get("co", ""), desc=ad)}],
+               tier="judge", max_tokens=400, temperature=0)
+    m = re.search(r"\{.*\}", raw or "", re.S)
+    try:
+        return ground_about(about_of(json.loads(m.group(0))), ad) if m else None
+    except ValueError:
+        return None
+
+
+def ground_about(a: dict | None, ad: str) -> dict | None:
+    """9.12: כל שם באנגלית בתקציר חייב להופיע במודעה (כמו grounded). משפט או תגית שלא עוברים — נמחקים."""
+    if not a:
+        return None
+    ok = lambda x: bool(x) and bool(grounded([x], ad))
+    out = {"role": a["role"] if ok(a.get("role")) else "", "company": a["company"] if ok(a.get("company")) else "",
+           "highlights": [x for x in a.get("highlights") or [] if ok(x)]}
+    return out if out["role"] or out["company"] else None
 
 
 def _met(c: dict) -> bool:
@@ -638,7 +687,7 @@ def ad_part(r: dict) -> dict:
     """החלק שלא תלוי במשתמש מתוך דירוג מלא. נשמר בכרטיס (adx) עם גרסת הדירוג."""
     return {"core": [{k: c.get(k) for k in ("req", "kind", "key", "src")} for c in r.get("core") or []],
             "nice": [{"req": n.get("req")} for n in r.get("nice") or []], "level": r.get("level") or "",
-            "required_years": r.get("required_years") or 0, "v": RATING_V}
+            "required_years": r.get("required_years") or 0, "about": r.get("about"), "v": RATING_V}
 
 
 def adx_ok(adx) -> bool:
@@ -663,7 +712,7 @@ def parse_match(text: str, adx: dict) -> dict | None:
                 "required_years": adx.get("required_years") or 0,
                 "core": [{**c, "met": tf(met[i])} for i, c in enumerate(adx["core"])], "nice": nice,
                 "nice_missing": sum(1 for n in nice if not n["met"]), "wrong_field": bool(d.get("wrong_field", False)),
-                "level": str(adx.get("level") or "").lower(), "shared": True}
+                "level": str(adx.get("level") or "").lower(), "about": adx.get("about"), "shared": True}
     except (ValueError, TypeError):
         return None
 
@@ -696,8 +745,9 @@ def rate(job: dict, cv: str, prefs: str) -> dict | None:
     if r is None:
         act.log("hunter", f"לא הצלחתי לדרג את {job['title']} ב-{job['company']}. אנסה בריצה הבאה.")  # בלי json_mode: חלק מהמודלים נכשלים בו
         return None
-    r["adx"] = ad_part(r)   # לשיתוף עם משתמשים אחרים שיראו את אותה משרה (נשמר בכרטיס)
-    return _finish(r, job, cv, desc)
+    r = _finish(r, job, cv, desc)
+    r["adx"] = ad_part(r)   # לשיתוף עם משתמשים אחרים שיראו את אותה משרה (נשמר בכרטיס). אחרי בדיקת המקור של התקציר
+    return r
 
 
 def _finish(r: dict, job: dict, cv: str, desc: str) -> dict:
@@ -710,11 +760,16 @@ def _finish(r: dict, job: dict, cv: str, desc: str) -> dict:
     r["fit"] = computed_fit(r)
     act.debug(f"[דורון/אבחון] {job['title']} @ {job['company']}: fit={r['fit']} (model {r['fit_model']}, core {sum(1 for c in r['core'] if c.get('met'))}/{len(r['core'])}) "
               f"years={r['required_years']} shared={bool(r.get('shared'))} reasons={r['reasons']} gaps={r['gaps']} desc_len={len(desc)}")
+    r["about"] = ground_about(r.get("about"), desc)   # תקציר = רק מה שכתוב במודעה
     r["reasons"] = grounded(r["reasons"], cv)        # סיבה = עובדה מקורות החיים
     r["gaps"] = grounded(r["gaps"], desc)             # חסר = דרישה שכתובה במודעה
     if CLEAN_REASONS:
         r["reasons"] = [x for x in r["reasons"] if cites_cv(x, cv)]
         r["gaps"] = [g for g in (gap_text(x) for x in r["gaps"]) if g]
+    if GAP_FIX:
+        r["gaps"] = fix_gaps(r["gaps"], cv)
+        if not r["reasons"] and r["fit"] >= 3.5:
+            r["reasons"] = fallback_reasons(r.get("core") or [], cv)
     r["partial"] = len(desc) < 300
     if r["partial"]:
         r["gaps"] = []  # בלי המודעה המלאה אין לנו דרישות אמיתיות להשוות אליהן
@@ -740,6 +795,76 @@ def gap_text(g: str) -> str:
             break
         g = n
     return g
+
+
+# ── 9.12: בדיקת "מה חסר" על 154 משרות שהוצגו (gaps_audit.yml): 34% מהחסרים באנגלית ("Cybersecurity domain knowledge"),
+# חסר שהוא כישור רך ("Strong interpersonal skills"), חסר שכתוב בקורות החיים (Java), ומשרה "מתאימה" בלי אף סיבה. מתג חזרה
+GAP_FIX = True
+SOFT_GAP = re.compile(r"interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|"
+                      r"passion|can.?do|positive attitude|work ethic|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|"
+                      r"יכולת למידה|יכולת ביטוי", re.I)
+_GENERIC = re.compile(r"\b(experience|knowledge|years?|degree|background|understanding|familiarity|skills?|proven|hands[- ]on|"
+                      r"professional|industry|domain|ability|working|strong|solid)\b", re.I)
+_HEB = re.compile(r"[\u0590-\u05FF]")
+_AND = lambda x: re.sub(r"\s+and\s+", " ו-", x.strip(" .,:;-"))
+_ADJ = r"(?:proven |hands[- ]on |professional |industry |practical |strong |solid |relevant |previous |prior )*"
+def _ROLE(x: str, prep: str | None = "") -> str:
+    """ב-X / כ-X (תפקיד) / בתפקיד דומה."""
+    x = x.strip(" .,:;-")
+    if re.fullmatch(r"(?:a\s+)?(?:related|relevant|similar)\s+(?:role|position)", x, re.I):
+        return " בתפקיד דומה"
+    return f" כ-{_AND(x)}" if (prep or "").lower() == "as" else f" ב-{_AND(x)}"
+
+
+_DEG = re.compile(r"^(?:a |an )?(bachelor'?s?|master'?s?|(?:b\.?sc|m\.?sc|b\.?a|m\.?a|ph\.?d)\.?)(?![a-z])(?:\s+degree)?\s*(?:in\s+)?(.*)$", re.I)
+_GAP_HE = [   # תבניות נפוצות במודעות → עברית. מה שלא מתאים לאף תבנית (שם טכנולוגיה) נשאר כמו שהוא
+    (re.compile(r"^(\d+)\+?\s*(?:years?|yrs?)\b(?:\s+of)?\s*" + _ADJ + r"(?:experience|background)?\s*(in|with|as|of|on)?\s*(?:an?\s+)?(.*?)\s*(?:experience|background)?$", re.I),
+     lambda m: ("שנת ניסיון" if m[1] == "1" else f"{m[1]}+ שנות ניסיון") + (_ROLE(m[3], m[2]) if m[3].strip() else "")),
+    (re.compile(r"^(.+?)\s+domain knowledge$", re.I), lambda m: f"ידע בתחום {_AND(m[1])}"),
+    (re.compile(r"^" + _ADJ + r"(?:experience|background)\s+(in|with|as|of|on)\s+(?:an?\s+)?(.+)$", re.I), lambda m: "ניסיון" + _ROLE(m[2], m[1])),
+    (re.compile(r"^(?:knowledge|understanding|familiarity)\s+(?:of|in|with)\s+(.+)$", re.I), lambda m: f"ידע ב-{_AND(m[1])}"),
+    (re.compile(r"^" + _ADJ + r"(.+?)\s+(?:experience|background)$", re.I), lambda m: f"ניסיון ב-{_AND(m[1])}"),
+    (re.compile(r"^(.+?)\s+(?:knowledge|skills?)$", re.I), lambda m: f"ידע ב-{_AND(m[1])}"),
+]
+
+
+def gap_he(g: str) -> str:
+    """'QA automation experience' → 'ניסיון ב-QA automation'. חסר שכבר בעברית או שם טכנולוגיה — בלי שינוי."""
+    if _HEB.search(g):
+        return g
+    m = _DEG.match(g.strip())
+    if m:   # תואר: "B.Sc. Mechanical Engineering" → "תואר B.Sc. ב-Mechanical Engineering"
+        d = m[1].strip()
+        d = "ראשון" if d.lower().startswith("bachelor") else "שני" if d.lower().startswith("master") else d
+        return f"תואר {d}" + (f" ב-{_AND(m[2])}" if m[2].strip() else "")
+    if not _GENERIC.search(g):
+        return g
+    for rx, fn in _GAP_HE:
+        m = rx.match(g.strip())
+        if m:
+            return fn(m)
+    return g
+
+
+def fix_gaps(gaps: list[str], cv: str) -> list[str]:
+    """בלי כישורים רכים (אי אפשר לבדוק מקורות חיים), בלי מיומנות שכתובה בקורות החיים, בעברית, בלי כפילויות."""
+    low, out = (cv or "").lower(), []
+    for g in gaps:
+        if SOFT_GAP.search(g):
+            continue
+        terms = LATIN.findall(g)
+        if terms and not _HEB.search(g) and not _GENERIC.search(g) and not re.search(r"\d", g) and len(g.split()) <= 3 \
+                and all(t.lower().strip(".-,;:()") in low for t in terms):
+            continue   # "Java" כשהמילה Java בקורות החיים: המודל טעה. דרישת ניסיון ("3+ years Java") נשארת
+        h_ = gap_he(g)
+        if h_.lower() not in {x.lower() for x in out}:
+            out.append(h_)
+    return out
+
+
+def fallback_reasons(core: list[dict], cv: str) -> list[str]:
+    """משרה מתאימה בלי אף סיבה שעברה בדיקה: דרישות שהתקיימו ושכתובות בקורות החיים."""
+    return [f"{c['req']}: כתוב בקורות החיים" for c in core if _met(c) and cites_cv(c.get("req", ""), cv)][:2]
 
 
 def cites_cv(reason: str, cv: str) -> bool:
@@ -810,7 +935,7 @@ def to_card(j: dict, r: dict, cv: str = "") -> dict:
             "src": {"indeed": "Indeed", "linkedin": "LinkedIn", "google": "Google Jobs", "greenhouse": "אתר החברה",
                     "lever": "אתר החברה", "ashby": "אתר החברה"}.get(j["source"], j["source"]),
             "posted_days": days, "salary": j.get("salary", ""), "desc": j.get("description", "")[:600], "ad": j.get("description", "")[:4000], "url": j["url"], "rv": RATING_V,
-            **({"adx": r["adx"]} if r.get("adx") else {}),
+            **({"adx": r["adx"]} if r.get("adx") else {}), **({"about": r["about"]} if r.get("about") else {}),
             "q": j.get("query") or j.get("source", "")}   # מאיזה חיפוש הגיעה (לכלי הפיתוח)
 
 

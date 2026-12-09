@@ -1767,10 +1767,31 @@ const PALETTE=[['#2F4858','#4A7084'],['#3B5A6C','#5C7F92'],['#34505F','#56788A']
 function coIni(n){const w=String(n||'?').replace(/[^A-Za-z0-9\u0590-\u05FF ]/g,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2))||'?'}
 /* כמו hunter.gap_text: "חסר" = שם הדרישה בלבד (גם למשרות שדורגו לפני 22.11) */
 const GAP_LEAD=/^\s*(?:חסר[:\s]+|חוסר\s+|אין\s+(?:ל[וה]\s+)?|(?:קורות החיים|קו"ח|הקודמת|המועמד(?:ת)?|היא|הוא|לא)\s+(?:לא\s+|אינ[והם]\s+)?(?:מציינ\S*|מרא\S*|מזכיר\S*|כולל\S*|מפרט\S*|מופיע\S*)\s+(?:על\s+)?)/;
+/* 9.12: כמו hunter.fix_gaps — גם למשרות שכבר נשמרו. בלי כישורים רכים, בלי מיומנות שכתובה בקורות החיים, בעברית, בלי כפילויות.
+   בדיקה: tests/test_gaps_fix.py (אותן דוגמאות) */
+const SOFT_GAP=/interpersonal|communication skills|team ?player|self.?motivat|proactive|fast learner|quick learner|detail.?oriented|passion|can.?do|positive attitude|work ethic|תקשורת בין.?אישית|יחסי אנוש|עבודת צוות|מוטיבציה|יוזמה|תודעת שירות|ראש גדול|יכולת למידה|יכולת ביטוי/i,
+  GAP_GEN=/\b(experience|knowledge|years?|degree|background|understanding|familiarity|skills?|proven|hands[- ]on|professional|industry|domain|ability|working|strong|solid)\b/i,
+  GAP_ADJ="(?:proven |hands[- ]on |professional |industry |practical |strong |solid |relevant |previous |prior )*",
+  gAnd=x=>x.replace(/^[\s.,:;-]+|[\s.,:;-]+$/g,'').replace(/\s+and\s+/g,' ו-'),
+  gRole=(x,p)=>{x=x.replace(/^[\s.,:;-]+|[\s.,:;-]+$/g,'');if(/^(?:a\s+)?(?:related|relevant|similar)\s+(?:role|position)$/i.test(x))return' בתפקיד דומה';return(String(p||'').toLowerCase()==='as'?' כ-':' ב-')+gAnd(x)},
+  GAP_DEG=/^(?:a |an )?(bachelor'?s?|master'?s?|(?:b\.?sc|m\.?sc|b\.?a|m\.?a|ph\.?d)\.?)(?![a-z])(?:\s+degree)?\s*(?:in\s+)?(.*)$/i,
+  GAP_HE=[[new RegExp("^(\\d+)\\+?\\s*(?:years?|yrs?)\\b(?:\\s+of)?\\s*"+GAP_ADJ+"(?:experience|background)?\\s*(in|with|as|of|on)?\\s*(?:an?\\s+)?(.*?)\\s*(?:experience|background)?$","i"),m=>(m[1]==='1'?'שנת ניסיון':`${m[1]}+ שנות ניסיון`)+(m[3].trim()?gRole(m[3],m[2]):'')],
+    [/^(.+?)\s+domain knowledge$/i,m=>`ידע בתחום ${gAnd(m[1])}`],
+    [new RegExp("^"+GAP_ADJ+"(?:experience|background)\\s+(in|with|as|of|on)\\s+(?:an?\\s+)?(.+)$","i"),m=>'ניסיון'+gRole(m[2],m[1])],
+    [/^(?:knowledge|understanding|familiarity)\s+(?:of|in|with)\s+(.+)$/i,m=>`ידע ב-${gAnd(m[1])}`],
+    [new RegExp("^"+GAP_ADJ+"(.+?)\\s+(?:experience|background)$","i"),m=>`ניסיון ב-${gAnd(m[1])}`],
+    [/^(.+?)\s+(?:knowledge|skills?)$/i,m=>`ידע ב-${gAnd(m[1])}`]];
+function gapHe(g){if(/[֐-׿]/.test(g))return g;let m=g.trim().match(GAP_DEG);
+  if(m){let d=m[1].trim();d=/^bachelor/i.test(d)?'ראשון':/^master/i.test(d)?'שני':d;return`תואר ${d}`+(m[2].trim()?` ב-${gAnd(m[2])}`:'')}
+  if(!GAP_GEN.test(g))return g;for(const[rx,fn]of GAP_HE){m=g.trim().match(rx);if(m)return fn(m)}return g}
+function gapFix(gs){const cv=String((typeof prof==='function'&&prof().cv)||'').toLowerCase(),out=[];
+  for(const g of gs){if(SOFT_GAP.test(g))continue;const t=g.match(/[A-Za-z][A-Za-z0-9+#.\-]{2,}/g)||[];
+    if(cv&&t.length&&!/[֐-׿]/.test(g)&&!GAP_GEN.test(g)&&!/\d/.test(g)&&g.split(/\s+/).length<=3&&t.every(w=>cv.includes(w.toLowerCase().replace(/^[.\-,;:()]+|[.\-,;:()]+$/g,''))))continue;
+    const h=gapHe(g);if(!out.some(x=>x.toLowerCase()===h.toLowerCase()))out.push(h)}return out}
 function gapTxt(g){g=String(g||'').trim().replace(/\.$/,'');for(let k=0;k<3;k++){const n=g.replace(GAP_LEAD,'').trim();if(n===g)break;g=n}return g}
 function fromFeed(f){const o={};f.jobs.forEach((j,i)=>{let h=0;for(const ch of j.co)h=(h*31+ch.charCodeAt(0))>>>0;
-  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:(j.gaps||[]).map(gapTxt).filter(Boolean),
-    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
+  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)),
+    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
 let JOBS=CLOUDM?{}:FEEDD?fromFeed(FEEDD):DEMO_JOBS;
 function feedWhen(){if(!FEEDD||!FEEDD.generated_at)return'';const d=new Date(FEEDD.generated_at),h=Math.round((Date.now()-d)/36e5);
   return h<1?'מהשעה האחרונה':h<24?`מלפני ${h===1?'שעה':h===2?'שעתיים':h+' שעות'}`:`מ-${d.toLocaleDateString('he-IL')}`}
@@ -2751,7 +2772,7 @@ function openJobInfo(id){
     ${j.partial?`<div class="s-sec"><p style="font-size:13px;color:var(--ink3)">לא היה תיאור מלא של המשרה, אז הדירוג לפי הכותרת בלבד ולא נכתב מה חסר.</p></div>`:''}
     ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>`:'<div hidden>'}${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>
     <div class="s-sec"><h4>על המשרה</h4><p dir="auto" style="font-size:14px;line-height:1.65;color:var(--ink2);text-align:start">${escB(j.desc)}</p></div>
-    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${escB(j.src)}, ${agoTxt(j.posted)}</b></div></div>
+    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${escB([j.src,agoTxt(j.posted)].filter(Boolean).join(', '))}</b></div></div>
     ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
     ${CLOUDM?`<button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="askAboutJob('${id}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
     <div class="field" style="margin-top:14px"><label for="jNote">הערה שלך למשרה</label><input id="jNote" value="${escB((S.jnotes||{})[id]||'')}" placeholder="למשל: יש לי מכר שם, לשאול על משמרות" onchange="S.jnotes=S.jnotes||{};S.jnotes['${id}']=this.value.trim();save()"></div>

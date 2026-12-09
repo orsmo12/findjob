@@ -20,7 +20,8 @@ from agent_core.budget_guard import set_user as bg_user
 from agent_core import run_report as RR, budget_sync
 from agent_core.agents.live import check as still_open
 from agent_core.agents import hunter as _hunter
-_hunter.AD_LOOKUP = db.shared_ad   # ניתוח מודעה משותף (פועל רק כש-SHARED_AD דלוק)
+_hunter.AD_LOOKUP = db.shared_ad
+ABOUT_FILL = True   # מתג חזרה (9.12): מילוי תקציר למשרות ישנות בתור   # ניתוח מודעה משותף (פועל רק כש-SHARED_AD דלוק)
 import httpx as _httpx
 import httpx
 from agent_core.agents.ats import collect_targets, name_matches, same_company
@@ -366,6 +367,24 @@ for u in users:
         act.flush()
     from agent_core.handoffs import report_bad_key
     report_bad_key(u["user_id"])
+    if not skip_scan and ABOUT_FILL:   # 9.12: תקציר "על המשרה" למשרות שמחכות בתור ודורגו לפני שהיה תקציר (חד-פעמי, עד 12 בריצה)
+        try:
+            from agent_core.agents.hunter import summarize
+            n_ab = 0
+            for row in db.all_jobs(u["user_id"], days=30):
+                c = row.get("card") or {}
+                if n_ab >= 12 or row.get("decision") or c.get("about") or not c.get("reasons") or len(c.get("ad") or "") < 300:
+                    continue
+                ab = summarize(c)
+                n_ab += 1
+                if ab:
+                    db.update_job(u["user_id"], row["id"], {"card": {**c, "about": ab}})
+            if n_ab:
+                print(f"{u['user_id'][:8]}: תקציר למשרות בתור: {n_ab}")
+        except BudgetDeferred:
+            pass
+        except Exception as e:  # noqa: BLE001
+            print(f"תקציר נכשל: {type(e).__name__}")
     if skip_scan:
         continue
     act.start(u["user_id"])
