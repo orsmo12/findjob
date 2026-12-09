@@ -66,3 +66,5 @@ def test_tidy_and_about_cleanup():
     assert g["highlights"] == ["מודל היברידי", "צוות מוצר קטן"]
     v = h.req_view({"core": [{"req": "Python", "met": True, "kind": "skill"}], "nice": [{"req": "יכולת למידה מהירה"}, {"req": "Docker"}]})
     assert [n[0] for n in v["nice"]] == ["Docker"]
+    v = h.req_view({"core": [], "nice": [{"req": "M.Sc. advantage"}, {"req": "Kafka is a plus"}]})
+    assert [n[0] for n in v["nice"]] == ["M.Sc.", "Kafka"]

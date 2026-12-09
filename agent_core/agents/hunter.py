@@ -614,11 +614,15 @@ def level_cap(r: dict, plan: dict, title: str = "") -> None:
             r["fit"] = cap
 
 
+_ADV = re.compile(r"\s*[-,]?\s*(is\s+)?(an?\s+)?(advantage|plus|יתרון)\.?$", re.I)
+
+
 def req_view(r: dict) -> dict:
     """לפירוט המשרה: דרישות החובה מהמודעה והיתרונות, שם קצר וסימון אם יש. gn = כל דרישות החובה מתקיימות,
     אז מה ש"חסר" בכרטיס הוא רק יתרון."""
     core = [c for c in r.get("core") or [] if _counted(c)]
-    row = lambda c: [tidy(c["req"])[:56], 1 if _met(c) else 0]   # 9.12: הדרישות בעברית, קצת יותר ארוכות
+    # 10.12: המודל לפעמים כותב "M.Sc. advantage". הכותרת "יתרון" כבר אומרת את זה
+    row = lambda c: [_ADV.sub("", tidy(c["req"]))[:56], 1 if _met(c) else 0]   # 9.12: הדרישות בעברית, קצת יותר ארוכות
     nice = [n for n in r.get("nice") or [] if not (GAP_FIX and SOFT_GAP.search(str(n.get("req") or "")))]   # כישור רך אינו "יתרון" שאפשר לבדוק
     return {"req": [row(c) for c in core][:10], "nice": [row(c) for c in nice][:8],
             "gn": bool(core) and all(_met(c) for c in core)}
