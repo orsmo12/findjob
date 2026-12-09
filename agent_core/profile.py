@@ -32,6 +32,7 @@ ROLE_TITLES = {
     "DevOps / Cloud": ["DevOps Engineer", "Cloud Engineer"],
     "סייבר":         ["Security Engineer", "Security Researcher"],
     "Embedded":      ["Embedded Software Engineer"],
+    "ניהול צוות פיתוח": ["Software Team Lead", "Engineering Manager"],   # 9.12: מוצג רק לבעלי ניסיון (באפליקציה)
 }
 # ── ערכות תחום: לכל תחום התפקידים שלו (תווית בעברית ← כותרות חיפוש), חיפושים בעברית ותחומי חברות ──
 DOMAINS = {
@@ -45,7 +46,19 @@ DOMAINS = {
         "סימולציות ו-CAE":       ["Simulation Engineer", "CAE Engineer"],
         "אחזקה ותפעול":          ["Maintenance Engineer", "Reliability Engineer"],
         "מערכות ואינטגרציה":     ["Systems Engineer", "Integration Engineer"],
+        "ניהול צוות הנדסי":      ["Mechanical Team Lead", "Engineering Manager"],   # 9.12: גם לבעלי ניסיון
+        "הנהלת R&D":             ["R&D Manager", "Head of Mechanical Engineering"],
     }, "he_queries": ["מהנדס מכונות", "מהנדס מכונות ג'וניור", "מהנדס ייצור"]},
+    # 9.12: תחום רביעי. בלי זה מנהל מוצר זוהה "פיתוח תוכנה" ומשרות Product Manager סוננו כ"מתחום אחר"
+    "ניהול מוצר": {"key": "product", "roles": {
+        "ניהול מוצר":         ["Product Manager", "Senior Product Manager"],
+        "מוצר טכני":          ["Technical Product Manager"],
+        "Product Owner":      ["Product Owner"],
+        "ניהול צוות מוצר":    ["Group Product Manager", "Product Lead"],
+        "הנהלת מוצר":         ["Head of Product", "Director of Product", "VP Product"],
+        "אנליסט מוצר":        ["Product Analyst"],
+        "Product Operations": ["Product Operations Manager"],
+    }, "he_queries": ["מנהל מוצר", "מנהלת מוצר", "מנהל/ת מוצר"]},
     # 22.11: תחום שלישי. הרצה יבשה (domain_dry.yml) עם קורות חיים מומצאים: בלי זה התחום זוהה "פיתוח תוכנה"
     # ו-"מתחום אחר" לא סינן כלום (Mechanical Designer, Board Design, Front-end Developer עברו)
     "עיצוב UI/UX וגרפי": {"key": "design", "roles": {
@@ -63,6 +76,8 @@ DESIGN_WORDS = ("figma", "adobe xd", "illustrator", "photoshop", "indesign", "af
                 "user research", "ui/ux", "ux/ui", "b.des", "visual communication", "תקשורת חזותית", "עיצוב גרפי", "behance", "dribbble")
 MECH_WORDS = ("solidworks", "autocad", "ansys", "catia", "creo", "inventor", "gd&t", "cnc", "mechanical engineering",
               "הנדסת מכונות", "תיכון מכני", "fea", "thermodynamics", "שרטוט")
+PRODUCT_WORDS = ("product manager", "product owner", "product lead", "head of product", "roadmap", "product discovery", "go-to-market",
+                 "user stories", "prd", "product strategy", "ניהול מוצר", "מנהל מוצר", "מנהלת מוצר")
 SOFT_WORDS = ("python", "javascript", "react", "java", "sql", "developer", "node", "typescript", "git", "backend", "frontend")
 
 
@@ -112,6 +127,9 @@ def domain_of(profile: dict) -> str:
         return a["domain"]
     t = (profile.get("cv_text") or "").lower()
     m, sw, ds = sum(w in t for w in MECH_WORDS), sum(w in t for w in SOFT_WORDS), sum(w in t for w in DESIGN_WORDS)
+    pm = sum(w in t for w in PRODUCT_WORDS)
+    if pm >= 3 and pm >= m and pm >= ds:   # מנהל מוצר כותב גם SQL ו-Jira, אז לא בודקים מול מילות התוכנה
+        return "ניהול מוצר"
     if ds >= 3 and ds >= sw and ds >= m:
         return "עיצוב UI/UX וגרפי"
     return "הנדסת מכונות" if m >= 2 and m >= sw else "פיתוח תוכנה"
@@ -339,7 +357,8 @@ def build_search_plan(profile: dict) -> SearchPlan:
     prefer_sectors = sorted({s for r in roles for s in ROLE_SECTORS.get(r, [])} | ({"ai"} if "טכנולוגיות מעניינות" in prio else set()))
     if prefer_size: why.append("גודל חברה מועדף: " + ", ".join(prefer_size))
 
-    sal = {"עד ₪12K": None, "₪12–16K": 12000, "₪16–20K": 16000, "₪20–25K": 20000, "₪25K ומעלה": 25000}.get(a.get("salary"))
+    sal = {"עד ₪12K": None, "₪12–16K": 12000, "₪16–20K": 16000, "₪20–25K": 20000, "₪25K ומעלה": 25000,
+           "עד ₪20K": None, "₪20–28K": 20000, "₪28–36K": 28000, "₪36–45K": 36000, "₪45K ומעלה": 45000}.get(a.get("salary"))   # 9.12: טווחים לבעלי ניסיון
 
     skips = profile.get("skip_reasons", {}) or {}
     counts: dict[str, int] = {}
@@ -377,8 +396,8 @@ def select_targets(plan: SearchPlan, profile: dict, catalog: list[dict] | None =
     region_cities = {c.lower() for c in (plan.area_cities or plan.locations)}
     scored = []
     dkeys = {(DOMAINS.get(d) or {}).get("key", "other") for d in (plan.domains or [plan.domain])}   # כל התחומים שבחר
-    if "design" in dkeys:
-        dkeys.add("software")   # מעצבי UI/UX עובדים בחברות התוכנה שבקטלוג
+    if dkeys & {"design", "product"}:
+        dkeys.add("software")   # מעצבי UI/UX ומנהלי מוצר עובדים בחברות התוכנה שבקטלוג
     for c in catalog:
         if c["name"].lower() in removed or not dkeys & set(c.get("domains", ["software"])):
             continue

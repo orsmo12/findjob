@@ -446,7 +446,7 @@ async function deleteAccount(){btnBusy(document.querySelector('[onclick^="delete
   try{await SB.auth.signOut()}catch(e){}LS.clear();setTimeout(()=>location.reload(),error?2500:300)}
 
 /* שי משנה הגדרות חיפוש, רק אחרי אישור בכרטיס */
-const AREAS=['תל אביב','גוש דן והמרכז','השרון','ירושלים','חיפה והצפון','באר שבע והדרום'],MODES=['מהמשרד','היברידי','מהבית','לא משנה לי'],SALS=['עד ₪12K','₪12–16K','₪16–20K','₪20–25K','₪25K ומעלה'];
+const AREAS=['תל אביב','גוש דן והמרכז','השרון','ירושלים','חיפה והצפון','באר שבע והדרום'],MODES=['מהמשרד','היברידי','מהבית','לא משנה לי'],SALS=['עד ₪12K','₪12–16K','₪16–20K','₪20–25K','₪25K ומעלה','עד ₪20K','₪20–28K','₪28–36K','₪36–45K','₪45K ומעלה'];
 function setPref(x){const p=prof();p.ans=p.ans||{};const a=p.ans,clean=v=>String(v||'').trim().slice(0,60),T=S.targets=S.targets||{added:[],removed:[]};
   const lower=(L,v)=>L.findIndex(y=>y.toLowerCase()===v.toLowerCase());
   switch(x.type){

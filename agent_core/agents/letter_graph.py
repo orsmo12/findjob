@@ -52,6 +52,7 @@ RESERVE_NOTE = ("RESERVE DUTY (written in the CV or status): add one sentence, a
                 "completing most of the degree through self-study, so the candidate learns new tools quickly and independently. "
                 "Put it right after the honest gap if there is one.")
 
+RULE1_SEASONED = "Opening: the role, the location and the candidate's current role and years of experience in the first paragraph"
 # 6 הכללים מהמכתבים שאור אהב (claude/findjob-letter-examples.md). העורך בודק רק אותם.
 RULES = ["Opening: the role, the location and the candidate's current status (degree) in the first paragraph",
          "The main project described in the job's own terms, tied to requirements in the ad",
@@ -157,7 +158,7 @@ def letter_score(text: str, job: dict, cv: str = "", projects: list | None = Non
     title_w = [w for w in re.findall(r"[a-z]{3,}", (job.get("title") or "").lower())][:3]
     loc = re.split(r"[,·|-]", job.get("loc") or "")[0].strip().lower()
     mil = bool(re.search(r"\bidf\b|military|army|צה\"?ל|reserv|מילואים", cv or "", re.I))
-    return {"opening": any(w in first for w in title_w) and bool(re.search(r"b\.?sc|degree|graduat|student|תואר", first)),
+    return {"opening": any(w in first for w in title_w) and bool(re.search(SEASON_RE if job.get("seasoned") else r"b\.?sc|degree|graduat|student|תואר", first)),
             "project": any((p or "").lower() in t for p in projects or []) if projects else bool(re.search(r"project|פרויקט", t)),
             "gap_honest": bool(re.search(r"haven.t|have not|not yet|yet to|עוד לא|טרם", t)),
             "military": (not mil) or bool(re.search(r"\bidf\b|military|army|reserve|officer|צה\"?ל|מילואים", t)),
@@ -174,7 +175,7 @@ def letter_why(text: str, job: dict) -> list[str]:
     second = (paras[2] if len(paras) > 3 else "").lower()
     last = " ".join(paras[-2:]).lower()
     title_w = [w for w in re.findall(r"[a-z]{3,}", (job.get("title") or "").lower())][:3]
-    deg = r"b\.?sc|degree|graduat|student|תואר"
+    deg = SEASON_RE if job.get("seasoned") else r"b\.?sc|degree|graduat|student|תואר"
     out = []
     if not any(w in first for w in title_w):
         out.append("opening:no_title_word")
@@ -210,7 +211,8 @@ def code_issues(text: str, job: dict) -> list[str]:
     if "opening:no_title_word" in why:
         out.append(f'Rule 1: name the role "{job.get("title") or ""}" in the first paragraph')
     if "opening:no_degree" in why or "opening:degree_later" in why:
-        out.append("Rule 1: state the candidate's current status (degree or studies, from the CV) in the first paragraph")
+        out.append("Rule 1: state the candidate's current role and years of experience (from the CV) in the first paragraph" if job.get("seasoned")
+                   else "Rule 1: state the candidate's current status (degree or studies, from the CV) in the first paragraph")
     if any(c.startswith("closing:") for c in why):
         out.append(f"Rule 5: the closing paragraph must name {job.get('co') or 'the company'}" + (f" and {job['loc']}" if job.get("loc") else ""))
     if "clean:words_short" in why:
@@ -224,7 +226,8 @@ def critique(st: S) -> dict:
     words = len(text.split())
     if words > 210:
         issues.append(f"too long ({words} words), cut to under 190")
-    rules = "\n".join(f"{i + 1}. {r}" for i, r in enumerate(RULES))
+    rs = [RULE1_SEASONED if (i == 0 and st["job"].get("seasoned")) else r for i, r in enumerate(RULES)]
+    rules = "\n".join(f"{i + 1}. {r}" for i, r in enumerate(rs))
     d = _j(chat("assistant", "letter_critique", [{"role": "user", "content": f"""You are a strict editor. Check this cover letter ONLY against these 6 rules:
 {rules}
 Return JSON only: {{"fail": [numbers of rules that clearly fail], "issues": [one concrete fix per failed rule]}}.
@@ -294,6 +297,8 @@ def finalize(st: S) -> dict:
 # מדידה 18.11: פתיחה 7/24, סגירה 6/24 גם אחרי 2 סבבי תיקון למכתב שלם. מודל חינמי מתקן משפט אחד טוב יותר ממכתב שלם:
 # כותבים פתיחה / גוף / סגירה כשדות, בודקים כל חלק בקוד, ומשכתבים רק את החלק שנכשל. אחר כך המכתב המלא עובר את כל הבדיקות.
 LETTER_PARTS = True   # מתג חזרה. הרצת ניסיון 18.11 (6 מכתבים, 2 משתמשים): בחלקים 27 כללים עברו מול 21 במכתב שלם
+# 9.12: בעל ניסיון — הפתיחה היא התפקיד הנוכחי והשנים, לא התואר
+SEASON_RE = r"\d+\+? years|years of experience|experienced|seasoned|senior|lead|manager|head of|currently|as a |שנות ניסיון"
 STATUS_RE = r"b\.?sc|degree|graduat|student|תואר|\d+\+? years|experienced|engineer with|developer with"
 
 
@@ -309,7 +314,8 @@ def part_issues(parts: dict, job: dict, cv: str = "") -> list[str]:
     loc = re.split(r"[,·|-]", job.get("loc") or "")[0].strip().lower()
     out = []
     need_deg = bool(re.search(DEG_RE, cv or "", re.I))
-    if not (op and any(w in op for w in title_w) and re.search(DEG_RE if need_deg else STATUS_RE, op)):
+    rx = SEASON_RE if job.get("seasoned") else DEG_RE if need_deg else STATUS_RE
+    if not (op and any(w in op for w in title_w) and re.search(rx, op)):
         out.append("opening")
     if not (cl and (co and co in cl or (loc and loc in cl))):
         out.append("closing")
@@ -320,8 +326,10 @@ def part_issues(parts: dict, job: dict, cv: str = "") -> list[str]:
 
 PART_RULE = {
     "opening": lambda j: (f'1-2 sentences. Must name the role "{j["title"]}"' + (f' and {j["loc"]}' if j.get("loc") else "")
-                          + " and the candidate's current status: the degree or studies as written in the CV (e.g. B.Sc. in ...),"
-                            " plus current role and years if the CV has work experience."),
+                          + (" and the candidate's current role and years of experience, as written in the CV (e.g. Senior Product Manager"
+                             " with 12 years in fintech). Mention the degree only if it matters for this role." if j.get("seasoned") else
+                             " and the candidate's current status: the degree or studies as written in the CV (e.g. B.Sc. in ...),"
+                             " plus current role and years if the CV has work experience.")),
     "body": lambda j: ("1-2 short paragraphs: the main project in the job's own terms tied to requirements in the ad; an honest gap with "
                        "self-learning proof if there is a gap; earlier (military/work) experience only if linked to the job."),
     "closing": lambda j: (f'1-2 sentences. Must name {j["co"]}' + (f' and {j["loc"]}' if j.get("loc") else "") + ". No generic thanks."),

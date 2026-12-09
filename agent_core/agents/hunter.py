@@ -228,7 +228,10 @@ FIELD_WORDS = {
                 r"accountant|controller|bookkeeper|customer success|customer support|legal|lawyer|paralegal|procurement|buyer|office manager|"
                 r"secretary|receptionist|מכירות|שיווק|גיוס|משאבי אנוש|הנהלת חשבונות|רואה חשבון|מזכיר|מזכירה|שירות לקוחות|נציג)\b",
 }
-DOMAIN_FIELD = {"פיתוח תוכנה": "software", "הנדסת מכונות": "mechanical", "עיצוב UI/UX וגרפי": "design"}
+DOMAIN_FIELD = {"פיתוח תוכנה": "software", "הנדסת מכונות": "mechanical", "עיצוב UI/UX וגרפי": "design", "ניהול מוצר": "product"}
+# 9.12: מילות "התחום שלי" בלבד. לא נכנס ל-FIELD_WORDS כדי לא לשנות את הסינון של משתמשים אחרים (שם MGMT_WORDS מטפל)
+MINE_ONLY = {"product": r"\b(product manager|product owner|product lead|head of product|director of product|vp,? product|"
+                        r"product analyst|product operations|group product manager|chief product officer|cpo)\b|מנהל(?:\.?ת)? מוצר|ניהול מוצר"}
 # "Designer" לבד לא מספיק לעיצוב: Mechanical Designer, Board Design, UI Developer, Game/Fashion/Interior Designer הם מקצוע אחר
 DESIGN_MINE = FIELD_WORDS["design"] + r"|\b(ux|ui|visual|motion|researcher)\b|עיצוב"   # למעצב: גם UX Researcher, UX Writer
 DESIGN_NOT = r"\b(engineer|developer|mechanical|industrial|hardware|board|chip|asic|fpga|rf|electrical|interior design\w*|fashion designer|games? designer|level designer|instructional)\b|כימ"
@@ -248,7 +251,7 @@ def off_field(job: dict, plan: dict) -> bool:
     t = (job.get("title") or "").lower()
     if mine == {"design"} and re.search(DESIGN_NOT, t):
         return True
-    if any(re.search(DESIGN_MINE if f == "design" else FIELD_WORDS[f], t) for f in mine):
+    if any(re.search(DESIGN_MINE if f == "design" else FIELD_WORDS.get(f) or MINE_ONLY[f], t) for f in mine):
         return False
     if any(w for w in (plan.get("titles") or []) if w.lower() in t):
         return False

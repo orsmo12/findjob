@@ -22,7 +22,7 @@ function renderOnb(){
     foot=`<button class="btn btn-primary btn-block" id="onbNext" onclick="onbCvNext()">המשך</button><button class="link-btn" onclick="onbCvLater()">אוסיף אחר כך</button>`;
   }else if(onbStep===3&&CLOUDM){
     body=aiKeyStep();
-    foot=`<button class="btn btn-primary btn-block" id="akBtn" ${S.ai_key?'':'disabled'} onclick="saveAiKey(true)">${S.ai_key?'להמשיך':'לשמור ולהמשיך'}</button><button class="link-btn" onclick="${onbSingle?'closeOnb()':"track('ai_key_skip');S.ak_pending=0;onbGo(1)"}">${onbSingle?'ביטול':'לדלג בינתיים'}</button>`;
+    foot=`<button class="btn btn-primary btn-block" id="akBtn" ${S.ai_key?'':'disabled'} onclick="saveAiKey(true)">${S.ai_key?'להמשיך':'לשמור ולהמשיך'}</button>${onbSingle?`<button class="link-btn" onclick="closeOnb()">ביטול</button>`:''}`;   // 9.12: למשתמש חדש המפתח חובה. המכסה המשותפת לא מספיקה לעוד משתמשים
   }else if(onbStep===3){
     body=`<h1>צעד אחרון: לחבר את הסוכנים</h1><p class="lead">הסוכנים צריכים מפתח אישי כדי לעבוד בשבילך. זה חינם ולוקח שתי דקות.</p>
       <div class="key-steps"><div><span>להיכנס ל-<a href="https://console.groq.com/keys" target="_blank" rel="noopener" lang="en">console.groq.com/keys</a> עם חשבון Google</span></div><div><span>ללחוץ <span lang="en">Create API Key</span> ולהעתיק את המפתח</span></div><div><span>להדביק אותו כאן</span></div></div>
@@ -38,7 +38,7 @@ function renderOnb(){
 }
 function onbCvTyped(t){prof().cv=t.value;save();const h=$('onbCvHelp');if(h)h.textContent=''}
 function onbCvNext(){const t=$('onbCv');if(t)prof().cv=t.value;save();
-  if(prof().cv.trim().length>=CV_MIN){S.cv_err='';onbGo(1);return}
+  if(prof().cv.trim().length>=CV_MIN){S.cv_err='';if(CLOUDM&&SB)cvRead();else onbGo(1);return}
   const h=$('onbCvHelp');if(h){h.textContent='צריך את קורות החיים כדי שהסוכנים יוכלו לחפש. בחר קובץ או הדבק את הטקסט.';h.style.color='var(--rose)'}}
 /* דילוג על קורות החיים: מותר, אבל ברור שבלעדיהם אין חיפוש. לחיצה ראשונה מזהירה, שנייה ממשיכה */
 let cvLaterWarned=false;
@@ -80,20 +80,30 @@ function normAns(a){
   a.domains=(a.domains||[]).filter(Boolean);a.domain=a.domains[0]||'';
   return a}
 /* ערכות תחום: כל משתמש מקבל את התפקידים של התחומים שלו (מראה של agent_core/profile.py) */
-const SOFT_ROLES=['Backend','Frontend','Full-Stack','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded'];
+const SOFT_ROLES=['Backend','Frontend','Full-Stack','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded','ניהול צוות פיתוח'];
 const PACKS={'פיתוח תוכנה':{field:['מדעי המחשב','הנדסת תוכנה','הנדסת חשמל או מחשבים','מערכות מידע','מדעי הנתונים או סטטיסטיקה','בוטקאמפ או לימוד עצמי'],roles:SOFT_ROLES,work:'בפיתוח'},
   'הנדסת מכונות':{field:['הנדסת מכונות','הנדסאי מכונות','הנדסת תעשייה וניהול','הנדסה אווירונאוטית','הנדסת חומרים'],
-    roles:['תכנון מכני','ייצור ותהליכים','R&D ופיתוח מוצר','איכות','ניהול פרויקטים הנדסיים','סימולציות ו-CAE','אחזקה ותפעול','מערכות ואינטגרציה'],work:'בהנדסה'},
+    roles:['תכנון מכני','ייצור ותהליכים','R&D ופיתוח מוצר','איכות','ניהול פרויקטים הנדסיים','סימולציות ו-CAE','אחזקה ותפעול','מערכות ואינטגרציה','ניהול צוות הנדסי','הנהלת R&D'],work:'בהנדסה'},
   'עיצוב UI/UX וגרפי':{field:['תקשורת חזותית','עיצוב גרפי','UX/UI (קורס או בוטקאמפ)','עיצוב תעשייתי','לימוד עצמי'],
-    roles:['UI/UX','Product Design','עיצוב גרפי','מיתוג','מחקר משתמשים','Motion','עיצוב אתרים','UX Writing'],work:'בעיצוב'}};
+    roles:['UI/UX','Product Design','עיצוב גרפי','מיתוג','מחקר משתמשים','Motion','עיצוב אתרים','UX Writing'],work:'בעיצוב'},
+  'ניהול מוצר':{field:['הנדסת תעשייה וניהול','מנהל עסקים או MBA','מדעי המחשב או הנדסה','כלכלה','קורס ניהול מוצר'],
+    roles:['ניהול מוצר','מוצר טכני','Product Owner','ניהול צוות מוצר','הנהלת מוצר','אנליסט מוצר','Product Operations'],work:'בניהול מוצר'}};
+/* 9.12: תפקידי ניהול מוצגים רק לבעלי ניסיון, ובראש הרשימה למי שבחר ניהול */
+const MGMT_ROLES=['ניהול צוות פיתוח','ניהול צוות הנדסי','הנהלת R&D','ניהול צוות מוצר','הנהלת מוצר'],SEASONED=['3–5 שנים','יותר מ-5 שנים','יותר מ-10 שנים'],
+  VETERAN=['יותר מ-5 שנים','יותר מ-10 שנים'];
+const seasonedA=a=>SEASONED.includes(a.exp),veteranA=a=>VETERAN.includes(a.exp),leads=a=>['ניהול צוות','ניהול מנהלים'].includes(a.mgmt);
+function roleOrder(a,rs){if(!seasonedA(a))return rs.filter(r=>!MGMT_ROLES.includes(r));const m=rs.filter(r=>MGMT_ROLES.includes(r)),o=rs.filter(r=>!MGMT_ROLES.includes(r));
+  return a.mgmt==='בלי ניהול אנשים'?[...o,...m]:leads(a)?[...m,...o]:rs}
+const PM_W=['product manager','product owner','product lead','head of product','roadmap','product discovery','go-to-market','user stories','prd','product strategy','ניהול מוצר','מנהל מוצר','מנהלת מוצר'];
 const MECH_W=['solidworks','autocad','ansys','catia','creo','inventor','gd&t','cnc','mechanical engineering','הנדסת מכונות','תיכון מכני','fea','thermodynamics','שרטוט'],
   SOFT_W=['python','javascript','react','java','sql','developer','node','typescript','git','backend','frontend'],
   DES_W=['figma','adobe xd','illustrator','photoshop','indesign','after effects','wireframe','prototyp','typography','user research','ui/ux','ux/ui','b.des','visual communication','תקשורת חזותית','עיצוב גרפי','behance','dribbble'];
 function cvDomain(cv){const t=(cv||'').toLowerCase(),m=MECH_W.filter(w=>t.includes(w)).length,sw=SOFT_W.filter(w=>t.includes(w)).length,ds=DES_W.filter(w=>t.includes(w)).length;
+  const pm=PM_W.filter(w=>t.includes(w)).length;if(pm>=3&&pm>=m&&pm>=ds)return 'ניהול מוצר';   // כמו domain_of בסוכנים
   if(ds>=3&&ds>=sw&&ds>=m)return 'עיצוב UI/UX וגרפי';return m>=2&&m>=sw?'הנדסת מכונות':sw>=2?'פיתוח תוכנה':''}
 function domainsOf(a){const d=(a.domains||[]).filter(Boolean);return d.length?d:[a.domain||cvDomain(prof().cv)||'פיתוח תוכנה']}
 function domainOf(a){return domainsOf(a)[0]}
-function domKey(a){const d=domainOf(a);return d==='פיתוח תוכנה'?'software':d==='הנדסת מכונות'?'mechanical':d==='עיצוב UI/UX וגרפי'?'design':'other'}
+function domKey(a){const d=domainOf(a);return d==='פיתוח תוכנה'?'software':d==='הנדסת מכונות'?'mechanical':d==='עיצוב UI/UX וגרפי'?'design':d==='ניהול מוצר'?'product':'other'}
 function packOf(a,d){if(PACKS[d])return PACKS[d];const p=(a.packs||{})[d]||(a.pack&&a.pack.label===d?a.pack:null);
   return p?{field:(p.field||[]).filter(x=>x&&x!==OTHER),roles:(p.roles||[]).map(r=>r.label),work:'בתחום'}:{field:[],roles:[],work:'בתחום'}}
 /* האיחוד של כל התחומים שנבחרו: רקע, תפקידים (וגם תפקידים שהמשתמש תיאר בעצמו) */
@@ -114,35 +124,38 @@ async function buildPack(hint,kind){const a=ans();if(!CLOUDM||!SB){toast('צרי
     a[(kind==='roles'?'roles':'domains')+'_other']='';normAns(a);save();return true}
   catch(e){stop();if(w)w.textContent='לא הצלחתי כרגע. נסה לנסח אחרת, או לבחור תחום קרוב.';return false}}
 const QS=[
-  {id:'study',t:'מה המצב שלך בלימודים?',sub:'יחד עם השאלה הבאה, כך נדע אילו משרות להציג לך.',o:['לא לומד/ת כרגע',STUDY_DEG,'סיימתי תואר','לימודי הנדסאות או תעודה','קורס או בוטקאמפ',OTHER],other:'מה אתה לומד או למדת?'},
-  {id:'year',when:isStudent,t:'באיזו שנה אתה בתואר?',o:['שנה א׳','שנה ב׳','שנה ג׳','שנה ד׳','שנה ה׳ ומעלה','תואר שני','דוקטורט']},
-  {id:'work',t:'ומה המצב שלך בעבודה?',o:['לא עובד/ת כרגע','עובד/ת בתחום','עובד/ת בתחום אחר','משתחרר/ת משירות',OTHER],other:'ספר בקצרה'},
-  {id:'scope',multi:true,t:'איזה היקף משרה אתה מחפש?',sub:'אפשר לבחור את שתיהן.',o:['משרה מלאה','משרה חלקית / משרת סטודנט']},
-  {id:'domains',multi:true,t:'באיזה תחומים אתה מחפש עבודה?',sub:'זיהינו מקורות החיים. אפשר לבחור כמה ולהוסיף תחום משלך.',
-    o:a=>[...new Set(['פיתוח תוכנה','הנדסת מכונות','עיצוב UI/UX וגרפי',...Object.keys(a.packs||{}),...(a.domains||[])])].filter(x=>x&&x!=='תחום אחר').concat([OTHER]),
+  {id:'study',t:'מה המצב בלימודים?',sub:'יחד עם השאלה הבאה, כך נדע אילו משרות להציג.',o:['לא לומד/ת כרגע',STUDY_DEG,'סיימתי תואר','לימודי הנדסאות או תעודה','קורס או בוטקאמפ',OTHER],other:'מה הלימודים?'},
+  {id:'year',when:isStudent,t:'באיזו שנה בתואר?',o:['שנה א׳','שנה ב׳','שנה ג׳','שנה ד׳','שנה ה׳ ומעלה','תואר שני','דוקטורט']},
+  {id:'work',t:'ומה המצב בעבודה?',o:['לא עובד/ת כרגע','עובד/ת בתחום','עובד/ת בתחום אחר','משתחרר/ת משירות',OTHER],other:'בקצרה'},
+  {id:'scope',multi:true,t:'איזה היקף משרה?',sub:'אפשר לבחור את שתיהן.',o:['משרה מלאה','משרה חלקית / משרת סטודנט']},
+  {id:'domains',multi:true,t:'באילו תחומים לחפש?',sub:'אפשר לבחור כמה ולהוסיף תחום שלא ברשימה.',
+    o:a=>[...new Set(['פיתוח תוכנה','הנדסת מכונות','עיצוב UI/UX וגרפי','ניהול מוצר',...Object.keys(a.packs||{}),...(a.domains||[])])].filter(x=>x&&x!=='תחום אחר').concat([OTHER]),
     other:'איזה תחום? למשל: הנדסה כימית, שיווק דיגיטלי',build:'domain',
     note:a=>(a.domains||[]).length>=4?'טיפ: חיפוש ממוקד בכמה תחומים מוצא משרות מדויקות יותר.':''},
-  {id:'field',multi:true,t:'מה הרקע המקצועי שלך?',sub:'אפשר לבחור כמה.',o:a=>[...pack(a).field,OTHER],other:'מה עוד ברקע שלך?'},
-  {id:'roles',multi:true,t:'אילו תפקידים מעניינים אותך?',sub:'אפשר לבחור כמה ולהוסיף תפקיד משלך.',o:a=>[...pack(a).roles,OTHER],other:'איזה תפקיד? אפשר כמה, מופרדים בפסיק',build:'roles'},
-  {id:'exp',t:a=>`כמה ניסיון מעשי יש לך ${pack(a).work}?`,sub:'בתחום שבו אתה מחפש. כולל עבודה, התמחות או פרויקטים בתשלום, גם בזמן הלימודים.',o:['אין עדיין','פחות משנה','1–2 שנים','3–5 שנים','יותר מ-5 שנים','יותר מ-10 שנים']},
-  {id:'age',t:'מה הגיל שלך?',sub:'עוזר להתאים לך משרות. לא מופיע במכתבים ולא נשלח למעסיקים.',o:['18–21','22–25','26–29','30–34','35 ומעלה','מעדיף/ה לא לציין']},
-  {id:'army',multi:true,t:'מה עשית בשירות?',sub:'אפשר לבחור כמה. בישראל זה חלק חשוב מקורות החיים, במיוחד בתחילת הדרך.',o:['שירות טכנולוגי (8200, ממר״ם וכד׳)','קרבי','קצונה או תפקיד פיקודי','תפקיד הנדסי או טכני','שירות לאומי','מילואים פעילים','לא שירתתי',OTHER],other:'מה עשית בשירות?',none:'לא שירתתי'},
-  {id:'locs',multi:true,t:'איפה נוח לך לעבוד?',sub:'אפשר לבחור כמה.',o:['תל אביב','גוש דן והמרכז','השרון','ירושלים','חיפה והצפון','באר שבע והדרום',OTHER],other:'איזו עיר או אזור?'},
-  {id:'mode',t:'איך אתה מעדיף לעבוד?',o:['מהמשרד','היברידי','מהבית','לא משנה לי']},
-  {id:'start',t:'מתי אתה יכול להתחיל?',o:a=>['מיד','תוך חודש','בעוד 2–3 חודשים',...(isStudent(a)?['אחרי התואר']:[])]},
-  {id:'salaryH',when:wantsPart,t:'כמה שכר לשעה אתה מצפה במשרה חלקית?',o:['עד ₪45','₪45–55','₪55–65','₪65 ומעלה','עוד לא יודע']},
-  {id:'salary',when:wantsFull,t:'מה ציפיות השכר שלך במשרה מלאה?',sub:'ברוטו לחודש.',o:['עד ₪12K','₪12–16K','₪16–20K','₪20–25K','₪25K ומעלה','עוד לא יודע']},
-  {id:'english',t:'מה רמת האנגלית שלך?',o:['שפת אם','שוטפת','טובה','בסיסית']},
-  {id:'prio',multi:true,max:3,t:'מה הכי חשוב לך בעבודה הבאה?',sub:'עד 3 דברים.',o:['למידה וחניכה','שכר','טכנולוגיות מעניינות','סטארט-אפ קטן','חברה גדולה ויציבה','קרוב לבית','גמישות בשעות',OTHER],other:'מה עוד חשוב לך?'},
+  {id:'field',multi:true,t:'מה הרקע המקצועי?',sub:'אפשר לבחור כמה.',o:a=>[...pack(a).field,OTHER],other:'מה עוד ברקע?'},
+  {id:'exp',t:a=>`כמה ניסיון מעשי ${pack(a).work}?`,sub:'בתחום שבו מחפשים עכשיו. כולל עבודה, התמחות או פרויקטים בתשלום, גם בזמן הלימודים.',o:['אין עדיין','פחות משנה','1–2 שנים','3–5 שנים','יותר מ-5 שנים','יותר מ-10 שנים']},
+  {id:'mgmt',when:seasonedA,t:'איזה תפקיד מתאים עכשיו?',o:['בלי ניהול אנשים','ניהול צוות','ניהול מנהלים','פתוח לשני הכיוונים'],
+    d:{'בלי ניהול אנשים':'מומחיות ועבודה ישירה על המוצר או המערכת','ניהול צוות':'Team Lead, Group Manager','ניהול מנהלים':'Head of, Director, VP'}},
+  {id:'roles',multi:true,t:'אילו תפקידים מעניינים?',sub:'אפשר לבחור כמה ולהוסיף תפקיד שלא ברשימה.',o:a=>[...roleOrder(a,pack(a).roles),OTHER],other:'איזה תפקיד? אפשר כמה, מופרדים בפסיק',build:'roles'},
+  {id:'army',when:a=>!veteranA(a),multi:true,t:'מה עשית בשירות?',sub:'אפשר לבחור כמה. בישראל זה חלק חשוב מקורות החיים, במיוחד בתחילת הדרך.',o:['שירות טכנולוגי (8200, ממר״ם וכד׳)','קרבי','קצונה או תפקיד פיקודי','תפקיד הנדסי או טכני','שירות לאומי','מילואים פעילים','לא שירתתי',OTHER],other:'מה עשית בשירות?',none:'לא שירתתי'},
+  {id:'locs',multi:true,t:'איפה נוח לעבוד?',sub:'אפשר לבחור כמה.',o:['תל אביב','גוש דן והמרכז','השרון','ירושלים','חיפה והצפון','באר שבע והדרום',OTHER],other:'איזו עיר או אזור?'},
+  {id:'mode',t:'איך נוח לעבוד?',o:['מהמשרד','היברידי','מהבית','לא משנה לי']},
+  {id:'start',t:'מתי אפשר להתחיל?',o:a=>['מיד','תוך חודש','בעוד 2–3 חודשים',...(isStudent(a)?['אחרי התואר']:[])]},
+  {id:'salaryH',when:wantsPart,t:'כמה שכר לשעה במשרה חלקית?',o:['עד ₪45','₪45–55','₪55–65','₪65 ומעלה','עוד לא יודע/ת']},
+  {id:'salary',when:wantsFull,t:'מה ציפיות השכר במשרה מלאה?',sub:'ברוטו לחודש.',o:a=>seasonedA(a)?['עד ₪20K','₪20–28K','₪28–36K','₪36–45K','₪45K ומעלה','עוד לא יודע/ת']:['עד ₪12K','₪12–16K','₪16–20K','₪20–25K','₪25K ומעלה','עוד לא יודע/ת']},
+  {id:'english',t:'מה רמת האנגלית?',o:['שפת אם','שוטפת','טובה','בסיסית']},
+  {id:'prio',multi:true,max:3,t:'מה הכי חשוב בעבודה הבאה?',sub:'עד 3 דברים.',o:a=>[...(seasonedA(a)?['השפעה והיקף אחריות','שכר','תחום או מוצר מעניין','טכנולוגיות מעניינות']:['למידה וחניכה','שכר','טכנולוגיות מעניינות']),'סטארט-אפ קטן','חברה גדולה ויציבה','קרוב לבית','גמישות בשעות',OTHER],other:'מה עוד חשוב?'},
 ];
 let qi=0;
 const ans=()=>normAns(prof().ans=prof().ans||{});
 const visibleQs=()=>{const a=ans();if(!(a.domains||[]).length){const d=cvDomain(prof().cv);if(d)a.domains=[d]}
-  return QS.filter(q=>!q.when||q.when(a)).map(q=>({...q,o:typeof q.o==='function'?q.o(a):q.o,t:typeof q.t==='function'?q.t(a):q.t,note:typeof q.note==='function'?q.note(a):''}))};
+  /* בהרשמה: מה שאושר במסך קורות החיים לא נשאל שוב */
+  return QS.filter(q=>(!q.when||q.when(a))&&(onbSingle||!(a._cv||[]).includes(q.id))).map(q=>({...q,o:typeof q.o==='function'?q.o(a):q.o,t:typeof q.t==='function'?q.t(a):q.t,note:typeof q.note==='function'?q.note(a):''}))};
 const qTotal=()=>visibleQs().length+(ans().study?0:1);
 const answered=q=>{const v=ans()[q.id];return q.multi?Array.isArray(v)&&v.length>0:!!v};
 function qProgress(){const v=visibleQs();return{done:v.filter(answered).length,total:v.length}}
-function openQuestions(at){if(at==='status')at='study';if(typeof at==='string')at=visibleQs().findIndex(q=>q.id===at);
+function openQuestions(at){onbSingle=S.onboarded;   // קודם המצב (עריכה/הרשמה), כי לפיו visibleQs מדלג על מה שאושר בקורות החיים
+  if(at==='status')at='study';if(typeof at==='string')at=visibleQs().findIndex(q=>q.id===at);
   const v=visibleQs();qi=at!=null&&at>=0?at:Math.max(0,v.findIndex(q=>!answered(q)));if(qi<0)qi=0;
   onbSingle=S.onboarded;onbStep=2;onbDraft=JSON.parse(JSON.stringify(prof()));closeSheet();closeDrawer();$('onb').classList.add('open');renderOnb();
 }
@@ -161,7 +174,7 @@ function renderQ(){try{const q=visibleQs()[qi];if(q)track('onb_q',{q:q.id})}catc
       <button class="q-later" onclick="qLater()">${S.onboarded?'שמירה':'המשך אחר כך'}</button></div>
     <div class="q-count num">שאלה ${qi+1} מתוך ${Math.max(v.length,qTotal())}</div>
     <h1 class="q-title">${escB(q.t)}</h1>${q.sub?`<p class="q-sub">${escB(q.sub)}</p>`:''}
-    <div class="q-card" role="${q.multi?'group':'radiogroup'}" aria-label="${escB(q.t)}">${q.o.map((o,i)=>`<button class="q-opt${sel(o)?' sel':''}" role="${q.multi?'checkbox':'radio'}" aria-checked="${sel(o)}" onclick="qPick(${i})"><span>${escB(o)}</span><span class="${q.multi?'cb':'rd'}"></span></button>`).join('')}</div>
+    <div class="q-card" role="${q.multi?'group':'radiogroup'}" aria-label="${escB(q.t)}">${q.o.map((o,i)=>`<button class="q-opt${sel(o)?' sel':''}" role="${q.multi?'checkbox':'radio'}" aria-checked="${sel(o)}" onclick="qPick(${i})"><span>${escB(o)}${q.d&&q.d[o]?`<span class="q-d" dir="auto">${escB(q.d[o])}</span>`:''}</span><span class="${q.multi?'cb':'rd'}"></span></button>`).join('')}</div>
     ${oth?`<div class="field q-other"><label for="qOther">${escB(q.other)}</label><input id="qOther" value="${escB(ov)}" maxlength="120" autocomplete="off" oninput="ans()['${q.id}_other']=this.value;save();qOtherBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();qOtherGo()}">
       <div class="help" id="qOtherWait"></div></div>`:''}
     ${q.note?`<p class="q-note">${escB(q.note)}</p>`:''}`;
@@ -204,3 +217,44 @@ function qDone(){
   else{onbStep=3;renderOnb()}
 }
 
+
+/* ═════ 9.12: קורות החיים קודם. קריאה אחת, מסך אישור, ואז רק מה שקורות החיים לא יודעים ═════
+   נכשל או ריק → ממשיכים לשאלון הרגיל, בלי הודעת שגיאה. מה שהמשתמש כבר ענה לא נדרס. */
+const CONF=[['domains','תחום'],['cur_title','התפקיד היום'],['exp','ניסיון'],['mgmt','ניהול אנשים'],['study','לימודים'],['army','שירות'],['english','אנגלית'],['locs','אזור עבודה']];
+const CONF_ASK=['domains','exp','english'];   // לא נמצא → שאלה באותו מסך. השאר נשאל בהמשך השאלון
+const qDef=id=>{const a=ans(),q=QS.find(x=>x.id===id);return q&&{...q,o:typeof q.o==='function'?q.o(a):q.o}};
+let confOpen='';
+async function cvRead(){const a=ans(),w=$('onbBody');$('onb').classList.add('qmode');
+  w.innerHTML=`<div class="cf-wait"><div class="spin" aria-hidden="true"></div><p id="cfStage" aria-live="polite"></p></div>`;$('onbFoot').innerHTML='';
+  const stop=stages($('cfStage'),['קורא את קורות החיים…','מסדר תחום, ניסיון ולימודים…','עוד רגע…'],2600);
+  try{const {data:{session}}=await SB.auth.getSession(),opts={};['domains','exp','study','work','mgmt','army','english','locs'].forEach(k=>{const q=qDef(k);if(q)opts[k]=q.o.filter(x=>x!==OTHER)});
+    const r=await fetch('/api/cvread',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cv:prof().cv,opts,token:session&&session.access_token})});
+    const d=r.ok?await r.json():{};stop();const got=cvApply(a,d);track('cv_read',{n:got.length});
+    if(!got.length){onbGo(1);return}normAns(a);save();confOpen='';renderConf()}
+  catch(e){stop();onbGo(1)}}
+/* ממלא רק מה שעוד אין לו תשובה. מחזיר מה מולא (גם לאישור וגם כדי לא לשאול שוב) */
+function cvApply(a,d){const got=[];for(const [k] of CONF){const v=k==='cur_title'?d.title:d[k];if(v==null||(Array.isArray(v)&&!v.length)||v==='')continue;
+    const have=a[k];if(have&&(!Array.isArray(have)||have.length))continue;a[k]=v;got.push(k)}
+  if(!a.domains||!a.domains.length){if(d.domain_other)a.domains_hint=d.domain_other}
+  if(d.work&&!a.work){a.work=d.work;got.push('work')}
+  a._cv=[...new Set([...(a._cv||[]).filter(k=>a[k]),...got])];return got}
+const confVal=(k,v)=>Array.isArray(v)?v.join(', '):String(v||'');
+function renderConf(){const a=ans(),found=CONF.filter(([k])=>(a._cv||[]).includes(k)&&a[k]&&(k!=='mgmt'||seasonedA(a))&&(k!=='army'||!veteranA(a)||(a.army||[]).length)),
+    miss=CONF_ASK.filter(k=>!(a[k]&&(!Array.isArray(a[k])||a[k].length))),first=prof().first;
+  const chips=(k,big)=>{const q=qDef(k);if(!q)return'';const cur=a[k];return`<div class="cf-chips${big?' big':''}" role="${q.multi?'group':'radiogroup'}" aria-label="${escB(typeof q.t==='string'?q.t:k)}">${q.o.filter(o=>o!==OTHER).map(o=>{const on=q.multi?(cur||[]).includes(o):cur===o;
+      return`<button role="${q.multi?'checkbox':'radio'}" aria-checked="${on}" class="${on?'on':''}" onclick="confPick('${k}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${escB(o)}</button>`}).join('')}${q.other?`<button class="cf-later" onclick="confLater('${k}')">משהו אחר</button>`:''}</div>`};
+  $('onbBody').innerHTML=`<div class="q-top"><button class="q-back" aria-label="חזרה" onclick="onbStep=1;renderOnb()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="q-prog" aria-hidden="true"><i style="width:4%"></i></div><span></span></div>
+    <span class="cf-src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>מקורות החיים</span>
+    <h1 class="q-title">${first?`${escB(first)}, זה מה שהבנו`:'זה מה שהבנו מקורות החיים'}</h1><p class="q-sub">אם משהו לא מדויק, משנים בלחיצה. כל השאר כבר מוכן.</p>
+    <div class="cf-list">${found.map(([k,l])=>`<div class="cf-row${confOpen===k?' open':''}"><div class="cf-tx"><small>${l}</small><b dir="auto">${escB(confVal(k,a[k]))}</b></div>
+      <button class="cf-ch" aria-expanded="${confOpen===k}" onclick="confOpen=confOpen==='${k}'?'':'${k}';renderConf()">${confOpen===k?'סגירה':'שינוי'}</button>
+      ${confOpen===k?(k==='cur_title'?`<input class="cf-in" dir="auto" value="${escB(a.cur_title||'')}" maxlength="80" aria-label="התפקיד היום" onchange="ans().cur_title=this.value.trim();save()">`:chips(k)):''}</div>`).join('')}</div>
+    ${miss.map((k,i)=>`<h2 class="cf-miss">${i?'ועוד דבר':'דבר אחד לא מצאנו'}</h2><p class="cf-miss-q">${escB(typeof qDef(k).t==='function'?'':qDef(k).t)}</p>${chips(k,1)}`).join('')}`;
+  $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" onclick="confDone()">נכון, ממשיכים</button>`;$('onbBody').scrollTop=0}
+function confPick(k,o){const a=ans(),q=qDef(k);track('cv_conf_edit',{k});   // איפה הקריאה טועה (בלי ערכים)
+  if(q.multi){let v=Array.isArray(a[k])?a[k]:[];v=v.includes(o)?v.filter(x=>x!==o):[...v.filter(x=>x!==q.none),o];if(q.none&&o===q.none)v=[o];a[k]=v}else a[k]=o;
+  if(k==='domains'){const keep=pack(a).roles;a.roles=(a.roles||[]).filter(r=>keep.includes(r))}
+  if(!(a._cv||[]).includes(k))a._cv=[...(a._cv||[]),k];normAns(a);save();if(!q.multi&&CONF_ASK.includes(k)&&confOpen!==k){}else if(!q.multi)confOpen='';renderConf()}
+/* "משהו אחר": לא מנחשים. השאלה תישאל בהמשך, עם שדה לכתוב */
+function confLater(k){const a=ans();a._cv=(a._cv||[]).filter(x=>x!==k);if(k==='domains')a.domains=[];confOpen='';normAns(a);save();toast('נשאל על זה בהמשך');renderConf()}
+function confDone(){track('cv_conf_ok');qi=0;S.qi=0;save();onbGo(1)}

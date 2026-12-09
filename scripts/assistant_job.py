@@ -47,6 +47,7 @@ def do_kind(kind: str, row: dict, u: dict, cv: str, name: str) -> dict:
         st, a = u.get("state") or {}, u.get("answers") or {}
         note = str(((st.get("jnotes") or {}).get(job.get("id") or row.get("id")) or "")).strip()[:200]   # ההערה של המשתמש למשרה (למשל "יש לי מכר בצוות")
         status = str(a.get("now") or "")[:400] + (f"\nTHE CANDIDATE'S OWN NOTE ABOUT THIS JOB (true, use it if it helps): {note}" if note else "")
+        job = {**job, "seasoned": H.seasoned(a)}   # 9.12: פתיחה לפי רמה
         return {"letter": write_letter_v4(H.cv_for(cv, a, english=True), job, name, row.get("brief"), status,
                                           [str(x) for x in st.get("my_letters") or []][:3], may_reuse=True)}
     if kind == "prep":

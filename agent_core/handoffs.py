@@ -281,3 +281,11 @@ def cv_redo_push(cv_text: str, sent: dict | None) -> bool:
     if not cv_mixed(cv_text):
         return False
     return (sent or {}).get("len") != len(cv_text or "")
+
+
+SEASONED = ("3–5 שנים", "יותר מ-5 שנים", "יותר מ-10 שנים")
+
+
+def seasoned(answers: dict | None) -> bool:
+    """בעל ניסיון (3 שנים ומעלה בתחום): המכתב פותח בתפקיד ובשנים, לא בתואר (9.12)."""
+    return (answers or {}).get("exp") in SEASONED

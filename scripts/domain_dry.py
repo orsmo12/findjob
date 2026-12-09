@@ -29,7 +29,37 @@ Figma, Adobe XD, Illustrator, Photoshop, After Effects, InDesign, Framer, Webflo
 MILITARY SERVICE
 IDF Spokesperson Unit, graphic designer, 2018-2020
 LANGUAGES
+Hebrew (native), English (fluent)""",
+# 9.12: בעלי ניסיון ומחליף תחום (דמויות מומצאות)
+"pm_senior": """Dani Levi | Senior Product Manager | Ramat Hasharon
+EXPERIENCE
+Senior Product Manager, PayFlow (fintech), 2019 - Present. Lead a team of 5 product managers. Own the payments roadmap,
+product discovery and go-to-market for B2B SaaS. Wrote PRDs and user stories; grew revenue 40%.
+Product Manager, ShopIt, 2014 - 2019. Product strategy for the checkout; A/B tests, SQL, Jira.
+Business Analyst, Bank Hapoalim, 2011 - 2014.
+EDUCATION
+B.Sc. Industrial Engineering and Management, Technion, 2007 - 2011. MBA, Tel Aviv University, 2016.
+Hebrew (native), English (fluent)""",
+"mech_senior": """Yossi Mizrahi | Mechanical Engineering Manager | Haifa
+EXPERIENCE
+R&D Mechanical Team Leader, Elbit Systems, 2016 - Present. Lead 6 mechanical engineers; electro-optical payloads, SolidWorks,
+ANSYS FEA, GD&T, design reviews, supplier management.
+Mechanical Design Engineer, Rafael, 2009 - 2016. Thermal and structural analysis, CATIA, prototypes to production.
+EDUCATION
+B.Sc. Mechanical Engineering, Technion, 2005 - 2009.
+Hebrew (native), English (very good)""",
+"switcher": """Avi Cohen | Mechanical Engineer moving to Product | Tel Aviv
+EXPERIENCE
+Senior Mechanical Engineer, Medtronic, 2012 - Present. SolidWorks, CNC, FEA; led product definition with customers and marketing.
+Product Management course, 2025 (product discovery, roadmap, user stories).
+EDUCATION
+B.Sc. Mechanical Engineering, Ben-Gurion University, 2008 - 2012.
 Hebrew (native), English (fluent)"""}
+# תשובות לשאלון לכל דמות (כמו אחרי מסך האישור). מחליף תחום: מחפש ניהול מוצר עם פחות משנה ניסיון בו
+ANS = {"pm_senior": {"exp": "יותר מ-10 שנים", "mgmt": "ניהול צוות", "work": "עובד/ת בתחום", "study": "סיימתי תואר"},
+       "mech_senior": {"exp": "יותר מ-10 שנים", "mgmt": "ניהול צוות", "work": "עובד/ת בתחום", "study": "סיימתי תואר", "locs": ["חיפה והצפון"]},
+       "switcher": {"domains": ["ניהול מוצר"], "exp": "פחות משנה", "work": "עובד/ת בתחום אחר", "study": "סיימתי תואר",
+                    "roles": ["ניהול מוצר", "מוצר טכני", "Product Owner"]}}
 
 # כמו ב-web/api/domain.js: "ערכת תחום" שיואב בונה מקורות החיים
 PACK_PROMPT = """You build a job-search kit for a candidate in Israel, based ONLY on their CV.
@@ -56,7 +86,8 @@ def main(kind: str, rate_n: int = 6):
         pack = json.loads(re.search(r"\{[\s\S]*\}", raw).group(0))
         print(f"ערכת תחום: {pack.get('label')} | " + " · ".join(f"{r['label']}={'/'.join(r['titles'])}" for r in pack["roles"]))
         ans = {"domains": [pack["label"]], "packs": {pack["label"]: pack}, "roles": [r["label"] for r in pack["roles"]]}
-    ans.update({"status": "בוגר/ת טרי/ה, מחפש/ת עבודה ראשונה", "locs": ["תל אביב", "גוש דן והמרכז"]})
+    ans.update({"locs": ["תל אביב", "גוש דן והמרכז"], **(ANS.get(kind) or {"status": "בוגר/ת טרי/ה, מחפש/ת עבודה ראשונה"})})
+    print(f"שאלון: {json.dumps({k: v for k, v in ans.items() if k != 'packs'}, ensure_ascii=False)}")
     plan = build_search_plan({"cv_text": cv, "answers": ans}).to_dict()
     print(f"שאילתות ({len(plan['queries'])}): {plan['queries'][:14]}")
     raw_jobs = h.collect(plan, per_search=15, budget=10)

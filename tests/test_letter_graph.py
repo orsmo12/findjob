@@ -163,3 +163,14 @@ def test_opening_needs_the_degree_when_the_cv_has_one():
     p = {"opening": "Mechanical engineer with 8 years in design, applying for the Mechanical Engineer role.", "body": ["x " * 30], "closing": "Acme in Haifa"}
     assert LG.part_issues(p, j, "B.Sc. Mechanical Engineering, Technion") == ["opening"]
     assert LG.part_issues({**p, "opening": "With a B.Sc. in Mechanical Engineering and 8 years in design, I am applying for the Mechanical Engineer role."}, j, "B.Sc. Mechanical Engineering") == []
+
+
+def test_seasoned_opening_is_role_and_years_not_degree():
+    """9.12: בעל ניסיון (exp 3+ בשאלון) — הפתיחה היא התפקיד הנוכחי והשנים. אותו מקרה בלי הסימון עדיין דורש תואר."""
+    j = {"title": "Head of Product", "co": "Acme", "loc": "Tel Aviv", "seasoned": True}
+    p = {"opening": "Senior Product Manager with 14 years in fintech, applying for the Head of Product role in Tel Aviv.",
+         "body": ["x " * 30], "closing": "Glad to meet the Acme team."}
+    assert LG.part_issues(p, j, "B.Sc. Industrial Engineering, MBA") == []
+    assert LG.part_issues(p, {**j, "seasoned": False}, "B.Sc. Industrial Engineering, MBA") == ["opening"]
+    assert "years of experience" in LG.PART_RULE["opening"](j) and "degree or studies" in LG.PART_RULE["opening"]({**j, "seasoned": False})
+    assert any("years of experience" in x for x in LG.code_issues("Dear team,\n\nHello there.\n\nBest,\nDani", j))
