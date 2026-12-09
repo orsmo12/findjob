@@ -205,7 +205,7 @@ function paintAppTab(id){
   el.setAttribute('aria-labelledby','tab-'+appTab);
   if(appTab==='details'){
     const fu=followDue(a);
-    el.innerHTML=`${appHead(a,j)}${(S.jnotes||{})[a.jobId]?`<p class="j-note"><b>ההערה שלך:</b> ${escB(S.jnotes[a.jobId])}</p>`:''}${fitFold(j,a.jobId)}${timelineHtml(a,j)}
+    el.innerHTML=`${appHead(a,j)}${(S.jnotes||{})[a.jobId]?`<p class="j-note"><b>ההערה שלך:</b> ${escB(S.jnotes[a.jobId])}</p>`:''}${fitFull(j)}${timelineHtml(a,j)}
       <details class="s-sec app-more"><summary>תאריכים ושכר</summary><div class="s-sec" style="margin-top:12px">
         <div class="kv"><span>${a.status==='saved'?'נשמרה':'הוגשה'}</span><b>${agoTxt(daysSince(a.date))}</b></div>
         ${a.iv?`<div class="kv"><span>ראיון</span><b>${escB(a.iv)}</b></div>`:''}
@@ -649,14 +649,15 @@ function kitTabHtml(a,j,id){track('kit_open');
       `<a class="btn btn-primary btn-sm ext" href="${j.url||LI_URL+'jobs/'}" target="_blank" rel="noopener" onclick="track('apply_open')">לפתוח את הטופס ולמלא</a>`,'form')}
     ${['saved','applied'].includes(a.status)?`<div class="s-sec">${appliedBox(a,true)}</div>`:''}</div>`;
 }
-/* במשרה ששמרת: אותו פירוט התאמה כמו בהצעה (דרישות, למה מתאים, מה חסר), מקופל לשורה אחת */
-function fitFold(j,jid){const d=j.dims||{},rq=Array.isArray(d.req)?d.req:[],met=rq.filter(r=>r[1]).length;
-  const line=`${j.fit.toFixed(1)}/5${rq.length?` · ${met} מתוך ${rq.length} דרישות חובה`:''}${j.gaps.length?` · חסר: ${escB(String(j.gaps[0]).slice(0,40))}`:''}`;
-  return `<details class="fit-fold"><summary><span class="ff-h">ההתאמה שלך</span><span class="ff-l">${line}</span></summary>
-    ${dimsHtml(j)}
+/* 9.12: לשונית "פרטים" באותו סגנון כמו המשרה כשהוצעה, ועם יותר: ציון, למה מתאים, תקציר, כל הדרישות במודעה עם ✓/✗.
+   "מה חסר" לא מוצג כאן כשיש רשימת דרישות (כל חוסר כבר מסומן בה). כפתור אחד למודעה המלאה */
+function fitFull(j){const dh=dimsHtml(j),hasRq=j.dims&&Array.isArray(j.dims.req)&&j.dims.req.length;
+  return`<div class="fit" style="margin:14px 0 0"><div class="fit-num num">${j.fit.toFixed(1)}<small>/5</small></div><div class="fit-right"><div class="fit-lbl">${fitLbl(j.fit,j)}</div>${pills(j.fit)}</div></div>
     ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escB(r)}</span></div>`).join('')}</div>`:''}
-    ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>`:''}
-    <button class="kc-more" onclick="openJobInfo('${jid}')">המודעה המלאה ‹</button></details>`}
+    ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>`:''}
+    <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
+    ${dh?`<div class="s-sec"><h4>הדרישות במודעה</h4>${dh}</div>`:''}
+    ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${j.src?` ב-${escB(j.src)}`:''}${ICO.open}</a>`:''}`}
 function kitHelp(k,appId,q){const T={cv:['קורות חיים למשרה',`${escB(N('linkedin'))} מציע ניסוח וסדר למשרה הזו, רק ממה שכבר כתוב אצלך: בלי להוסיף ובלי להשמיט כלים או פרטים. מה שתסמן ייכנס ל-PDF, ואם לא תסמן כלום אפשר להוריד את קורות החיים כמו שהם.`],
   letter:['מכתב פנייה',`${escB(N('assistant'))} כותב מכתב באנגלית לכל משרה שנשמרה, רק מעובדות שבקורות החיים, במודעה ובמה שכתבת על עצמך. אפשר לערוך, ואז להעתיק ולהדביק בשדה המכתב בטופס.`],
   form:['מילוי הטופס','הסימנייה ממלאת את הפרטים בטופס. אתה בודק ושולח.<br><button class="kc-more" style="color:inherit;text-decoration:underline" onclick="fillHow(this)">איך מוסיפים את הסימנייה</button>']}[k];

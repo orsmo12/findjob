@@ -276,7 +276,8 @@ function renderJobs(){
 function fitLbl(f,j){return j&&j.lvl?j.lvl:f>=4.3?'התאמה חזקה':f>=4?'התאמה טובה':'שווה בדיקה'}
 /* פירוק הציון לשני ממדים (ברוח Jobright): כישורים (מפרויקטים, קורסים ועבודה) ורמת ניסיון (רק עבודה בתשלום) */
 /* דרישות המודעה (רק מה שהמודעה כותבת, לא ניחושים): חסר קודם. משרות שדורגו לפני השינוי: כמו קודם, "X מתוך Y" */
-function rqList(xs){return[...xs].sort((a,b)=>a[1]-b[1]).map(([t,m])=>`<span class="rq-c ${m?'ok':'no'}" lang="en" dir="ltr"><i aria-hidden="true">${m?'✓':'✗'}</i>${escB(t)}</span>`).join('')}
+function rqList(xs){return[...xs].sort((a,b)=>a[1]-b[1]).map(([t,m])=>{const h=typeof gapHe==='function'?gapHe(String(t)):String(t);   // 9.12: "QA automation experience" → "ניסיון ב-QA automation"
+  return`<span class="rq-c ${m?'ok':'no'}" dir="auto"><i aria-hidden="true">${m?'✓':'✗'}</i>${escB(h)}</span>`}).join('')}
 function dimsHtml(j){const d=j.dims;if(!d)return'';const [m,n]=String(d.skills||'0/0').split('/'),rq=Array.isArray(d.req)&&d.req.length;
   return`${rq?`<div class="rq"><div class="rq-h">דרישות חובה</div><div class="rq-l">${rqList(d.req)}</div>${(d.nice||[]).length?`<div class="rq-h">יתרון</div><div class="rq-l">${rqList(d.nice)}</div>`:''}</div>`:''}<div class="dims">${rq?'':`<span><b>כישורים</b> ${m} מתוך ${n} דרישות</span>`}<span class="${d.level==='ok'?'ok':'gap'}"><b>ניסיון</b> ${d.level==='ok'?'מתאים לרמה שלך':escB(j.lvl||'דורשת יותר ניסיון')}</span></div>`}
 function pills(f){const full=Math.floor(f),part=f-full;return`<div class="pills" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i>${i<full?'<b></b>':i===full&&part>0?`<b style="right:${((1-part)*100).toFixed(0)}%"></b>`:''}</i>`).join('')}</div>`}
