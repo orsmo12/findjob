@@ -464,9 +464,9 @@ Return JSON only:
   "reasons": [up to 3 short reasons. Each names ONE fact that is written in the CV (a project name, job, course or tool) and the requirement it matches. No praise and no claims the CV does not state],
   "gaps": [up to 2 CORE requirements written in the ad that the CV does not show; only nice-to-have if no core gaps. Write ONLY the requirement as a short noun phrase (e.g. "ניסיון ב-Java", "Design Patterns"), never a sentence about the CV or the candidate],
   "seniority_ok": true/false (false if the ad clearly needs more work experience than the candidate has),
-  "about": {{"role": "2 short sentences: what this person will actually do day to day, from the ad (not the company's marketing text)",
-            "company": "1 short sentence: what the company does and for whom, from the ad. Size or stage only if the ad states it",
-            "highlights": [up to 3 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model (hybrid, remote), team, product, main technology, published salary, a notable perk]}}}}
+  "about": {{"role": "2-3 short sentences: what this person will actually do day to day and with whom, from the ad (not the company's marketing text)",
+            "company": "1-2 short sentences: what the company does, for whom, and what the team works on. Size or stage only if the ad states it",
+            "highlights": [up to 4 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model (hybrid, remote), team, product, main technology, published salary, a notable perk]}}}}
 Write reasons, gaps and "about" in natural, fluent Hebrew (as a native Israeli recruiter would), max 12 words per reason or gap.
 Keep technology, project and company names in English, spelled exactly as they appear in the CV or ad.
 Do not use location as a reason. Never add anything to "about" that the ad does not say.
@@ -492,12 +492,12 @@ def parse_rating(text: str) -> dict | None:
 
 
 def about_of(a) -> dict | None:
-    """תקציר המשרה מתוך תשובת הדירוג: תפקיד (עד 2 משפטים), חברה (משפט), עד 3 תגיות. ריק או לא תקין → None."""
+    """תקציר המשרה מתוך תשובת הדירוג: תפקיד (2–3 משפטים), חברה (1–2), עד 4 תגיות. ריק או לא תקין → None."""
     if not isinstance(a, dict):
         return None
     t = lambda x, n: re.sub(r"\s+", " ", str(x or "")).strip()[:n]
-    out = {"role": t(a.get("role"), 260), "company": t(a.get("company"), 160),
-           "highlights": [t(x, 40) for x in (a.get("highlights") or []) if t(x, 40)][:3]}
+    out = {"role": t(a.get("role"), 420), "company": t(a.get("company"), 260),
+           "highlights": [t(x, 40) for x in (a.get("highlights") or []) if t(x, 40)][:4]}
     return out if out["role"] or out["company"] else None
 
 
@@ -508,9 +508,9 @@ JOB: {title} at {company}
 {desc}
 
 Return JSON only:
-{{"role": "2 short sentences: what this person will actually do day to day (not the company's marketing text)",
-  "company": "1 short sentence: what the company does and for whom. Size or stage only if the ad states it",
-  "highlights": [up to 3 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model, team, product, main technology, published salary, a notable perk]}}"""
+{{"role": "2-3 short sentences: what this person will actually do day to day and with whom (not the company's marketing text)",
+  "company": "1-2 short sentences: what the company does, for whom, and what the team works on. Size or stage only if the ad states it",
+  "highlights": [up to 4 tags of 2-4 words, ONLY facts written in the ad that a candidate would care about: work model, team, product, main technology, published salary, a notable perk]}}"""
 
 
 def summarize(card: dict) -> dict | None:
@@ -531,7 +531,7 @@ def ground_about(a: dict | None, ad: str) -> dict | None:
     """9.12: כל שם באנגלית בתקציר חייב להופיע במודעה (כמו grounded). משפט או תגית שלא עוברים — נמחקים."""
     if not a:
         return None
-    ok = lambda x: bool(x) and bool(grounded([x], ad))
+    ok = lambda x: bool(x) and bool(grounded([x], ad))   # TODO: בדיקה לפי משפט, כדי שמשפט אחד שגוי לא ימחק את כל התיאור
     out = {"role": a["role"] if ok(a.get("role")) else "", "company": a["company"] if ok(a.get("company")) else "",
            "highlights": [x for x in a.get("highlights") or [] if ok(x)]}
     return out if out["role"] or out["company"] else None

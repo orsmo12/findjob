@@ -206,7 +206,7 @@ function paintAppTab(id){
   if(appTab==='details'){
     const fu=followDue(a);
     el.innerHTML=`${appHead(a,j)}${(S.jnotes||{})[a.jobId]?`<p class="j-note"><b>ההערה שלך:</b> ${escB(S.jnotes[a.jobId])}</p>`:''}${fitFold(j,a.jobId)}${timelineHtml(a,j)}
-      <details class="s-sec app-more"><summary>פרטים</summary><div class="s-sec" style="margin-top:12px">
+      <details class="s-sec app-more"><summary>תאריכים ושכר</summary><div class="s-sec" style="margin-top:12px">
         <div class="kv"><span>${a.status==='saved'?'נשמרה':'הוגשה'}</span><b>${agoTxt(daysSince(a.date))}</b></div>
         ${a.iv?`<div class="kv"><span>ראיון</span><b>${escB(a.iv)}</b></div>`:''}
         <div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div>
@@ -214,14 +214,14 @@ function paintAppTab(id){
       ${fu?`<div class="s-sec"><h4>הודעת המשך</h4><textarea class="textbox" id="fuText" rows="7" aria-label="הודעת המשך">${esc(a.follow||followText(j))}</textarea>
         <div class="duo"><button class="btn btn-ghost" onclick="copyText($('fuText').value,'ההודעה הועתקה')">${ICO.copy}העתק</button><button class="btn btn-primary" onclick="sentFollow('${id}')">שלחתי</button></div></div>`:''}
       ${REAL?briefHtml(j):''}
-      ${REAL?prepEntry(a,j):''}
+      ${REAL&&!['screening','task','interview'].includes(a.status)?prepEntry(a,j):''}
       ${REAL?tailorLink(j,id):''}
       <div class="s-sec"><h4>עריכה</h4>
         <div class="field"><label for="edIv">מועד ראיון או שיחה</label><input id="edIv" value="${escB(a.iv||'')}" placeholder="למשל: רביעי, 14:00" onchange="appOf('${id}').iv=this.value.trim();save();refreshApps()"></div>
         <div class="field"><label for="edNote">הערות שלי</label><textarea id="edNote" class="textbox" rows="3" placeholder="עם מי דיברתי, מה ביקשו, מה הלאה…" oninput="$('edNoteBtn').disabled=this.value===(appOf('${id}').note||'')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&matchMedia('(pointer:fine)').matches){event.preventDefault();saveNote('${id}')}">${esc(a.note||'')}</textarea>
           <div class="note-row"><span class="hint-line note-kb">Enter לשמירה · Shift+Enter לשורה חדשה</span><button class="btn btn-sm btn-primary" id="edNoteBtn" disabled onclick="saveNote('${id}')">שמירה</button></div></div></div>
-      <div class="s-sec"><a class="btn btn-ghost btn-block ext" href="${j.url||LI_URL+'jobs/'}" target="_blank" rel="noopener">פתח את המשרה${ICO.open}</a>
-        ${CLOUDM?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="askAboutJob('${a.jobId}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
+      <div class="s-sec">
+        ${CLOUDM?`<button class="btn btn-ghost btn-block" onclick="askAboutJob('${a.jobId}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
         </div></details>
       <div class="app-foot">${CLOUDM&&!CLOSED.includes(a.status)&&a.status!=='saved'?`<button class="btn btn-ghost" onclick="openMail('${id}')">הדבקת מייל מהחברה</button>`:''}<button class="btn btn-ghost" style="color:var(--rose)" onclick="closeSheet();removeApp('${id}')">הסרה</button></div>`;
     tlFaces();
@@ -636,18 +636,18 @@ function kitTabHtml(a,j,id){track('kit_open');
   const enHint=needEn?`<p class="kc-hint">המודעה באנגלית וקורות החיים שלך בעברית. <button class="kc-more" onclick="closeSheet();goPage('profile')">להעלות גרסה באנגלית</button></p>`:'';
   return `<div class="kit">
     ${card('קורות חיים למשרה',ed.length?(nOn?`${nOn} מסומנות`:`${ed.length} התאמות מוצעות`):'',!!ed.length&&!nOn,enHint+cvBody,
-      `<div class="duo"><button class="btn btn-ghost btn-sm" onclick="cvCopy('${a.jobId}')">${ICO.copy}להעתיק</button><button class="btn btn-ghost btn-sm${ed.length?(nOn?' is-on':' is-off'):''}" id="cvPdfBtn" onclick="${ed.length?`if(!((S.tailorOn||{})['${a.jobId}']||[]).length){toast('סמן לפחות התאמה אחת, והיא תיכנס ל-PDF');return}`:''}cvPreview('${a.jobId}','${id}')">${ed.length?'קובץ PDF למשרה':'PDF של קורות החיים'}</button></div>`,'cv')}
+      `<div class="duo"><button class="btn btn-ghost btn-sm" onclick="cvCopy('${a.jobId}')">${ICO.copy}להעתיק</button><button class="btn btn-ghost btn-sm${ed.length?(nOn?' is-on':' is-off'):''}" id="cvPdfBtn" onclick="${ed.length?`if(!((S.tailorOn||{})['${a.jobId}']||[]).length){toast('סמן לפחות התאמה אחת, והיא תיכנס ל-PDF');return}`:''}cvPreview('${a.jobId}','${id}')">${ed.length?'קורות חיים כ-PDF':'PDF של קורות החיים'}</button></div>`,'cv')}
     ${card('מכתב פנייה',letter?`מוכן · ${letter.split(/\s+/).filter(Boolean).length} מילים`:'בהכנה',!letter,
       letter?`<p class="kc-pv" dir="ltr">${escB(letter.replace(/\s*\n+\s*/g,' ').slice(0,240))}</p>
         <details class="kc-det"><summary>לקרוא ולערוך</summary><label for="letterBox" class="vh">מכתב פנייה</label><textarea class="textbox letterbox ltr" dir="ltr" id="letterBox" rows="14" spellcheck="false" oninput="appOf('${id}').letter=this.value;save()">${esc(letter)}</textarea>
         ${j.letter&&!j.letter.checked?`<div class="hint-line">חלק מהמשפטים הוסרו כי לא הצלחנו לאמת אותם מול קורות החיים.</div>`:''}</details>`
       :`<p class="card-sub" style="margin:6px 0 0">${escB(N('assistant'))} מכין את המכתב. הוא יופיע כאן תוך שעתיים בערך.</p><textarea id="letterBox" hidden></textarea>`,
-      letter?`<div class="duo"><button class="btn btn-ghost btn-sm" onclick="copyText($('letterBox').value,'המכתב הועתק');track('letter_copy')">${ICO.copy}להעתיק</button><button class="btn btn-ghost btn-sm" onclick="letterPrint(this,'${a.jobId}')">קובץ PDF</button></div>`:'','letter')}
+      letter?`<div class="duo"><button class="btn btn-ghost btn-sm" onclick="copyText($('letterBox').value,'המכתב הועתק');track('letter_copy')">${ICO.copy}להעתיק</button><button class="btn btn-ghost btn-sm" onclick="letterPrint(this,'${a.jobId}')">מכתב כ-PDF</button></div>`:'','letter')}
     ${card('מילוי הטופס',missing.length?`${vis.length-missing.length} מוכנים · ${missing.length} חסרים`:`${vis.length} פרטים מוכנים`,!!missing.length,
       `${missing.length?`<p class="card-sub" style="margin:6px 0 0">חסרים: ${escB(missing.map(m=>m[1]).join(', '))}. <button class="kc-more" onclick="openKitEdit()">להשלים</button></p>`:''}
        <details class="kc-det"><summary>תשובות מוכנות להעתקה</summary>${readyAnswersHtml()}</details>`,
       `<a class="btn btn-primary btn-sm ext" href="${j.url||LI_URL+'jobs/'}" target="_blank" rel="noopener" onclick="track('apply_open')">לפתוח את הטופס ולמלא</a>`,'form')}
-    <div class="s-sec">${appliedBox(a,true)}</div></div>`;
+    ${['saved','applied'].includes(a.status)?`<div class="s-sec">${appliedBox(a,true)}</div>`:''}</div>`;
 }
 /* במשרה ששמרת: אותו פירוט התאמה כמו בהצעה (דרישות, למה מתאים, מה חסר), מקופל לשורה אחת */
 function fitFold(j,jid){const d=j.dims||{},rq=Array.isArray(d.req)?d.req:[],met=rq.filter(r=>r[1]).length;

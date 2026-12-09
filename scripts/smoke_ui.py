@@ -19,6 +19,11 @@ CHECK = r"""()=>{const out=[];const ok=(n,f)=>{try{f();out.push([n,'ok'])}catch(
   ok('cv confirm',()=>{const a=ans();cvApply(a,{domains:['ניהול מוצר'],title:'Senior PM',exp:'יותר מ-10 שנים',mgmt:'ניהול צוות'});onbSingle=false;renderConf();
     if(!document.querySelectorAll('.cf-row').length)throw Error('no rows');confOpen='exp';renderConf();if(!document.querySelector('.cf-chips'))throw Error('no chips');
     confLater('domains');if((ans()._cv||[]).includes('domains'))throw Error('later');closeOnb&&closeOnb()});
+  ok('no duplicate actions',()=>{   // 9.12: אותה פעולה פעמיים באותו חלון (המודעה המלאה, הכנה לראיון, פתיחת המשרה)
+    const vis=()=>[...document.querySelectorAll('#sheetBody button,#sheetBody a,#sheetBody summary')].filter(e=>e.offsetParent!==null).map(e=>e.textContent);
+    const RX=[/מודעה המלאה|כל המודעה|פתח את המשרה/,/הכנה לראיון|להכנה עם/,/לשאול את/];
+    const chk=w=>{const t=vis();for(const rx of RX){const n=t.filter(x=>rx.test(x)).length;if(n>1)throw Error(w+': '+rx+' ×'+n)}};
+    openJobInfo();chk('jobinfo');for(const t of ['details','letter','ref']){openApp('a-j2',t);chk('app '+t)}closeSheet()});
   ok('kit help',()=>{openApp('a-j1','letter');kitHelp('cv','a-j1',document.querySelector('.kc-q'));if(!document.querySelector('.kc-bub'))throw Error('no bubble')});
   if(typeof openDev==='function')ok('dev tools',()=>{RUNS=[{created_at:new Date().toISOString(),stats:{usage_report:{rows:[{}],feedback:[{key:'k',name:'#1',at:'x',t:'y'}],funnel:[['a',1]],errors:[['e',1]]}}},{created_at:new Date().toISOString(),stats:{job:'n',failures:[{where:'w',user:'u',error:'e'}]}}];openDev()});ok('cv preview',()=>cvPreview('j1','a-j1'));
   return out}"""
