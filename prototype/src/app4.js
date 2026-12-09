@@ -77,20 +77,24 @@ const PSEC={
 let profSec='';
 function openProfSec(k){if(!PSEC[k])return;profSec=k;openSheet(`<h3 id="sheetTitle">${PSEC[k][0]}</h3><div id="profSecBody" class="psec">${PSEC[k][1]()}</div>`);if(k==='team')drawTeam()}
 /* מה מוצג בשורה: הנתון האמיתי, ומה שחסר בענבר */
+/* 9.12: כותרת בתוך הכרטיס, עם תגית: מנטה כשהכל מוכן, ענבר כשחסר. המספר מתמלא אחרי הבנייה (pvMark) */
+const pvHead=t=>`<h3 class="pv-g">${t}<span class="pv-st"></span></h3>`;
+function pvMark(){document.querySelectorAll('#profScroll .pv-list').forEach(l=>{const b=l.querySelector('.pv-st');if(!b)return;const w=l.querySelectorAll('.pv-warn').length;
+  b.textContent=w?`${w} להשלמה`:'הכל מוכן';b.classList.toggle('warn',!!w)})}
 function profRows(){const p=prof(),a=ans(),{done,total}=qProgress(),d=kitData(),km=['phone','email','city','edu','auth'].filter(k=>!d[k]).length,list=x=>[].concat(x||[]).filter(v=>v&&v!==OTHER);
   const roles=list(a.roles),rl=roles.length>3?roles.slice(0,3).join(', ')+` ועוד ${roles.length-3}`:roles.join(', '),tc=targetCompanies().length,
     conf=(()=>{const rt=typeof realTargets==='function'&&realTargets();return rt?(rt.filter?rt.filter(b=>b.status==='confirm').length:0):0})(),
     soft=domainOf(a)==='פיתוח תוכנה',cvNo=!(p.cv||p.cvName),cvEnNo=p.cv&&isHeb(p.cv)&&!(p.ans||{}).cv_en,pfNo=!soft&&!kitOf(p).site,redo=p.cv&&cvMixed(p.cv);
   const R=(k,ic,t,v,warn,go)=>`<button class="pv-row" onclick="${go||`openProfSec('${k}')`}"><span class="pv-ic" aria-hidden="true">${PV_IC[ic]}</span><span class="pv-tx"><b>${t}</b><span${warn?' class="pv-warn"':''} dir="auto">${escB(v)}</span></span><span class="chev" aria-hidden="true"></span></button>`;
-  return`<h3 class="pv-g">החיפוש</h3><div class="pv-list">
+  return`<div class="pv-list">${pvHead('החיפוש')}
     ${R('seek','target','תפקידים, מקום ושכר',roles.length?rl+(a.locs&&a.locs.length?`. ${list(a.locs).slice(0,2).join(', ')}`:''):'השאלון עוד לא הושלם',!roles.length||done<total&&done<total*.6)}
     ${R('targets','build','חברות יעד',tc?`${tc} חברות${conf?`, ${conf} מחכות לאישור שלך`:''}`:'הצוות יבחר לפי קורות החיים',conf>0)}</div>
-  <h3 class="pv-g">המסמכים שלי</h3><div class="pv-list">
+  <div class="pv-list">${pvHead('המסמכים שלי')}
     ${R('docs','doc','קורות חיים',cvNo?'עוד לא הועלו':redo?'כדאי להעלות שוב: הקובץ נקרא בסדר לא נכון':cvEnNo?'חסרה גרסה באנגלית':pfNo?'חסר קישור לתיק עבודות':(p.ans||{}).cv_en?'עברית ואנגלית':(p.cvName||'הודבקו כטקסט'),cvNo||redo||cvEnNo||pfNo)}
     ${R('','form','פרטים לטפסים',km?`חסרים ${km} פרטים`:'הטפסים מתמלאים מהם',km>0,'openKitEdit()')}
     ${CLOUDM?R('linkedin','li','LinkedIn',(p.ans||{}).linkedin?(p.li_text?'קישור ופרופיל לניתוח':'הקישור נשמר'):'אין קישור',!(p.ans||{}).linkedin):''}
     ${CLOUDM?R('','me','המצב הנוכחי שלי',(p.ans||{}).now?String(p.ans.now).slice(0,60):'משפט אחד שנכנס למכתבים',!(p.ans||{}).now,'openLetterPrefs()'):''}</div>
-  <h3 class="pv-g">הצוות שלי</h3><div class="pv-list"><button class="pv-row" onclick="openProfSec('team')"><span class="pv-faces" aria-hidden="true">${CAREER.agents.map((_,i)=>`<canvas id="pvf-${i}" width="96" height="96"></canvas>`).join('')}</span><span class="pv-tx"><b>${CAREER.agents.length} סוכנים</b><span>שמות, תפקידים ומתי כל אחד עובד</span></span><span class="chev" aria-hidden="true"></span></button></div>`}
+  <div class="pv-list"><h3 class="pv-g">הצוות שלי</h3><button class="pv-row" onclick="openProfSec('team')"><span class="pv-faces" aria-hidden="true">${CAREER.agents.map((_,i)=>`<canvas id="pvf-${i}" width="96" height="96"></canvas>`).join('')}</span><span class="pv-tx"><b>${CAREER.agents.length} סוכנים</b><span>שמות, תפקידים ומתי כל אחד עובד</span></span><span class="chev" aria-hidden="true"></span></button></div>`}
 const PV_IC={target:ROW_IC.target,doc:ROW_IC.doc,
   build:'<svg viewBox="0 0 24 24"><path d="M4 20V6l7-2v16M11 9h9v11M7 9h1M7 13h1M15 13h1M15 16h1M2.5 20h19"/></svg>',
   form:'<svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8.5h8M8 12.5h8M8 16.5h4"/></svg>',
@@ -102,6 +106,7 @@ function renderProfile(){
     <div class="pv-top"><div style="min-width:0"><h2 class="pv-name">${escB(p.name||'השם שלך')}</h2><p dir="auto">${escB(goalTxt())}</p></div><button class="pv-ed" aria-label="עריכת שם" onclick="editMe()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10z"/></svg></button></div>
     ${knowHtml()}
     ${profRows()}</div>`;
+  pvMark();
   CAREER.agents.forEach((g,i)=>face($('pvf-'+i),i,'idle'));
   if(profSec&&$('profSecBody')&&$('sheet').classList.contains('open')){$('profSecBody').innerHTML=PSEC[profSec][1]();if(profSec==='team')drawTeam()}
 }
