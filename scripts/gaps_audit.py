@@ -25,13 +25,16 @@ def main(days: int = 14):
     for idx, u in enumerate(users):
         p = (get("profiles", select="cv_text", user_id=f"eq.{u['id']}") or [{}])[0]
         cv = (p.get("cv_text") or "").lower()
-        rows = [r for r in db.all_jobs(u["id"], days=days) if (r.get("card") or {}).get("fit")]
+        rows = [r for r in db.all_jobs(u["id"], days=days) if (r.get("card") or {}).get("fit") and r.get("decision") != "filtered"
+                and "reasons" in (r.get("card") or {})]   # רק משרות שהוצגו (לא נפסלות שנשמרו בקיצור)
         n = Counter()
         for r in rows:
             c = r["card"]
             gaps, reasons = c.get("gaps") or [], c.get("reasons") or []
             n["jobs"] += 1
             n["no_reason"] += not reasons
+            n["no_reason_hi"] += (not reasons) and float(c.get("fit") or 0) >= 3.5   # מוצגת כמתאימה בלי אף סיבה
+            n["no_gap_low"] += (not gaps) and float(c.get("fit") or 0) < 3.5 and not c.get("partial")   # ציון נמוך בלי להסביר מה חסר
             n["reason_no_cite"] += sum(1 for x in reasons if not h.cites_cv(x, cv))
             n["gaps"] += len(gaps)
             seen = set()
