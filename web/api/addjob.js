@@ -54,8 +54,8 @@ Return JSON only:
 {"is_job": true/false,
  "title": "job title as written", "company": "company name as written", "location": "location as written or \\"\\"",
  "salary": "salary ONLY if explicitly written, else \\"\\"",
- "core": [every CORE requirement (not "advantage"/"nice to have"), short English, each {"req": "...", "kind": "skill|work|degree", "key": true/false, "src": "ad|guess", "met": true/false}],
- "nice": [every NICE-TO-HAVE item, 1-3 words English, each {"req": "...", "met": true/false}], "nice_missing": integer, "wrong_field": true/false, "level": "student|junior|mid|senior", "required_years": integer,
+ "core": [every CORE requirement (not "advantage"/"nice to have"), short Hebrew noun phrase of 2-6 words (e.g. "ניסיון של שנתיים בפיתוח Backend", "תואר במדעי המחשב", "אנגלית ברמה גבוהה"); technology, tool and product names stay in English exactly as in the ad (e.g. "Python", "React", "SolidWorks"), each {"req": "...", "kind": "skill|work|degree", "key": true/false, "src": "ad|guess", "met": true/false}],
+ "nice": [every NICE-TO-HAVE item, 1-4 words in Hebrew, technology names in English as in the ad, each {"req": "...", "met": true/false}], "nice_missing": integer, "wrong_field": true/false, "level": "student|junior|mid|senior", "required_years": integer,
  "fit": 1.0-5.0, "reasons": [up to 3 short Hebrew reasons, each a concrete CV fact matching the ad],
  "gaps": [up to 2 short Hebrew items: requirements in the ad the CV does not show],
  "seniority_ok": true/false}
@@ -72,7 +72,7 @@ function score(d, answers, title) {
   const core = (Array.isArray(d.core) ? d.core : []).filter(c => c && c.req && String(c.src || 'ad').toLowerCase() !== 'guess').slice(0, 15);   // ניחוש לא נספר
   const nice = (Array.isArray(d.nice) ? d.nice : []).filter(c => c && c.req).slice(0, 8);
   if (nice.length) d.nice_missing = nice.filter(c => !yes(c.met)).length;
-  const row = c => [String(c.req).trim().slice(0, 40), yes(c.met) ? 1 : 0];
+  const row = c => [String(c.req).trim().slice(0, 56), yes(c.met) ? 1 : 0];
   const skills = core.filter(c => (c.kind || 'skill') !== 'work'), work = core.filter(c => c.kind === 'work');
   const w = c => (yes(c.key) ? 2 : 1);
   let fit = Number(d.fit) || 3;

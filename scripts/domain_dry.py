@@ -115,6 +115,9 @@ def main(kind: str, rate_n: int = 6):
         if r and h.ai_too_senior(r, plan, j["title"]):
             print(f"  ✗ בכירה (הדירוג: {r.get('required_years')} שנים) {j['title']} @ {j['company']}"); continue
         print(f"  {r.get('fit')} | {j['title']} @ {j['company']} | wrong_field={r.get('wrong_field')} | למה: {r.get('reasons')} | חסר: {r.get('gaps')}")
+        print(f"     דרישות: {[(c.get('req'), int(h._met(c))) for c in r.get('core') or []]} | יתרון: {[n.get('req') for n in r.get('nice') or []]}")
+        if r.get("about"):
+            print(f"     תקציר: {r['about']}")
 
 
 if __name__ == "__main__":

@@ -453,10 +453,10 @@ How to judge:
 7. "level": the seniority the job is written for: "student", "junior", "mid" or "senior".
 
 Return JSON only:
-{{"core": [every CORE requirement, short English, each {{"req": "...", "kind": "skill|work|degree", "key": true/false, "src": "ad|guess", "met": true/false}}
+{{"core": [every CORE requirement, short Hebrew noun phrase of 2-6 words (e.g. "ניסיון של שנתיים בפיתוח Backend", "תואר במדעי המחשב", "אנגלית ברמה גבוהה"); technology, tool and product names stay in English exactly as in the ad (e.g. "Python", "React", "SolidWorks"), each {{"req": "...", "kind": "skill|work|degree", "key": true/false, "src": "ad|guess", "met": true/false}}
    — a skill is met if the CV shows it in a job OR a project OR a course; a work requirement only by a paid job in the CV],
   "level": "student|junior|mid|senior",
-  "nice": [every NICE-TO-HAVE item, 1-3 words English, each {{"req": "...", "met": true/false}}],
+  "nice": [every NICE-TO-HAVE item, 1-4 words in Hebrew, technology names in English as in the ad, each {{"req": "...", "met": true/false}}],
   "nice_missing": integer (how many NICE-TO-HAVE items the CV does not show),
   "wrong_field": true/false (true only if the job is in a different profession than the CV, e.g. sales, cyber research, hardware),
   "fit": number 1.0-5.0 with one decimal,
@@ -605,7 +605,7 @@ def req_view(r: dict) -> dict:
     """לפירוט המשרה: דרישות החובה מהמודעה והיתרונות, שם קצר וסימון אם יש. gn = כל דרישות החובה מתקיימות,
     אז מה ש"חסר" בכרטיס הוא רק יתרון."""
     core = [c for c in r.get("core") or [] if _counted(c)]
-    row = lambda c: [str(c["req"]).strip()[:40], 1 if _met(c) else 0]
+    row = lambda c: [str(c["req"]).strip()[:56], 1 if _met(c) else 0]   # 9.12: הדרישות בעברית, קצת יותר ארוכות
     return {"req": [row(c) for c in core][:10], "nice": [row(c) for c in r.get("nice") or []][:8],
             "gn": bool(core) and all(_met(c) for c in core)}
 
