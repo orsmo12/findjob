@@ -52,3 +52,8 @@ def test_career_switcher():
         assert P.switch_from(a) == ""
     finally:
         P.SWITCHER = old
+
+
+def test_switcher_note_reaches_the_rating_only_for_switchers():
+    assert "CAREER SWITCHER" in h.prefs_text({"why": ["x"], "switch_from": "הנדסת מכונות"})
+    assert "CAREER SWITCHER" not in h.prefs_text({"why": ["x"]}) and h.prefs_text({}) == "none given"

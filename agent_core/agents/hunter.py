@@ -770,7 +770,17 @@ def grounded(items: list[str], source: str) -> list[str]:
 
 def prefs_text(plan: dict) -> str:
     note = (plan.get("taste") or {}).get("note")   # מהשימוש באפליקציה. רק הסבר: הדרישות עדיין נבדקות מול קורות החיים
-    return "; ".join(plan.get("why", []) + ([f"From how they use the app, the candidate {note}"] if note else [])) or "none given"
+    sw = plan.get("switch_from")
+    # 9.12: מחליף תחום. בלי זה כל משרה בתחום החדש קיבלה 1.0–1.8 (הרצה יבשה). כנה: דרישה שמזכירה את התפקיד עצמו נשארת לא מתקיימת
+    sw_note = ([f"CAREER SWITCHER: the candidate has years of paid work in another field ({sw}) and is moving into this one. "
+                "That paid work DOES meet 'work' requirements that are not specific to this role (working with customers, "
+                "leading cross-functional work, the same industry or kind of product). A requirement that names this role "
+                "(e.g. 'years as a product manager') stays unmet. Do not treat the job as a wrong field because of the switch"]
+               if sw and SWITCH_NOTE else [])
+    return "; ".join(sw_note + plan.get("why", []) + ([f"From how they use the app, the candidate {note}"] if note else [])) or "none given"
+
+
+SWITCH_NOTE = True   # מתג חזרה (9.12)
 
 
 # ── ריצה ───────────────────────────────────────────────────────────────────────
