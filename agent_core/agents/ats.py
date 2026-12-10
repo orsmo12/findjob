@@ -165,12 +165,19 @@ def _parse(board: str, data, company: str) -> list[dict]:
             details = ((j.get("custom_fields") or {}).get("details") or [])
             desc = "\n".join(f"{d.get('name', '')}:\n{_text(d.get('value', ''))}" for d in details if d.get("value"))
             out.append({"title": j.get("name", ""), "location": ", ".join(x for x in (loc.get("city") or loc.get("name"), "Israel" if loc.get("country") == "IL" else loc.get("country")) if x),
-                        "url": j.get("url_active_page") or j.get("url_comeet_hosted_page", ""), "description": desc,
+                        "url": comeet_url(j), "description": desc,
                         "posted": (j.get("time_updated") or "")[:10]})
     elif board == "workday":
         out = data or []
     return [{**x, "company": company, "source": board, "salary": "", "description": (x.get("description") or "")[:6000]}
             for x in out if x.get("title") and x.get("url") and ISRAEL.search(x.get("location") or "")]
+
+
+def comeet_url(j: dict) -> str:
+    """10.12: url_active_page הוא לפעמים רק עמוד הקריירה הכללי של החברה (Nayax: nayax.com/careers/), בלי המשרה.
+    העמוד ב-Comeet תמיד מוביל למשרה עצמה. עמוד החברה רק אם הוא מכיל את מזהה המשרה."""
+    act, host, uid = j.get("url_active_page") or "", j.get("url_comeet_hosted_page") or "", str(j.get("uid") or "")
+    return act if act and uid and uid.lower() in act.lower() else (host or act)
 
 
 def _comeet_positions(cx: httpx.Client, url: str) -> list | None:
