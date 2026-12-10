@@ -15,7 +15,10 @@ import httpx
 
 from agent_core import activity as act
 
-DEFAULT_CHANNELS = ["hitechjobsjunior"]
+# 10.12: ערוץ ברירת המחדל לתוכנה כבוי. ימים שלמים בלי אף משרה עם כותרת וקישור (3 פוסטים, 0 משרות), 4 משרות בכל המסד.
+# מתג חזרה: TG_DEFAULT = True. ערוץ שהמשתמש הוסיף בעצמו ממשיך לעבוד.
+TG_DEFAULT = False
+DEFAULT_CHANNELS = ["hitechjobsjunior"] if TG_DEFAULT else []
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124", "Accept-Language": "he,en;q=0.9"}
 POST = re.compile(r'data-post="([^"]+)"')
 TEXT = re.compile(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', re.S)
