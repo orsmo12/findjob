@@ -449,7 +449,7 @@ function renderPrep(){
     <div class="prep-jobs" role="tablist" aria-label="בחירת משרה">${apps.map(x=>`<button role="tab" aria-selected="${x.jobId===prepJob}" onclick="prepJob='${x.jobId}';renderPrep()"><b dir="auto">${escB(JOBS[x.jobId].co)}</b><span>${STATUSES[x.status]}${x.iv?' · '+escB(x.iv):''}</span></button>`).join('')}</div>
 
     <section class="card glass prep-head">${logo(j)}<div style="min-width:0;flex:1"><h2 class="card-h" dir="auto" style="margin:0">${escB(j.title)}</h2><div class="card-sub" style="margin:2px 0 0">${escB(j.co)} · ${STATUSES[a.status]}${a.iv?' · '+escB(a.iv):''}</div></div>
-      <button class="btn btn-sm btn-ghost" onclick="openApp('${a.id}','details')">המשרה</button></section>
+      <button class="btn btn-sm btn-ghost" onclick="openApp('${a.id}','details')">פרטי המשרה</button></section>
 
     <section class="card glass" aria-labelledby="pqH"><h2 class="card-h" id="pqH">שאלות שכדאי להתכונן אליהן</h2>
       ${!j.prep?`<p class="card-sub">${escB(N('coach'))} מכינה שאלות לפי הדרישות במודעה. הן יופיעו כאן תוך שעתיים בערך.</p>`
@@ -653,8 +653,8 @@ function kitTabHtml(a,j,id){track('kit_open');
    "מה חסר" לא מוצג כאן כשיש רשימת דרישות (כל חוסר כבר מסומן בה). כפתור אחד למודעה המלאה */
 function fitFull(j){const dh=dimsHtml(j),hasRq=j.dims&&Array.isArray(j.dims.req)&&j.dims.req.length;
   return`<div class="fit" style="margin:14px 0 0"><div class="fit-num num">${j.fit.toFixed(1)}<small>/5</small></div><div class="fit-right"><div class="fit-lbl">${fitLbl(j.fit,j)}</div>${pills(j.fit)}</div></div>
-    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escB(r)}</span></div>`).join('')}</div>`:''}
-    ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>`:''}
+    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}</div>`:''}
+    ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>`:''}
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
     ${dh?`<div class="s-sec"><h4>הדרישות במודעה</h4>${dh}</div>`:''}
     ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${j.src?` ב-${escB(j.src)}`:''}${ICO.open}</a>`:''}`}

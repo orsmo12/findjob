@@ -80,7 +80,7 @@ function normAns(a){
   a.domains=(a.domains||[]).filter(Boolean);a.domain=a.domains[0]||'';
   return a}
 /* ערכות תחום: כל משתמש מקבל את התפקידים של התחומים שלו (מראה של agent_core/profile.py) */
-const SOFT_ROLES=['Backend','Frontend','Full-Stack','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded','ניהול צוות פיתוח'];
+const SOFT_ROLES=['Backend','Frontend','Full-Stack','Mobile','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded','ניהול צוות פיתוח'];
 const PACKS={'פיתוח תוכנה':{field:['מדעי המחשב','הנדסת תוכנה','הנדסת חשמל או מחשבים','מערכות מידע','מדעי הנתונים או סטטיסטיקה','בוטקאמפ או לימוד עצמי'],roles:SOFT_ROLES,work:'בפיתוח'},
   'הנדסת מכונות':{field:['הנדסת מכונות','הנדסאי מכונות','הנדסת תעשייה וניהול','הנדסה אווירונאוטית','הנדסת חומרים'],
     roles:['תכנון מכני','ייצור ותהליכים','R&D ופיתוח מוצר','איכות','ניהול פרויקטים הנדסיים','סימולציות ו-CAE','אחזקה ותפעול','מערכות ואינטגרציה','ניהול צוות הנדסי','הנהלת R&D'],work:'בהנדסה'},
@@ -171,8 +171,8 @@ function renderQ(){try{const q=visibleQs()[qi];if(q)track('onb_q',{q:q.id})}catc
   $('onbBody').innerHTML=`
     <div class="q-top"><button class="q-back" aria-label="חזרה" onclick="qBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="q-prog" aria-hidden="true"><i style="width:${Math.round(qi/Math.max(v.length,qTotal())*100)}%"></i></div>
-      <button class="q-later" onclick="qLater()">${S.onboarded?'שמירה':'המשך אחר כך'}</button></div>
-    <div class="q-count num">שאלה ${qi+1} מתוך ${Math.max(v.length,qTotal())}</div>
+      <button class="q-later" onclick="qLater()">${S.onboarded?`חזרה ל${curPg==='main'?'לוח':'פרופיל'}`:'המשך אחר כך'}</button></div>
+    <div class="q-count num">שאלה ${qi+1} מתוך ${Math.max(v.length,qTotal())}${S.onboarded?' · כל שינוי נשמר מיד':''}</div>
     <h1 class="q-title">${escB(q.t)}</h1>${q.sub?`<p class="q-sub">${escB(q.sub)}</p>`:''}
     <div class="q-card" role="${q.multi?'group':'radiogroup'}" aria-label="${escB(q.t)}">${q.o.map((o,i)=>`<button class="q-opt${sel(o)?' sel':''}" role="${q.multi?'checkbox':'radio'}" aria-checked="${sel(o)}" onclick="qPick(${i})"><span>${escB(o)}${q.d&&q.d[o]?`<span class="q-d" dir="auto">${escB(q.d[o])}</span>`:''}</span><span class="${q.multi?'cb':'rd'}"></span></button>`).join('')}</div>
     ${oth?`<div class="field q-other"><label for="qOther">${escB(q.other)}</label><input id="qOther" value="${escB(ov)}" maxlength="120" autocomplete="off" oninput="ans()['${q.id}_other']=this.value;save();qOtherBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();qOtherGo()}">
@@ -180,7 +180,7 @@ function renderQ(){try{const q=visibleQs()[qi];if(q)track('onb_q',{q:q.id})}catc
     ${q.note?`<p class="q-note">${escB(q.note)}</p>`:''}`;
   const needBuild=oth&&q.build;
   $('onbFoot').innerHTML=q.multi||oth
-    ?`<button class="btn btn-primary btn-block" id="qGo" ${answered(q)&&(!oth||ov.trim())?'':'disabled'} onclick="qOtherGo()">${needBuild?`${escB(N('strategist'))}, תוסיף את זה`:'המשך'}</button><button class="link-btn" onclick="qNext()">${needBuild?'המשך בלי זה':'דלג על השאלה'}</button>`
+    ?`<button class="btn btn-primary btn-block" id="qGo" ${answered(q)&&(!oth||ov.trim())?'':'disabled'} onclick="qOtherGo()">${needBuild?`${escB(N('strategist'))}, תוסיף את זה`:'המשך'}</button>${needBuild?'<button class="link-btn" onclick="qNext()">המשך בלי זה</button>':answered(q)?'':'<button class="link-btn" onclick="qNext()">דלג על השאלה</button>'}`
     :cur?`<button class="btn btn-primary btn-block" onclick="qNext()">המשך</button>`:`<button class="link-btn" onclick="qNext()">דלג על השאלה</button>`;
   $('onbBody').scrollTop=0;if(oth&&!ov)setTimeout(()=>$('qOther')&&$('qOther').focus(),60);
 }
@@ -206,9 +206,11 @@ function qPick(i){
 function qNext(){qi++;S.qi=qi;save();renderQ()}
 function qBack(){if(qi>0){qi--;renderQ()}else if(onbSingle)closeOnb();else{onbStep=1;renderOnb()}}
 function qLater(){
+  const changed=JSON.stringify(onbDraft.ans||{})!==JSON.stringify(prof().ans||{});   // 10.12: בעריכה — הודעה רק אם משהו השתנה
   S.qi=qi;onbDraft.ans=prof().ans;commitOnb();
   const first=!S.onboarded;S.onboarded=true;if(first)track('onb_done',{later:1});save();closeOnb();
   if(first)goPage('main');else{curPg==='profile'?renderProfile():curPg==='main'?renderHome():0}
+  if(!first){if(changed)toast('התשובות עודכנו. החיפוש הבא ישתמש בהן',{ms:3200});return}
   const {done,total}=qProgress();toast(`שמרתי ${done} מתוך ${total} תשובות. אפשר להמשיך מהלוח או מהפרופיל`,{ms:4200});
 }
 function qDone(){

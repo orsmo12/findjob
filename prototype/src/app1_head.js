@@ -8,6 +8,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // keep numeric ranges (18–21, ₪12–16K, 1–2) in reading order inside RTL text
 const BIDI_RNG=/([₪$]?\d[\d.,]*K?\s*[–-]\s*[₪$]?\d[\d.,]*K?)/g;
 const _esc=esc; window.escB=x=>_esc(x).replace(BIDI_RNG,'\u2066$1\u2069');
+/* 10.12: C++ ו-C# בשורה בעברית יוצאים "++C". בידוד כיוון רק בטקסט לתצוגה (לא בשדות קלט, כדי שלא יישמרו תווים נסתרים) */
+window.escT=x=>escB(x).replace(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.]*[+#]+)/g,'$1\u2066$2\u2069');
 const LS={
   get(k,d){try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},

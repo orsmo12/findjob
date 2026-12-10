@@ -17,6 +17,7 @@ from agent_core.agents.hunter import run, collect, rerate, RATING_V, BudgetDefer
 from agent_core import activity as act
 from agent_core import handoffs as H
 from agent_core.budget_guard import set_user as bg_user
+COMEET_FIX = True
 from agent_core import run_report as RR, budget_sync
 from agent_core.agents.live import check as still_open
 from agent_core.agents import hunter as _hunter
@@ -263,7 +264,17 @@ for u in users:
                 rt = max(rt, 35 if user_key(u) else 25)
             if user_key(u) and len(plan.get("domains") or []) > 1:   # מפתח אישי: כל תחום נוסף מקבל עוד דירוגים, עד 50
                 rt = min(50, rt + 10 * (len(plan["domains"]) - 1))
-            feed = run(prof, plan, raw=collect(plan) + direct + named + tg, seen=seen_, persist=False, rate_top=rt)
+            raw = collect(plan) + direct + named + tg
+            if COMEET_FIX:   # 10.12: קישורי Comeet ישנים שהובילו לעמוד הקריירה הכללי. מתג חזרה: COMEET_FIX = False
+                try:
+                    from agent_core.agents.hunter import job_id
+                    n = db.fix_urls(u["user_id"], {job_id(j): j["url"] for j in raw
+                                                   if j.get("source") == "comeet" and j.get("title") and j.get("company") and job_id(j) in seen_})
+                    if n:
+                        act.log("hunter", f"תיקנתי {n} קישורים למשרות Comeet")
+                except Exception as e:  # noqa: BLE001
+                    RR.fail("קישורי Comeet", u["user_id"], e)
+            feed = run(prof, plan, raw=raw, seen=seen_, persist=False, rate_top=rt)
             feed["stats"]["direct_boards"] = len(ok)
             feed["stats"]["boards"] = boards
             if feed["jobs"]:

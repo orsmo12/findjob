@@ -675,6 +675,7 @@ body.pg-jobs #toasts{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 /* ── questionnaire (one question per screen) ── */
 #onb.qmode .onb-top{display:none}
+#onb.qmode .onb-body{padding-bottom:30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}   /* 10.12: רמז שיש עוד אפשרויות מתחת */
 .q-top{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center}
 .q-back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75);border:1px solid var(--glass-brd);box-shadow:var(--g-shadow);display:grid;place-items:center}
 .q-back svg{width:18px;height:18px;stroke:var(--brand);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -1642,6 +1643,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // keep numeric ranges (18–21, ₪12–16K, 1–2) in reading order inside RTL text
 const BIDI_RNG=/([₪$]?\d[\d.,]*K?\s*[–-]\s*[₪$]?\d[\d.,]*K?)/g;
 const _esc=esc; window.escB=x=>_esc(x).replace(BIDI_RNG,'\u2066$1\u2069');
+/* 10.12: C++ ו-C# בשורה בעברית יוצאים "++C". בידוד כיוון רק בטקסט לתצוגה (לא בשדות קלט, כדי שלא יישמרו תווים נסתרים) */
+window.escT=x=>escB(x).replace(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.]*[+#]+)/g,'$1\u2066$2\u2069');
 const LS={
   get(k,d){try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},
@@ -2622,11 +2625,11 @@ function renderHome(){
   const brief=briefItems(closed,sug);
   const shown=steps.slice(0,5);
   $('homeScroll').innerHTML=`
-    <div class="greet"><h2 class="greet-h">${hi}, ${escB(prof().first)}</h2><p>${escB(date)}</p></div>
+    <div class="greet"><h2 class="greet-h">${hi}${prof().first?', '+escB(prof().first):''}</h2><p>${escB(date)}</p></div>
     ${prof().cv&&typeof cvMixed==='function'&&cvMixed(prof().cv)?`<section class="cv-redo" aria-labelledby="cvRedoH"><h2 id="cvRedoH">כדאי להעלות שוב את קורות החיים</h2>
       <p>הקובץ שלך נקרא בסדר לא נכון, כנראה בגלל עמודות. מאז שיפרנו את הקריאה. העלאה מחדש תשפר את המכתבים ואת ההתאמות למשרות, וזה לוקח דקה.</p>
       <label for="cvFile" class="btn btn-primary btn-sm">להעלות קובץ</label></section>`:''}
-    ${REAL?(FEEDD&&FEEDD.generated_at&&CLOUDM?'':`<div class="notice">${FEEDD&&FEEDD.generated_at?`המשרות אמיתיות, מהחיפוש של ${N('hunter')} ${escB(feedWhen())}.`:prof().cv?`${N('hunter')} יחפש לך משרות בסריקה הקרובה (07:00 או 15:00).`:`כדי ש${N('hunter')} יתחיל לחפש, צריך קורות חיים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('profile')">להעלאה</button>`} ${CLOUDM?'':'מסכי LinkedIn וההכנה לראיונות עוד מציגים דוגמאות.'}</div>`):prof().key?'':`<div class="notice">מוצגות דוגמאות עד שתחבר את הסוכנים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('settings')">לחיבור</button></div>`}
+    ${REAL?(FEEDD&&FEEDD.generated_at&&CLOUDM?'':`<div class="notice">${FEEDD&&FEEDD.generated_at?`המשרות אמיתיות, מהחיפוש של ${N('hunter')} ${escB(feedWhen())}.`:prof().cv?`${N('hunter')} יחפש לך משרות בסריקה הקרובה (07:00 או 15:00).`:`כדי ש${N('hunter')} יתחיל לחפש, צריך קורות חיים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('profile')">להעלאה</button>`} ${CLOUDM?'':'מסכי LinkedIn וההכנה לראיונות עוד מציגים דוגמאות.'}</div>`):prof().key?'':`<div class="notice">מוצגות דוגמאות עד חיבור הסוכנים. <button class="link" style="color:var(--brand);font-weight:600" onclick="goPage('settings')">לחיבור</button></div>`}
     ${shaiBrief()||oldBrief(brief)}
     <section class="next glass" aria-labelledby="nxH"><div class="next-h"><h2 id="nxH">הצעדים הבאים</h2>${steps.length>5?`<span>5 מתוך ${steps.length}</span>`:''}</div>
       ${shown.length?shown.map(x=>`<button class="nx" onclick="${x.go}"><span class="ic ${x.c}" aria-hidden="true">${x.ic}</span><span class="tx"><b>${escB(x.b)}</b><span>${escB(x.s)}</span></span>${x.w?`<span class="when ${x.w[1]}">${x.w[0]}</span>`:''}<span class="chev" aria-hidden="true"></span></button>`).join('')
@@ -2708,15 +2711,15 @@ function fitLbl(f,j){return j&&j.lvl?j.lvl:f>=4.3?'התאמה חזקה':f>=4?'ה
 /* דרישות המודעה (רק מה שהמודעה כותבת, לא ניחושים): חסר קודם. משרות שדורגו לפני השינוי: כמו קודם, "X מתוך Y" */
 /* 9.12: דרישה בשורה משלה (כמו "למה זה מתאים"), כי הדרישות בעברית ארוכות מדי לענן תגיות. מה שיש קודם, אחר כך מה שחסר */
 function rqList(xs){return[...xs].sort((a,b)=>b[1]-a[1]).map(([t,m])=>{const h=typeof gapHe==='function'?gapHe(String(t)):String(t);   // "QA automation experience" → "ניסיון ב-QA automation"
-  return`<div class="jc-r rq-r"><span class="ic ${m?'ok':'gap'}" aria-hidden="true">${m?'✓':'!'}</span><span dir="auto">${escB(h)}</span><span class="vh">${m?'יש':'חסר'}</span></div>`}).join('')}
+  return`<div class="jc-r rq-r"><span class="ic ${m?'ok':'gap'}" aria-hidden="true">${m?'✓':'!'}</span><span dir="auto">${escT(h)}</span><span class="vh">${m?'יש':'חסר'}</span></div>`}).join('')}
 function dimsHtml(j){const d=j.dims;if(!d)return'';const [m,n]=String(d.skills||'0/0').split('/'),rq=Array.isArray(d.req)&&d.req.length;
   return`${rq?`<div class="rq"><div class="rq-h">דרישות חובה</div><div class="rq-l">${rqList(d.req)}</div>${(d.nice||[]).length?`<div class="rq-h">יתרון</div><div class="rq-l">${rqList(d.nice)}</div>`:''}</div>`:''}<div class="dims">${rq?'':`<span><b>כישורים</b> ${m} מתוך ${n} דרישות</span>`}<span class="${d.level==='ok'?'ok':'gap'}"><b>ניסיון</b> ${d.level==='ok'?'מתאים לרמה שלך':escB(j.lvl||'דורשת יותר ניסיון')}</span></div>`}
 function pills(f){const full=Math.floor(f),part=f-full;return`<div class="pills" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i>${i<full?'<b></b>':i===full&&part>0?`<b style="right:${((1-part)*100).toFixed(0)}%"></b>`:''}</i>`).join('')}</div>`}
 function cardInner(j){
   return`<div class="jc-top">${logo(j)}<div style="flex:1;min-width:0"><div class="jc-title" dir="${dirOf(j.title)||'auto'}" style="text-align:right">${escB(j.title)}</div><div class="jc-co">${escB(j.co)} · ${escB(j.loc)}</div></div></div>
     <div class="fit"><div class="fit-num num">${j.fit.toFixed(1)}<small>/5</small></div><div class="fit-right"><div class="fit-lbl">${fitLbl(j.fit,j)}</div>${pills(j.fit)}</div></div>
-    <div class="jc-reasons">${j.reasons.slice(0,2).map(r=>`<div class="jc-r"><span class="ic ok" aria-hidden="true">✓</span><span>${escB(r)}</span></div>`).join('')}${j.gaps.slice(0,1).map(g=>`<div class="jc-r"><span class="ic gap" aria-hidden="true">!</span><span>חסר${j.dims&&j.dims.gn?' (יתרון)':''}: ${escB(g)}</span></div>`).join('')}</div>
-    <div class="jc-desc" dir="auto">${escB(j.desc)}</div>
+    <div class="jc-reasons">${j.reasons.slice(0,2).map(r=>`<div class="jc-r"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}${j.gaps.slice(0,1).map(g=>`<div class="jc-r"><span class="ic gap" aria-hidden="true">!</span><span>חסר${j.dims&&j.dims.gn?' (יתרון)':''}: ${escB(g)}</span></div>`).join('')}</div>
+    <div class="jc-desc" dir="auto">${escT(j.about&&j.about.role?[j.about.role,j.about.company].filter(Boolean).join(" "):j.desc)}</div>
     <div class="jc-tags">${j.tags.map(t=>`<span class="chip" lang="en">${escB(t)}</span>`).join('')}</div>
     <div class="jc-foot"><span>${escB(j.src)} · ${agoTxt(j.posted)}</span>${j.salary?`<span>${escB(j.salary)}</span>`:''}</div>`;
 }
@@ -2774,16 +2777,16 @@ function undoLast(){
 function aboutHtml(j){const a=j.about,full=!j.url&&j.desc?`<details class="ab-full"><summary>להציג את כל המודעה</summary><p dir="auto">${escB(j.desc)}</p></details>`:'';
   if(!a)return`<p class="ab-co" dir="auto">${escB(String(j.desc||'').slice(0,280))}${String(j.desc||'').length>280?'…':''}</p>${full}`;
   const tags=(a.highlights||[]).filter(x=>/[\u0590-\u05FF]/.test(x));   // 10.12: תגית באנגלית (משרות שדורגו לפני הכלל) לא מוצגת
-  return`${a.role?`<p class="ab-role">${escB(a.role)}</p>`:''}${a.company?`<p class="ab-co">${escB(a.company)}</p>`:''}
+  return`${a.role?`<p class="ab-role">${escT(a.role)}</p>`:''}${a.company?`<p class="ab-co">${escT(a.company)}</p>`:''}
     ${tags.length?`<div class="ab-tags">${tags.map(x=>`<span>${escB(x)}</span>`).join('')}</div>`:''}${full}`}
 function openJobInfo(id){
   id=id||queue()[0];if(!id)return;const j=JOBS[id];const inDeck=queue()[0]===id;
   openSheet(`<div style="display:flex;gap:13px;align-items:center">${logo(j)}<div style="min-width:0"><h3 id="sheetTitle" dir="${dirOf(j.title)||'auto'}" style="text-align:right">${escB(j.title)}</h3><div class="sheet-sub">${escB(j.co)} · ${escB(j.loc)}</div></div></div>
     <div class="fit" style="margin:16px 0 0"><div class="fit-num num">${j.fit.toFixed(1)}<small>/5</small></div><div class="fit-right"><div class="fit-lbl">${fitLbl(j.fit,j)}</div>${pills(j.fit)}</div></div>${dimsHtml(j)}
-    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escB(r)}</span></div>`).join('')}</div>`:''}
+    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}</div>`:''}
     ${j.warn?`<div class="s-sec"><p style="font-size:13px;color:var(--warn,#b7791f)">⚠ דורון קרא שוב את המודעה המלאה: ${escB(j.warn)}. שמרת אותה, אז היא נשארת אצלך.</p></div>`:''}
     ${j.partial?`<div class="s-sec"><p style="font-size:13px;color:var(--ink3)">לא היה תיאור מלא של המשרה, אז הדירוג לפי הכותרת בלבד ולא נכתב מה חסר.</p></div>`:''}
-    ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>`:'<div hidden>'}${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>
+    ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>`:'<div hidden>'}${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
     <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${[escB(agoTxt(j.posted)),j.src?`ב-<bdi>${escB(j.src)}</bdi>`:''].filter(Boolean).join(', ')}</b></div></div>
     ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
@@ -3259,7 +3262,7 @@ function renderPrep(){
     <div class="prep-jobs" role="tablist" aria-label="בחירת משרה">${apps.map(x=>`<button role="tab" aria-selected="${x.jobId===prepJob}" onclick="prepJob='${x.jobId}';renderPrep()"><b dir="auto">${escB(JOBS[x.jobId].co)}</b><span>${STATUSES[x.status]}${x.iv?' · '+escB(x.iv):''}</span></button>`).join('')}</div>
 
     <section class="card glass prep-head">${logo(j)}<div style="min-width:0;flex:1"><h2 class="card-h" dir="auto" style="margin:0">${escB(j.title)}</h2><div class="card-sub" style="margin:2px 0 0">${escB(j.co)} · ${STATUSES[a.status]}${a.iv?' · '+escB(a.iv):''}</div></div>
-      <button class="btn btn-sm btn-ghost" onclick="openApp('${a.id}','details')">המשרה</button></section>
+      <button class="btn btn-sm btn-ghost" onclick="openApp('${a.id}','details')">פרטי המשרה</button></section>
 
     <section class="card glass" aria-labelledby="pqH"><h2 class="card-h" id="pqH">שאלות שכדאי להתכונן אליהן</h2>
       ${!j.prep?`<p class="card-sub">${escB(N('coach'))} מכינה שאלות לפי הדרישות במודעה. הן יופיעו כאן תוך שעתיים בערך.</p>`
@@ -3463,8 +3466,8 @@ function kitTabHtml(a,j,id){track('kit_open');
    "מה חסר" לא מוצג כאן כשיש רשימת דרישות (כל חוסר כבר מסומן בה). כפתור אחד למודעה המלאה */
 function fitFull(j){const dh=dimsHtml(j),hasRq=j.dims&&Array.isArray(j.dims.req)&&j.dims.req.length;
   return`<div class="fit" style="margin:14px 0 0"><div class="fit-num num">${j.fit.toFixed(1)}<small>/5</small></div><div class="fit-right"><div class="fit-lbl">${fitLbl(j.fit,j)}</div>${pills(j.fit)}</div></div>
-    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escB(r)}</span></div>`).join('')}</div>`:''}
-    ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escB(g)}</span></div>`).join('')}</div>`:''}
+    ${j.reasons.length?`<div class="s-sec"><h4>למה זה מתאים לך</h4>${j.reasons.map(r=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}</div>`:''}
+    ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>`:''}
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
     ${dh?`<div class="s-sec"><h4>הדרישות במודעה</h4>${dh}</div>`:''}
     ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${j.src?` ב-${escB(j.src)}`:''}${ICO.open}</a>`:''}`}
@@ -3769,7 +3772,7 @@ function normAns(a){
   a.domains=(a.domains||[]).filter(Boolean);a.domain=a.domains[0]||'';
   return a}
 /* ערכות תחום: כל משתמש מקבל את התפקידים של התחומים שלו (מראה של agent_core/profile.py) */
-const SOFT_ROLES=['Backend','Frontend','Full-Stack','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded','ניהול צוות פיתוח'];
+const SOFT_ROLES=['Backend','Frontend','Full-Stack','Mobile','Data / BI','AI / ML','QA ואוטומציה','DevOps / Cloud','סייבר','Embedded','ניהול צוות פיתוח'];
 const PACKS={'פיתוח תוכנה':{field:['מדעי המחשב','הנדסת תוכנה','הנדסת חשמל או מחשבים','מערכות מידע','מדעי הנתונים או סטטיסטיקה','בוטקאמפ או לימוד עצמי'],roles:SOFT_ROLES,work:'בפיתוח'},
   'הנדסת מכונות':{field:['הנדסת מכונות','הנדסאי מכונות','הנדסת תעשייה וניהול','הנדסה אווירונאוטית','הנדסת חומרים'],
     roles:['תכנון מכני','ייצור ותהליכים','R&D ופיתוח מוצר','איכות','ניהול פרויקטים הנדסיים','סימולציות ו-CAE','אחזקה ותפעול','מערכות ואינטגרציה','ניהול צוות הנדסי','הנהלת R&D'],work:'בהנדסה'},
@@ -3860,8 +3863,8 @@ function renderQ(){try{const q=visibleQs()[qi];if(q)track('onb_q',{q:q.id})}catc
   $('onbBody').innerHTML=`
     <div class="q-top"><button class="q-back" aria-label="חזרה" onclick="qBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="q-prog" aria-hidden="true"><i style="width:${Math.round(qi/Math.max(v.length,qTotal())*100)}%"></i></div>
-      <button class="q-later" onclick="qLater()">${S.onboarded?'שמירה':'המשך אחר כך'}</button></div>
-    <div class="q-count num">שאלה ${qi+1} מתוך ${Math.max(v.length,qTotal())}</div>
+      <button class="q-later" onclick="qLater()">${S.onboarded?`חזרה ל${curPg==='main'?'לוח':'פרופיל'}`:'המשך אחר כך'}</button></div>
+    <div class="q-count num">שאלה ${qi+1} מתוך ${Math.max(v.length,qTotal())}${S.onboarded?' · כל שינוי נשמר מיד':''}</div>
     <h1 class="q-title">${escB(q.t)}</h1>${q.sub?`<p class="q-sub">${escB(q.sub)}</p>`:''}
     <div class="q-card" role="${q.multi?'group':'radiogroup'}" aria-label="${escB(q.t)}">${q.o.map((o,i)=>`<button class="q-opt${sel(o)?' sel':''}" role="${q.multi?'checkbox':'radio'}" aria-checked="${sel(o)}" onclick="qPick(${i})"><span>${escB(o)}${q.d&&q.d[o]?`<span class="q-d" dir="auto">${escB(q.d[o])}</span>`:''}</span><span class="${q.multi?'cb':'rd'}"></span></button>`).join('')}</div>
     ${oth?`<div class="field q-other"><label for="qOther">${escB(q.other)}</label><input id="qOther" value="${escB(ov)}" maxlength="120" autocomplete="off" oninput="ans()['${q.id}_other']=this.value;save();qOtherBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();qOtherGo()}">
@@ -3869,7 +3872,7 @@ function renderQ(){try{const q=visibleQs()[qi];if(q)track('onb_q',{q:q.id})}catc
     ${q.note?`<p class="q-note">${escB(q.note)}</p>`:''}`;
   const needBuild=oth&&q.build;
   $('onbFoot').innerHTML=q.multi||oth
-    ?`<button class="btn btn-primary btn-block" id="qGo" ${answered(q)&&(!oth||ov.trim())?'':'disabled'} onclick="qOtherGo()">${needBuild?`${escB(N('strategist'))}, תוסיף את זה`:'המשך'}</button><button class="link-btn" onclick="qNext()">${needBuild?'המשך בלי זה':'דלג על השאלה'}</button>`
+    ?`<button class="btn btn-primary btn-block" id="qGo" ${answered(q)&&(!oth||ov.trim())?'':'disabled'} onclick="qOtherGo()">${needBuild?`${escB(N('strategist'))}, תוסיף את זה`:'המשך'}</button>${needBuild?'<button class="link-btn" onclick="qNext()">המשך בלי זה</button>':answered(q)?'':'<button class="link-btn" onclick="qNext()">דלג על השאלה</button>'}`
     :cur?`<button class="btn btn-primary btn-block" onclick="qNext()">המשך</button>`:`<button class="link-btn" onclick="qNext()">דלג על השאלה</button>`;
   $('onbBody').scrollTop=0;if(oth&&!ov)setTimeout(()=>$('qOther')&&$('qOther').focus(),60);
 }
@@ -3895,9 +3898,11 @@ function qPick(i){
 function qNext(){qi++;S.qi=qi;save();renderQ()}
 function qBack(){if(qi>0){qi--;renderQ()}else if(onbSingle)closeOnb();else{onbStep=1;renderOnb()}}
 function qLater(){
+  const changed=JSON.stringify(onbDraft.ans||{})!==JSON.stringify(prof().ans||{});   // 10.12: בעריכה — הודעה רק אם משהו השתנה
   S.qi=qi;onbDraft.ans=prof().ans;commitOnb();
   const first=!S.onboarded;S.onboarded=true;if(first)track('onb_done',{later:1});save();closeOnb();
   if(first)goPage('main');else{curPg==='profile'?renderProfile():curPg==='main'?renderHome():0}
+  if(!first){if(changed)toast('התשובות עודכנו. החיפוש הבא ישתמש בהן',{ms:3200});return}
   const {done,total}=qProgress();toast(`שמרתי ${done} מתוך ${total} תשובות. אפשר להמשיך מהלוח או מהפרופיל`,{ms:4200});
 }
 function qDone(){
@@ -4286,7 +4291,7 @@ function renderSettings(){
     ${CLOUDM&&typeof aiKeyCard==='function'?aiKeyCard():''}
     ${CLOUDM&&ME?`<section class="card glass" aria-labelledby="accH"><h2 class="card-h" id="accH">החשבון</h2><div class="card-sub" dir="ltr" style="text-align:right">${escB(ME.email||'')}</div><button class="btn btn-sm btn-ghost btn-block" style="margin-top:12px" onclick="cloudLogout()">יציאה</button></section>`:''}
     <section class="card glass" aria-labelledby="aiH"><h2 class="card-h" id="aiH">הסוכנים</h2>
-      ${CLOUDM?`<div class="ok-line">הסוכנים מחוברים ורצים בענן</div><div class="card-sub" style="margin:6px 0 0">${N('hunter')} מחפש פעמיים ביום ובודק כל בוקר שהמשרות ששמרת עדיין פתוחות. ${N('assistant')}, ${N('researcher')} ו${N('coach')} מכינים מכתב, סקירה והכנה לכל משרה ששמרת, אחרי כל סריקה ועוד כמה פעמים ביום.</div>`:p.key?`<div class="ok-line">הסוכנים מחוברים ועובדים</div>`:`<div class="warn-line">הסוכנים עוד לא מחוברים</div><div class="card-sub" style="margin:6px 0 0">עד שתחבר, מוצגות דוגמאות.</div>`}
+      ${CLOUDM?`<div class="ok-line">הסוכנים מחוברים ורצים בענן</div><div class="card-sub" style="margin:6px 0 0">${N('hunter')} מחפש פעמיים ביום ובודק כל בוקר שהמשרות ששמרת עדיין פתוחות. ${N('assistant')}, ${N('researcher')} ו${N('coach')} מכינים מכתב, סקירה והכנה לכל משרה ששמרת, אחרי כל סריקה ועוד כמה פעמים ביום.</div>`:p.key?`<div class="ok-line">הסוכנים מחוברים ועובדים</div>`:`<div class="warn-line">הסוכנים עוד לא מחוברים</div><div class="card-sub" style="margin:6px 0 0">עד החיבור מוצגות דוגמאות.</div>`}
       <button class="btn btn-sm ${p.key?'btn-ghost':'btn-primary'} btn-block" style="margin-top:12px" onclick="openOnb(3)" ${CLOUDM?'hidden':''}>${p.key?'להחליף מפתח':'לחבר עכשיו'}</button></section>
 
     <section class="card glass" aria-labelledby="ntH"><h2 class="card-h" id="ntH">התראות</h2>

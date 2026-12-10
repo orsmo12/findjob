@@ -528,6 +528,7 @@ body.pg-jobs #toasts{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 /* ── questionnaire (one question per screen) ── */
 #onb.qmode .onb-top{display:none}
+#onb.qmode .onb-body{padding-bottom:30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}   /* 10.12: רמז שיש עוד אפשרויות מתחת */
 .q-top{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center}
 .q-back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75);border:1px solid var(--glass-brd);box-shadow:var(--g-shadow);display:grid;place-items:center}
 .q-back svg{width:18px;height:18px;stroke:var(--brand);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

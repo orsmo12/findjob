@@ -24,6 +24,9 @@ CHECK = r"""()=>{const out=[];const ok=(n,f)=>{try{f();out.push([n,'ok'])}catch(
     const RX=[/מודעה המלאה|כל המודעה|פתח את המשרה/,/הכנה לראיון|להכנה עם/,/לשאול את/];
     const chk=w=>{const t=vis();for(const rx of RX){const n=t.filter(x=>rx.test(x)).length;if(n>1)throw Error(w+': '+rx+' ×'+n)}};
     openJobInfo();chk('jobinfo');for(const t of ['details','letter','ref']){openApp('a-j2',t);chk('app '+t)}closeSheet()});
+  ok('bidi C++',()=>{   // 10.12: C++ בשורה בעברית מוצג "++C" בלי בידוד
+    JOBS.j1.gaps=['C++ מודרני'];openJobInfo('j1');const t=document.querySelector('#sheetBody').innerHTML;closeSheet();if(!t.includes('\u2066C++\u2069'))throw Error('C++ not isolated')});
+  ok('q list fade',()=>{openQuestions('roles');const b=document.querySelector('#onb.qmode .onb-body');const m=b&&getComputedStyle(b).webkitMaskImage;closeOnb();if(!m||m==='none')throw Error('no fade')});
   ok('kit help',()=>{openApp('a-j1','letter');kitHelp('cv','a-j1',document.querySelector('.kc-q'));if(!document.querySelector('.kc-bub'))throw Error('no bubble')});
   if(typeof openDev==='function')ok('dev tools',()=>{RUNS=[{created_at:new Date().toISOString(),stats:{usage_report:{rows:[{}],feedback:[{key:'k',name:'#1',at:'x',t:'y'}],funnel:[['a',1]],errors:[['e',1]]}}},{created_at:new Date().toISOString(),stats:{job:'n',failures:[{where:'w',user:'u',error:'e'}]}}];openDev()});ok('cv preview',()=>cvPreview('j1','a-j1'));
   return out}"""

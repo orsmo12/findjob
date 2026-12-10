@@ -124,6 +124,30 @@ def get_job(user_id: str, job_id: str) -> dict | None:
     return rows[0] if rows else None
 
 
+def url_fixes(rows: list[dict], urls: dict) -> dict:
+    """10.12: משרות Comeet שנשמרו עם עמוד הקריירה הכללי של החברה. id → כרטיס עם הקישור למשרה עצמה.
+    מחליפים רק קישור שאינו של Comeet, ורק כשיש קישור Comeet חדש לאותה משרה (אותה חברה ואותה כותרת)."""
+    out = {}
+    for r in rows:
+        card, new = dict(r.get("card") or {}), urls.get(r.get("id"))
+        if new and "comeet.co" in new and "comeet.co" not in (card.get("url") or "") and card.get("url") != new:
+            card["url"] = new
+            out[r["id"]] = card
+    return out
+
+
+def fix_urls(user_id: str, urls: dict) -> int:
+    if not urls:
+        return 0
+    ids = ",".join(f'"{i}"' for i in list(urls)[:150])
+    r = httpx.get(_url("jobs"), headers=_h(), timeout=30, params={"select": "id,card", "user_id": f"eq.{user_id}", "id": f"in.({ids})"})
+    r.raise_for_status()
+    fixed = url_fixes(r.json(), urls)
+    for jid, card in fixed.items():
+        update_job(user_id, jid, {"card": card})
+    return len(fixed)
+
+
 def update_job(user_id: str, job_id: str, fields: dict) -> None:
     r = httpx.patch(_url("jobs"), headers=_h(), json=fields,
                     params={"user_id": f"eq.{user_id}", "id": f"eq.{job_id}"}, timeout=30)

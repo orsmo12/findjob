@@ -26,6 +26,7 @@ ROLE_TITLES = {
     "Backend":       ["Backend Developer", "Backend Engineer", "Python Developer"],
     "Frontend":      ["Frontend Developer", "React Developer"],
     "Full-Stack":    ["Full Stack Developer"],
+    "Mobile":        ["Mobile Developer", "Android Developer", "iOS Developer"],   # 10.12
     "Data / BI":     ["Data Analyst", "BI Developer", "Data Engineer"],
     "AI / ML":       ["Machine Learning Engineer", "AI Engineer", "Computer Vision Engineer"],
     "QA ואוטומציה":  ["QA Automation Engineer"],
