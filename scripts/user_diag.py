@@ -15,7 +15,22 @@ from agent_core.profile import normalize_answers, build_search_plan
 from scripts.insights import get
 
 
-from agent_core.handoffs import cv_mixed   # noqa: E402  (עבר לשם 7.12: גם הסריקה משתמשת בזה)
+from agent_core.handoffs import cv_mixed, _CV_HEADS   # noqa: E402
+
+
+def cv_shape(t: str) -> str:
+    """13.12: למה קורות החיים מעורבבים, במדדים בלבד (בלי הטקסט). כותרות החלקים הן מילים כלליות ולכן מותר להציג."""
+    import statistics
+    ls = [l for l in str(t or "").split("\n") if l.strip()]
+    heb = re.findall(r"[\u05D0-\u05EA]+", t or "")
+    fin_start = sum(1 for w in heb if len(w) > 1 and w[0] in "םןץףך")      # אות סופית בתחילת מילה = עברית הפוכה
+    fin_mid = sum(1 for w in heb if len(w) > 1 and any(c in "םןץףך" for c in w[:-1]))
+    mixed = [l for l in ls if len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2]
+    heads = [sorted({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) for l in mixed][:6]
+    return (f"צורת קו״ח: {len(ls)} שורות, אורך חציוני {int(statistics.median(len(l) for l in ls)) if ls else 0}, "
+            f"מילים בעברית {len(heb)} (אות סופית בהתחלה {fin_start}, באמצע {fin_mid}), "
+            f"שורות עם 2 כותרות {len(mixed)}: {heads}, "
+            f"שורות עם 3+ רווחים רצופים {sum(1 for l in ls if '   ' in l)}")   # noqa: E402  (עבר לשם 7.12: גם הסריקה משתמשת בזה)
 
 
 def age(p):
@@ -43,6 +58,8 @@ def main(idx=None, days=10):
     p = (get("profiles", select="answers,state,cv_text", user_id=f"eq.{uid}") or [{}])[0]
     st, a = p.get("state") or {}, normalize_answers(p.get("answers") or {})
     print(f"\nמשתמש #{users.index(u)}: onboarded={st.get('onboarded')} | קו״ח {len(p.get('cv_text') or '')} תווים{' (נשאר ערבוב בקריאה)' if cv_mixed(p.get('cv_text')) else ''} | מפתח אישי {'כן' if st.get('ai_key') else 'לא'}")
+    if cv_mixed(p.get("cv_text")):
+        print("   " + cv_shape(p.get("cv_text")))
     for k in ("study", "year", "work", "exp", "scope", "domains", "field", "roles", "custom_roles", "locs", "mode", "track", "status"):
         if a.get(k):
             print(f"   {k}: {a.get(k)}")
