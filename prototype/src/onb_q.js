@@ -22,7 +22,7 @@ function renderOnb(){
     foot=`<button class="btn btn-primary btn-block" id="onbNext" onclick="onbCvNext()">המשך</button><button class="link-btn" onclick="onbCvLater()">אוסיף אחר כך</button>`;
   }else if(onbStep===3&&CLOUDM){
     body=aiKeyStep();
-    foot=`<button class="btn btn-primary btn-block" id="akBtn" ${S.ai_key?'':'disabled'} onclick="saveAiKey(true)">${S.ai_key?'להמשיך':'לשמור ולהמשיך'}</button>${onbSingle?`<button class="link-btn" onclick="closeOnb()">ביטול</button>`:''}`;   // 9.12: למשתמש חדש המפתח חובה. המכסה המשותפת לא מספיקה לעוד משתמשים
+    foot=`<button class="btn btn-primary btn-block" id="akBtn" ${S.ai_key?'':'disabled'} onclick="saveAiKey(true)">${S.ai_key?'להמשיך':'לשמור ולהמשיך'}</button>${onbSingle?`<button class="link-btn" onclick="S.ak_pending=0;akMark(null);closeOnb()">ביטול</button>`:''}`;   // 13.12: ביטול = לא לפתוח שוב בחזרה. 9.12: למשתמש חדש המפתח חובה. המכסה המשותפת לא מספיקה לעוד משתמשים
   }else if(onbStep===3){
     body=`<h1>צעד אחרון: לחבר את הסוכנים</h1><p class="lead">הסוכנים צריכים מפתח אישי כדי לעבוד בשבילך. זה חינם ולוקח שתי דקות.</p>
       <div class="key-steps"><div><span>להיכנס ל-<a href="https://console.groq.com/keys" target="_blank" rel="noopener" lang="en">console.groq.com/keys</a> עם חשבון Google</span></div><div><span>ללחוץ <span lang="en">Create API Key</span> ולהעתיק את המפתח</span></div><div><span>להדביק אותו כאן</span></div></div>

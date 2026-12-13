@@ -82,6 +82,7 @@ async function cloudBoot(){
    if(full&&!p.name)p.name=full;if(full&&!p.first)p.first=full.split(/\s+/)[0];}
   closeOnb();init();prepResume();setTimeout(pushCheck,1500);
   clearTimeout(bt);{const d=$('boot');if(d){d.classList.add('out');setTimeout(()=>d.remove(),260)}}
+  {const m=akMarked();if(m&&!S.ai_key){S.ak_pending=m.t;akProv=m.p}}
   if(S.ak_pending&&!S.ai_key&&Date.now()-S.ak_pending<3600e3){   // חזר מיצירת מפתח והאפליקציה נטענה מחדש: ישר לשדה ההדבקה
     setTimeout(()=>{onbStep=3;onbSingle=!!S.onboarded;onbDraft=JSON.parse(JSON.stringify(prof()));$('onb').classList.add('open');renderOnb()},300);return}
   if(S.onboarded&&!S.tourDone)setTimeout(()=>{if(curPg==='main')tourStart()},1200);   // סיור פעם אחת
@@ -334,11 +335,17 @@ function aiKeyStep(){const p=akProv||akProvOf(S.ai_key)||'groq',c=AK[p],back=S.a
   <ol class="ak-steps">${c.steps.map(x=>`<li>${x}</li>`).join('')}<li>סוגרים את החלון שנפתח (✕) ומדביקים כאן</li></ol>`}
   <div class="field"><label for="akIn">המפתח שלך</label><div style="display:flex;gap:8px"><input id="akIn" class="ltr" placeholder="${c.ph}" value="${escB(S.ai_key||'')}" autocomplete="off" spellcheck="false" oninput="akTyped()"><button class="btn btn-sm btn-ghost" onclick="akPaste()">להדביק</button></div>
   <div class="help" id="akHelp">${S.ai_key?'המפתח שמור ✓ '+escB(maskKey(S.ai_key)):''}</div></div>
-  ${back?`<button class="link-btn" onclick="S.ak_pending=0;save();renderOnb()">לפתוח שוב את ${c.n}</button>`:''}`}
-function akOpen(p){S.ak_pending=Date.now();save();track('key_open',{p});
+  ${back?`<button class="link-btn" onclick="S.ak_pending=0;akMark(null);save();renderOnb()">לפתוח שוב את ${c.n}</button>`:''}`}
+/* 13.12: ליאור יצא ל-AI Studio וחזר למסך אחר. ak_pending לא עובר בסנכרון מהענן בטעינה, ולכן נשמר גם מקומית, עם הספק */
+const akMark=p=>{try{p?localStorage.setItem('fj_akp',JSON.stringify({t:Date.now(),p})):localStorage.removeItem('fj_akp')}catch(e){}};
+const akMarked=()=>{try{const m=JSON.parse(localStorage.getItem('fj_akp')||'null');return m&&Date.now()-m.t<3600e3?m:null}catch(e){return null}};
+function akOpen(p){S.ak_pending=Date.now();akMark(p);save();track('key_open',{p});
   const w=window.open(AK[p].url,'_blank','noopener');if(!w)location.href=AK[p].url;setTimeout(()=>{if($('onb').classList.contains('open'))renderOnb()},400)}
 /* חזרה מהחלון: מרעננים את המסך כך שיופיע שדה ההדבקה בראש */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.ak_pending&&!S.ai_key&&$('onb')&&$('onb').classList.contains('open')&&onbStep===3){renderOnb();setTimeout(()=>$('akIn')&&$('akIn').focus(),150)}});
+/* 13.12: חזרה בלי טעינה מחדש: גם אם מסך המפתח נסגר בינתיים, פותחים אותו שוב */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||S.ai_key||!(S.ak_pending||akMarked())||!$('onb'))return;
+  const m=akMarked();if(m)akProv=m.p;if(!($('onb').classList.contains('open')&&onbStep===3)){onbStep=3;onbSingle=!!S.onboarded;onbDraft=JSON.parse(JSON.stringify(prof()));$('onb').classList.add('open')}
+  renderOnb();setTimeout(()=>$('akIn')&&$('akIn').focus(),150)});
 function akWhy(){openSheet(`<h2 class="sheet-h">למה מפתח אישי?</h2>
   <div class="ak-why-full">
     <p><b>בלי מפתח</b> כל המשתמשים חולקים מכסה יומית אחת. ביום עמוס הסריקות והמכתבים שלך יכולים להתעכב.</p>
@@ -357,11 +364,13 @@ async function saveAiKey(next){const v=(($('akIn')||{}).value||'').trim();if(!v&
   const fail=(m,why)=>{h.textContent=m+'. המפתח לא נשמר.';h.classList.add('ak-err');toast('המפתח לא נשמר: '+m,{ms:5200});track('ai_key_fail',{p:akProvOf(v)||'?',why,pre:v.slice(0,3)});save()};   // save: שהאירוע יגיע לענן גם אם יוצאים מיד
   if(!akValid(v)){fail('זה לא נראה כמו מפתח. מפתח של Groq מתחיל ב-gsk_, של Gemini ב-AQ. או AIza, של Claude ב-sk-ant- ושל OpenAI ב-sk-','format');return}
   const c=AK[akProvOf(v)],kb=$('akBtn');btnBusy(kb,true);const stop=stages(h,[`בודק את המפתח מול ${c.n}…`]);
-  try{const {data:{session}}=await SB.auth.getSession();
-    const r=await fetch('/api/checkkey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:v,token:session&&session.access_token})});const d=await r.json();
-    stop();btnBusy(kb,false);if(!d.ok){fail(d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב, בשלמותו`:d.why==='format'?'זה לא נראה כמו מפתח':`לא הצלחתי לבדוק מול ${c.n} (קוד ${d.why||r.status}). אפשר לנסות שוב בעוד רגע`,d.why||String(r.status));return}}
+  try{const ask=async tok=>fetch('/api/checkkey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:v,token:tok})});
+    let {data:{session}}=await SB.auth.getSession(),r=await ask(session&&session.access_token);
+    if(r.status===401){const x=await SB.auth.refreshSession();r=await ask(x.data&&x.data.session&&x.data.session.access_token)}   // 13.12: אחרי יציאה לחלון אחר ההתחברות פגה
+    const d=await r.json().catch(()=>({}));if(r.status===401)d.why='auth';
+    stop();btnBusy(kb,false);if(!d.ok){fail(d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב, בשלמותו`:d.why==='format'?'זה לא נראה כמו מפתח':d.why==='auth'?'ההתחברות לאפליקציה פגה. כדאי לסגור ולפתוח את האפליקציה ולהדביק שוב':`לא הצלחתי לבדוק מול ${c.n} (קוד ${d.why||r.status}). אפשר לנסות שוב בעוד רגע`,d.why||String(r.status));return}}
   catch(e){stop();btnBusy(kb,false);fail('אין חיבור כרגע. אפשר לנסות שוב','net');return}
-  S.ai_key=v;S.ai_key_at=new Date().toISOString();S.ak_pending=0;track('ai_key',{p:akProvOf(v)});save();toast(`המפתח נשמר. מעכשיו הסוכנים שלך עובדים במכסה משלך ב-${c.n}`);
+  S.ai_key=v;S.ai_key_at=new Date().toISOString();S.ak_pending=0;akMark(null);track('ai_key',{p:akProvOf(v)});save();toast(`המפתח נשמר. מעכשיו הסוכנים שלך עובדים במכסה משלך ב-${c.n}`);
   if(next&&$('onb').classList.contains('open')){onbSingle?closeOnb():onbGo(1)}if(typeof renderSettings==='function')renderSettings()}
 /* השרת מצא שהמפתח האישי נדחה (key_bad), אחרי הפעם האחרונה שהמשתמש הדביק מפתח */
 function keyBad(){const r=(RUNS||[]).filter(x=>x.agent==='key_bad').sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
