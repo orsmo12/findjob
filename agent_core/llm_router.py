@@ -68,7 +68,7 @@ def provider_of(key: str | None) -> str:
     k = (key or "").strip()
     if k.startswith("gsk_"):
         return "groq"
-    if k.startswith("AIza"):
+    if k.startswith(("AIza", "AQ.")):   # 13.12: מפתחות Gemini חדשים (auth keys) מתחילים ב-AQ.
         return "gemini"
     if k.startswith("sk-ant-"):
         return "anthropic"
@@ -105,6 +105,8 @@ def _provider() -> str:
 def _compat_headers(prov: str) -> dict:
     if prov == "anthropic":   # Anthropic: מפתח בכותרת x-api-key (לא Bearer)
         return {"x-api-key": _key or "", "anthropic-version": "2023-06-01", "Content-Type": "application/json"}
+    if prov == "gemini":      # 13.12: Google דוחה מפתח ב-Bearer (ACCESS_TOKEN_TYPE_UNSUPPORTED). המפתח בכותרת x-goog-api-key
+        return {"x-goog-api-key": _key or "", "Content-Type": "application/json"}
     return {"Authorization": "Bearer " + (_key or ""), "Content-Type": "application/json"}
 
 

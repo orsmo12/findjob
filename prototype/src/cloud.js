@@ -321,10 +321,10 @@ const maskKey=k=>k?k.slice(0,4)+'…'+k.slice(-4):'';
    מסך קצר. ההסבר המלא בחלון "למה זה חשוב?". יצירת המפתח נפתחת בחלון נפרד, וכשחוזרים
    (גם אם האפליקציה נטענה מחדש) נוחתים ישר על שדה ההדבקה. הספק מזוהה לבד מתחילת המפתח. */
 const AK={groq:{n:'Groq',tag:'חינם',url:'https://console.groq.com/keys',ph:'gsk_...',re:/^gsk_\w{20,}$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API Key</bdi> ומעתיקים']},
-  gemini:{n:'Gemini',tag:'חינם',url:'https://aistudio.google.com/apikey',ph:'AIza...',re:/^AIza[\w-]{30,}$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API key</bdi> ומעתיקים']},
+  gemini:{n:'Gemini',tag:'חינם',url:'https://aistudio.google.com/apikey',ph:'AQ... או AIza...',re:/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API key</bdi> ומעתיקים']},
   anthropic:{n:'Claude',tag:'בתשלום',url:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',re:/^sk-ant-[\w-]{20,}$/,steps:['נכנסים לחשבון המפתחים (נפרד מהמנוי)','טוענים קרדיט, לוחצים <bdi dir="ltr">Create Key</bdi> ומעתיקים']},
   openai:{n:'OpenAI',tag:'בתשלום',url:'https://platform.openai.com/api-keys',ph:'sk-...',re:/^sk-(?!ant-)[\w-]{20,}$/,steps:['נכנסים לחשבון המפתחים (נפרד מ-ChatGPT Plus)','טוענים קרדיט, לוחצים <bdi dir="ltr">Create new secret key</bdi> ומעתיקים']}};
-const akProvOf=k=>{k=(k||'').trim();return k.startsWith('gsk_')?'groq':k.startsWith('AIza')?'gemini':k.startsWith('sk-ant-')?'anthropic':k.startsWith('sk-')?'openai':''};
+const akProvOf=k=>{k=(k||'').trim();return k.startsWith('gsk_')?'groq':k.startsWith('AIza')||k.startsWith('AQ.')?'gemini':k.startsWith('sk-ant-')?'anthropic':k.startsWith('sk-')?'openai':''};
 const akValid=k=>{const p=akProvOf(k);return !!p&&AK[p].re.test((k||'').trim())};
 let akProv=null;
 function aiKeyStep(){const p=akProv||akProvOf(S.ai_key)||'groq',c=AK[p],back=S.ak_pending&&!S.ai_key;
@@ -352,24 +352,35 @@ function akTyped(){const v=($('akIn').value||'').trim(),b=$('akBtn'),p=akProvOf(
   if(p&&p!==(akProv||'groq')&&v.length>8){akProv=p;document.querySelectorAll('.ak-prov button').forEach(x=>{const on=x.textContent.startsWith(AK[p].n);x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
 async function akPaste(){try{const t=(await navigator.clipboard.readText()||'').trim();$('akIn').value=t;akTyped()}catch(e){toast('לא הצלחתי לקרוא מהלוח. אפשר להדביק ידנית')}}
 async function saveAiKey(next){const v=(($('akIn')||{}).value||'').trim();if(!v&&S.ai_key){if(next)onbGo(1);return}
-  const h=$('akHelp');if(!akValid(v)){h.textContent='זה לא נראה כמו מפתח. מפתח של Groq מתחיל ב-gsk_, של Gemini ב-AIza, של Claude ב-sk-ant- ושל OpenAI ב-sk-';return}
+  const h=$('akHelp');h.classList.remove('ak-err');
+  /* 13.12: שגיאה בולטת + הודעה קופצת, כדי שלא ייצאו מהמסך בטוחים שהמפתח נשמר. נרשם לבדיקת משתמש (בלי המפתח) */
+  const fail=(m,why)=>{h.textContent=m+'. המפתח לא נשמר.';h.classList.add('ak-err');toast('המפתח לא נשמר: '+m,{ms:5200});track('ai_key_fail',{p:akProvOf(v)||'?',why,pre:v.slice(0,3)})};
+  if(!akValid(v)){fail('זה לא נראה כמו מפתח. מפתח של Groq מתחיל ב-gsk_, של Gemini ב-AQ. או AIza, של Claude ב-sk-ant- ושל OpenAI ב-sk-','format');return}
   const c=AK[akProvOf(v)],kb=$('akBtn');btnBusy(kb,true);const stop=stages(h,[`בודק את המפתח מול ${c.n}…`]);
   try{const {data:{session}}=await SB.auth.getSession();
     const r=await fetch('/api/checkkey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:v,token:session&&session.access_token})});const d=await r.json();
-    stop();btnBusy(kb,false);if(!d.ok){h.textContent=d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב`:d.why==='format'?'זה לא נראה כמו מפתח':'לא הצלחתי לבדוק כרגע. נסה שוב בעוד רגע';return}}
-  catch(e){stop();btnBusy(kb,false);h.textContent='אין חיבור כרגע. נסה שוב';return}
+    stop();btnBusy(kb,false);if(!d.ok){fail(d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב, בשלמותו`:d.why==='format'?'זה לא נראה כמו מפתח':'לא הצלחתי לבדוק כרגע. אפשר לנסות שוב בעוד רגע',d.why||'?');return}}
+  catch(e){stop();btnBusy(kb,false);fail('אין חיבור כרגע. אפשר לנסות שוב','net');return}
   S.ai_key=v;S.ai_key_at=new Date().toISOString();S.ak_pending=0;track('ai_key',{p:akProvOf(v)});save();toast(`המפתח נשמר. מעכשיו הסוכנים שלך עובדים במכסה משלך ב-${c.n}`);
   if(next&&$('onb').classList.contains('open')){onbSingle?closeOnb():onbGo(1)}if(typeof renderSettings==='function')renderSettings()}
 /* השרת מצא שהמפתח האישי נדחה (key_bad), אחרי הפעם האחרונה שהמשתמש הדביק מפתח */
 function keyBad(){const r=(RUNS||[]).filter(x=>x.agent==='key_bad').sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
   return !!(r&&S.ai_key&&new Date(r.created_at)>new Date(S.ai_key_at||0))}
 function removeAiKey(){S.ai_key='';save();renderSettings();toast('המפתח הוסר. הסוכנים יעבדו במכסה המשותפת')}
-function aiKeyCard(){return `<section class="card glass" aria-labelledby="akH"><h2 class="card-h" id="akH">מפתח AI אישי</h2>
-  ${S.ai_key?`<div class="row"><span class="rl"><b dir="ltr" style="text-align:right">${escB(maskKey(S.ai_key))}</b><span${keyBad()?' style="white-space:normal"':''}>${keyBad()?'המפתח לא עובד (פג תוקף או בוטל). בינתיים הסוכנים עובדים במכסה המשותפת. כדאי ליצור מפתח חדש ולהדביק אותו כאן.':'הסוכנים שלך עובדים במכסה משלך ב-'+escB((AK[akProvOf(S.ai_key)]||AK.groq).n)}</span></span>${keyBad()?'<span class="pill-warn">לא עובד</span>':'<span class="pill-ok">פעיל</span>'}</div>
-    <div class="duo"><button class="btn btn-sm btn-ghost" onclick="openOnb(3)">להחליף</button><button class="btn btn-sm btn-ghost" onclick="removeAiKey()">להסיר</button></div>`
-  :`<div class="card-sub">בלי מפתח אישי, הסוכנים עובדים במכסה משותפת ומוגבלת. מפתח חינמי (Groq או Gemini) לוקח דקה, ואפשר גם Claude או OpenAI.</div>
-    <button class="btn btn-sm btn-primary btn-block" onclick="openOnb(3)">להוסיף מפתח</button>`}</section>`}
-
+/* 13.12: מצב החיבור בכרטיס "הסוכנים" בהגדרות: עם מפתח, מפתח שלא עובד, או מכסה משותפת */
+function akStatus(){const p=akProvOf(S.ai_key),n=p?AK[p].n:'';
+  if(S.ai_key&&!keyBad())return`<div class="ok-line">עובדים במפתח האישי שלך ב-${n}</div>
+    <div class="row" style="margin-top:6px"><span class="rl"><b dir="ltr" style="text-align:right">${escB(maskKey(S.ai_key))}</b><span>${S.ai_key_at?'נשמר ב-'+escB(new Date(S.ai_key_at).toLocaleDateString('he-IL')):''}</span></span></div>
+    <div class="duo"><button class="btn btn-sm btn-ghost" onclick="openOnb(3)">להחליף מפתח</button><button class="btn btn-sm btn-ghost" onclick="removeAiKey()">להסיר</button></div>`;
+  if(S.ai_key)return`<div class="warn-line">המפתח האישי ב-${n} לא עובד</div><div class="card-sub" style="margin:6px 0 0">כנראה פג תוקף או בוטל. בינתיים הסוכנים עובדים במכסה המשותפת והמוגבלת.</div>
+    <div class="duo"><button class="btn btn-sm btn-primary" onclick="openOnb(3)">להדביק מפתח חדש</button><button class="btn btn-sm btn-ghost" onclick="removeAiKey()">להסיר</button></div>`;
+  return`<div class="warn-line">הסוכנים עובדים במכסה משותפת ומוגבלת</div><div class="card-sub" style="margin:6px 0 0">מפתח אישי חינמי (Groq או Gemini) לוקח דקה, והסוכנים שלך לא מחכים בתור. <button class="link" onclick="akWhy()">למה זה חשוב?</button></div>
+    <button class="btn btn-sm btn-primary btn-block" style="margin-top:12px" onclick="openOnb(3)">לחבר מפתח אישי</button>`}
+/* 13.12: כרטיס בבית כשאין מפתח או שהוא לא עובד. "אחר כך" מסתיר לשבוע */
+function akHomeCard(){if(!CLOUDM||(S.ai_key&&!keyBad())||Date.now()-(S.ak_snooze||0)<7*864e5)return'';const bad=!!S.ai_key;
+  return`<section class="cv-redo" aria-labelledby="akHomeH"><h2 id="akHomeH">${bad?'המפתח האישי לא עובד':'הסוכנים עובדים במכסה משותפת'}</h2>
+    <p>${bad?'בינתיים הסוכנים עובדים במכסה המשותפת, ולכן פחות משרות מדורגות והמכתבים מתעכבים. מפתח חדש לוקח דקה.':'המכסה מתחלקת בין כל המשתמשים, ולכן ביום עמוס הסריקות והמכתבים שלך מתעכבים. מפתח חינמי (Groq או Gemini) לוקח דקה.'}</p>
+    <div class="duo"><button class="btn btn-primary btn-sm" onclick="openOnb(3)">${bad?'להדביק מפתח חדש':'לחבר מפתח אישי'}</button><button class="btn btn-ghost btn-sm" onclick="S.ak_snooze=Date.now();save();renderHome()">אחר כך</button></div></section>`}
 /* "להכין עכשיו": ריצה של הסוכנים רק בשבילך (מכתב, סקירה, הכנה, התאמת קורות חיים, בדיקה שהמשרות פתוחות) */
 let _prep=null;
 /* המצב "הסוכנים עובדים" נשמר גם אחרי רענון, והכפתורים נעולים עד הסיום */

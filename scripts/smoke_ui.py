@@ -24,6 +24,9 @@ CHECK = r"""()=>{const out=[];const ok=(n,f)=>{try{f();out.push([n,'ok'])}catch(
     const RX=[/מודעה המלאה|כל המודעה|פתח את המשרה/,/הכנה לראיון|להכנה עם/,/לשאול את/];
     const chk=w=>{const t=vis();for(const rx of RX){const n=t.filter(x=>rx.test(x)).length;if(n>1)throw Error(w+': '+rx+' ×'+n)}};
     openJobInfo();chk('jobinfo');for(const t of ['details','letter','ref']){openApp('a-j2',t);chk('app '+t)}closeSheet()});
+  ok('settings once',()=>{   // 13.12: "להוסיף מפתח" וגם "להחליף מפתח" (כפתור עם hidden שהוצג). כל פעולה פעם אחת בהגדרות ובפרופיל
+    for(const pg of ['settings','profile']){goPage(pg);const t=[...document.querySelectorAll('#pg-'+pg+' button,#pg-'+pg+' a')].filter(e=>e.offsetParent!==null&&!e.closest('.dr,.tabbar,nav')).map(e=>e.textContent.trim()).filter(Boolean);
+      const d=t.filter((x,i)=>t.indexOf(x)!==i);if(d.length)throw Error(pg+': '+d.join('|'));if(t.filter(x=>/^(להוסיף|להחליף|לחבר|להדביק)/.test(x)).length>1)throw Error(pg+': key x2')}});
   ok('bidi C++',()=>{   // 10.12: C++ בשורה בעברית מוצג "++C" בלי בידוד
     JOBS.j1.gaps=['C++ מודרני'];openJobInfo('j1');const t=document.querySelector('#sheetBody').innerHTML;closeSheet();if(!t.includes('\u2066C++\u2069'))throw Error('C++ not isolated')});
   ok('q list fade',()=>{openQuestions('roles');const b=document.querySelector('#onb.qmode .onb-body');const m=b&&getComputedStyle(b).webkitMaskImage;closeOnb();if(!m||m==='none')throw Error('no fade')});

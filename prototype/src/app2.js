@@ -193,6 +193,7 @@ function renderHome(){
   const shown=steps.slice(0,5);
   $('homeScroll').innerHTML=`
     <div class="greet"><h2 class="greet-h">${hi}${prof().first?', '+escB(prof().first):''}</h2><p>${escB(date)}</p></div>
+    ${typeof akHomeCard==='function'?akHomeCard():''}
     ${prof().cv&&typeof cvMixed==='function'&&cvMixed(prof().cv)?`<section class="cv-redo" aria-labelledby="cvRedoH"><h2 id="cvRedoH">כדאי להעלות שוב את קורות החיים</h2>
       <p>הקובץ שלך נקרא בסדר לא נכון, כנראה בגלל עמודות. מאז שיפרנו את הקריאה. העלאה מחדש תשפר את המכתבים ואת ההתאמות למשרות, וזה לוקח דקה.</p>
       <label for="cvFile" class="btn btn-primary btn-sm">להעלות קובץ</label></section>`:''}

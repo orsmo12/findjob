@@ -16,14 +16,16 @@ const clean = v => String(v || '').trim().replace(/^[A-Z_]+=/, '').replace(/^["'
 function providerOf(k) {
   k = clean(k);
   if (k.startsWith('gsk_')) return 'groq';
-  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini';   // 13.12: מפתחות auth חדשים של Google
   if (k.startsWith('sk-ant-')) return 'anthropic';
   if (k.startsWith('sk-')) return 'openai';
   return '';
 }
 const validKey = k => (providerOf(k) && clean(k).length > 30 ? clean(k) : '');
+// 13.12: Gemini דוחה מפתח ב-Bearer. כל ספק בכותרת שלו (מראה של llm_router._headers, נבדק ב-tests/test_key_headers.py)
 const headers = (prov, key) => prov === 'anthropic'
   ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }
+  : prov === 'gemini' ? { 'x-goog-api-key': key, 'Content-Type': 'application/json' }
   : { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
 
 /* בדיקת מפתח: רשימת המודלים של הספק. מחזיר {ok, provider, why} */
@@ -80,4 +82,4 @@ async function complete(own, shared, messages, { temperature = 0.3, max_tokens =
   return '';
 }
 
-module.exports = { providerOf, validKey, checkKey, complete, clean, PROVIDERS: P };
+module.exports = { providerOf, validKey, checkKey, complete, clean, headers, PROVIDERS: P };
