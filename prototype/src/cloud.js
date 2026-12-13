@@ -354,7 +354,7 @@ async function akPaste(){try{const t=(await navigator.clipboard.readText()||'').
 async function saveAiKey(next){const v=(($('akIn')||{}).value||'').trim();if(!v&&S.ai_key){if(next)onbGo(1);return}
   const h=$('akHelp');h.classList.remove('ak-err');
   /* 13.12: שגיאה בולטת + הודעה קופצת, כדי שלא ייצאו מהמסך בטוחים שהמפתח נשמר. נרשם לבדיקת משתמש (בלי המפתח) */
-  const fail=(m,why)=>{h.textContent=m+'. המפתח לא נשמר.';h.classList.add('ak-err');toast('המפתח לא נשמר: '+m,{ms:5200});track('ai_key_fail',{p:akProvOf(v)||'?',why,pre:v.slice(0,3)})};
+  const fail=(m,why)=>{h.textContent=m+'. המפתח לא נשמר.';h.classList.add('ak-err');toast('המפתח לא נשמר: '+m,{ms:5200});track('ai_key_fail',{p:akProvOf(v)||'?',why,pre:v.slice(0,3)});save()};   // save: שהאירוע יגיע לענן גם אם יוצאים מיד
   if(!akValid(v)){fail('זה לא נראה כמו מפתח. מפתח של Groq מתחיל ב-gsk_, של Gemini ב-AQ. או AIza, של Claude ב-sk-ant- ושל OpenAI ב-sk-','format');return}
   const c=AK[akProvOf(v)],kb=$('akBtn');btnBusy(kb,true);const stop=stages(h,[`בודק את המפתח מול ${c.n}…`]);
   try{const {data:{session}}=await SB.auth.getSession();

@@ -148,6 +148,9 @@ function track(ev,p){try{const u=S.usage=S.usage||{c:{},days:[]},now=new Date().
   if(!u.days.includes(d)){u.days.push(d);u.days=u.days.slice(-60)}u.last=now;if(!u.first)u.first=now;
   if(MILES.includes(ev)){u.m=u.m||{};if(!u.m[ev])u.m[ev]=now}
   u.ev=(u.ev||[]).concat([{e:ev,t:now.slice(5,16),...(p&&typeof p==='object'?{p}:{})}]).slice(-200)}catch(e){}}
+/* 13.12: גם שגיאה בפעולה אסינכרונית (fetch, await) נרשמת, ונשלחת לענן מיד */
+window.addEventListener('unhandledrejection',e=>{try{const u=S.usage=S.usage||{c:{},days:[]},m=String((e.reason&&(e.reason.message||e.reason))||'').slice(0,120);if(!m)return;
+  u.err=(u.err||[]).concat([{m:'async: '+m,f:'',t:new Date().toISOString().slice(5,16)}]).slice(-20);save()}catch(x){}});
 window.addEventListener('error',e=>{try{const u=S.usage=S.usage||{c:{},days:[]},m=String(e.message||'').slice(0,120);if(!m)return;
   u.err=(u.err||[]).concat([{m,f:String(e.filename||'').split('/').pop().slice(0,30)+':'+(e.lineno||0),t:new Date().toISOString().slice(5,16)}]).slice(-20)}catch(x){}});
 
