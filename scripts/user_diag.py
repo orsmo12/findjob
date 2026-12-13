@@ -26,7 +26,7 @@ def cv_shape(t: str) -> str:
     fin_start = sum(1 for w in heb if len(w) > 1 and w[0] in "םןץףך")      # אות סופית בתחילת מילה = עברית הפוכה
     fin_mid = sum(1 for w in heb if len(w) > 1 and any(c in "םןץףך" for c in w[:-1]))
     mixed = [l for l in ls if len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2]
-    heads = [sorted({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) for l in mixed][:6]
+    heads = [sorted({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) + [f"{len(l)} תווים, {len(l.split())} מילים"] for l in mixed][:6]
     return (f"צורת קו״ח: {len(ls)} שורות, אורך חציוני {int(statistics.median(len(l) for l in ls)) if ls else 0}, "
             f"מילים בעברית {len(heb)} (אות סופית בהתחלה {fin_start}, באמצע {fin_mid}), "
             f"שורות עם 2 כותרות {len(mixed)}: {heads}, "
