@@ -49,7 +49,9 @@ _key: str | None = None
 # כולם דרך ממשק תואם OpenAI (chat/completions), בלי ספריות נוספות. המפתח המשותף תמיד Groq.
 # המודל נבחר מהרשימה החיה של הספק (מודלים מתחלפים), לפי דפוסים: קל = הזול והמהיר, שופט/כותב = האיכותי.
 PROVIDERS = {
+    # 13.12: רשימת המודלים מה-API המקורי של Google (מפתחות AQ. נבדקו שם לפי התיעוד), הצ'אט דרך נתיב ה-OpenAI
     "gemini": {"base": "https://generativelanguage.googleapis.com/v1beta/openai", "name": "Google Gemini",
+               "list": "https://generativelanguage.googleapis.com/v1beta/models",
                "light": [r"flash-lite", r"flash"], "judge": [r"flash(?!-lite)", r"flash"], "temp": True, "json": False,
                "extra": {"reasoning_effort": "low"}, "fallback": {"light": ["gemini-2.5-flash-lite"], "judge": ["gemini-2.5-flash"]}},
     "anthropic": {"base": "https://api.anthropic.com/v1", "name": "Claude",
@@ -118,7 +120,7 @@ def _compat_models(tier: str) -> list[str]:
     prov, cfg = _provider(), PROVIDERS[_provider()]
     if _live is None:
         try:
-            r = httpx.get(cfg["base"] + "/models", headers=_compat_headers(prov), timeout=20)
+            r = httpx.get(cfg.get("list") or cfg["base"] + "/models", headers=_compat_headers(prov), timeout=20)
             data = r.json().get("data") or r.json().get("models") or []
             _live = [str(m.get("id") or m.get("name") or "").replace("models/", "") for m in data]
             _live = [m for m in _live if m and not any(x in m for x in _NOT_CHAT)]

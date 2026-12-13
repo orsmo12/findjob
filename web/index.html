@@ -4790,7 +4790,7 @@ async function saveAiKey(next){const v=(($('akIn')||{}).value||'').trim();if(!v&
   const c=AK[akProvOf(v)],kb=$('akBtn');btnBusy(kb,true);const stop=stages(h,[`בודק את המפתח מול ${c.n}…`]);
   try{const {data:{session}}=await SB.auth.getSession();
     const r=await fetch('/api/checkkey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:v,token:session&&session.access_token})});const d=await r.json();
-    stop();btnBusy(kb,false);if(!d.ok){fail(d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב, בשלמותו`:d.why==='format'?'זה לא נראה כמו מפתח':'לא הצלחתי לבדוק כרגע. אפשר לנסות שוב בעוד רגע',d.why||'?');return}}
+    stop();btnBusy(kb,false);if(!d.ok){fail(d.why==='invalid'?`${c.n} לא מכיר את המפתח הזה. כדאי להעתיק אותו שוב, בשלמותו`:d.why==='format'?'זה לא נראה כמו מפתח':`לא הצלחתי לבדוק מול ${c.n} (קוד ${d.why||r.status}). אפשר לנסות שוב בעוד רגע`,d.why||String(r.status));return}}
   catch(e){stop();btnBusy(kb,false);fail('אין חיבור כרגע. אפשר לנסות שוב','net');return}
   S.ai_key=v;S.ai_key_at=new Date().toISOString();S.ak_pending=0;track('ai_key',{p:akProvOf(v)});save();toast(`המפתח נשמר. מעכשיו הסוכנים שלך עובדים במכסה משלך ב-${c.n}`);
   if(next&&$('onb').classList.contains('open')){onbSingle?closeOnb():onbGo(1)}if(typeof renderSettings==='function')renderSettings()}

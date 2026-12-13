@@ -4,7 +4,7 @@
 const GROQ_MODELS = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
 const P = {
   groq: { base: 'https://api.groq.com/openai/v1', name: 'Groq', temp: true },
-  gemini: { base: 'https://generativelanguage.googleapis.com/v1beta/openai', name: 'Google Gemini', temp: true, extra: { reasoning_effort: 'low' },
+  gemini: { base: 'https://generativelanguage.googleapis.com/v1beta/openai', list: 'https://generativelanguage.googleapis.com/v1beta/models', name: 'Google Gemini', temp: true, extra: { reasoning_effort: 'low' },
     pick: [/flash(?!-lite)/, /flash/], fallback: ['gemini-2.5-flash'] },
   anthropic: { base: 'https://api.anthropic.com/v1', name: 'Claude', temp: false, pick: [/sonnet/, /haiku/], fallback: ['claude-sonnet-4-5'] },
   openai: { base: 'https://api.openai.com/v1', name: 'OpenAI', temp: false, extra: { reasoning_effort: 'low' }, maxParam: 'max_completion_tokens',
@@ -32,7 +32,8 @@ const headers = (prov, key) => prov === 'anthropic'
 async function checkKey(key) {
   const k = clean(key), prov = providerOf(k);
   if (!prov || k.length < 30) return { ok: false, provider: '', why: 'format' };
-  const r = await fetch(P[prov].base + '/models', { headers: headers(prov, k) });
+  const r = await fetch(P[prov].list || P[prov].base + '/models', { headers: headers(prov, k) });   // 13.12: Gemini נבדק ב-API המקורי
+  if (!r.ok) console.log('checkkey', prov, r.status, (await r.text()).slice(0, 160).replace(/AQ\.[\w.-]+|AIza[\w-]+/g, '***'));   // לתיעוד ב-Vercel, בלי המפתח
   return { ok: r.ok, provider: prov, name: P[prov].name, why: r.ok ? '' : ([400, 401, 403].includes(r.status) ? 'invalid' : prov + '_' + r.status) };   // Google מחזיר 400 למפתח לא תקין
 }
 
@@ -40,7 +41,7 @@ async function models(prov, key) {
   if (prov === 'groq') return GROQ_MODELS;
   const c = P[prov];
   try {
-    const r = await fetch(c.base + '/models', { headers: headers(prov, key) });
+    const r = await fetch(c.list || c.base + '/models', { headers: headers(prov, key) });
     const d = await r.json();
     const live = (d.data || d.models || []).map(m => String(m.id || m.name || '').replace('models/', '')).filter(m => m && !NOT_CHAT.test(m));
     const ver = m => ((m.match(/\d+/g) || []).map(Number).concat([0, 0, 0])).slice(0, 3);
