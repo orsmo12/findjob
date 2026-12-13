@@ -4237,7 +4237,9 @@ function cvLines(items,force){
   return cut(it,0).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 /* סימן לערבוב: שתי כותרות של חלקים באותה שורה */
 const CV_HEADS=/\b(experience|education|skills|projects|summary|languages|military service|certifications)\b|ניסיון|השכלה|כישורים|פרויקטים|שירות צבאי|שפות/gi;
-function cvMixed(t){return String(t||'').split('\n').filter(l=>l.length<160&&new Set((l.match(CV_HEADS)||[]).map(x=>x.toLowerCase())).size>=2).length>0}
+/* 13.12: "Education & Certifications" = כותרת אחת (רק כותרות ומילות חיבור, ולפחות חיבור אחד). כמו _joint_head בפייתון */
+function cvJointHead(l){const r=l.replace(CV_HEADS,'');return/&|\band\b|\/|,|\+|ו/i.test(r)&&!r.replace(/[\s&\/,+:|\-–]|\band\b|ו/gi,'')}
+function cvMixed(t){return String(t||'').split('\n').filter(l=>l.length<160&&new Set((l.match(CV_HEADS)||[]).map(x=>x.toLowerCase())).size>=2&&!cvJointHead(l)).length>0}
 /* קריאת קורות חיים בדפדפן: PDF (pdf.js), Word (mammoth), טקסט. הקובץ לא נשלח לשום מקום */
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
 async function readCv(f){try{

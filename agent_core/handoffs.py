@@ -271,8 +271,19 @@ def report_bad_key(uid: str) -> None:
 _CV_HEADS = re.compile(r"\b(experience|education|skills|projects|summary|languages|military service|certifications)\b|ניסיון|השכלה|כישורים|פרויקטים|שירות צבאי|שפות", re.I)
 
 
+_CV_JOIN = re.compile(r"&|\band\b|/|,|\+|ו", re.I)
+
+
+def _joint_head(l: str) -> bool:
+    """13.12: "Education & Certifications" הוא כותרת אחת, לא שתי עמודות. רק כותרות ומילות חיבור, ולפחות חיבור אחד.
+    "Experience   Education" בלי חיבור = שתי עמודות שהתערבבו."""
+    rest = _CV_HEADS.sub("", l)
+    return bool(_CV_JOIN.search(rest)) and not re.sub(r"[\s&/,+:|\-–]|\band\b|ו", "", rest, flags=re.I)
+
+
 def cv_mixed(t) -> bool:
-    return any(len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2 for l in str(t or "").split("\n"))
+    return any(len(l) < 160 and len({x.group(0).lower() for x in _CV_HEADS.finditer(l)}) >= 2 and not _joint_head(l)
+               for l in str(t or "").split("\n"))
 
 
 def cv_redo_push(cv_text: str, sent: dict | None) -> bool:

@@ -151,6 +151,10 @@ def test_cv_redo_push_once_per_upload():
     from agent_core.handoffs import cv_redo_push, cv_mixed
     mixed = "Dana\nExperience Education\nAcme 2020"
     assert cv_mixed(mixed) and not cv_mixed("Dana\nExperience\nAcme\nEducation\nHIT")
+    # 13.12: כותרת כפולה היא חלק אחד, לא ערבוב. שתי כותרות בלי חיבור = שתי עמודות
+    for ok in ("Education & Certifications", "EDUCATION AND CERTIFICATIONS", "Skills / Languages", "ניסיון וכישורים", "השכלה והסמכות"):
+        assert not cv_mixed("Dana\n" + ok + "\nHIT"), ok
+    assert cv_mixed("Experience   Education") and cv_mixed("Experience Acme 2020 Education HIT")
     assert cv_redo_push(mixed, None) and cv_redo_push(mixed, {})
     assert not cv_redo_push(mixed, {"len": len(mixed)})
     assert cv_redo_push(mixed + " x", {"len": len(mixed)})
