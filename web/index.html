@@ -1213,17 +1213,25 @@ a.person>svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--ink3);s
   #menuBtn{visibility:hidden}
   #app{max-width:720px;margin:0 auto 0 calc(var(--dk-l) + 288px)}   /* auto מימין: ב-RTL אחרת הדפדפן מתעלם מהשוליים משמאל */
   #topbar{left:calc(var(--dk-l) + 288px);transform:none;max-width:720px}
-  #chatBtn{right:calc(var(--dk-r) + 16px)}
+  #chatBtn{right:max(16px,calc(var(--dk-r) - 76px))}   /* 14.12: בשוליים שליד העמודה, לא על התוכן */
+  .scroll{padding-bottom:110px}
+  #tbTitle .wordmark{visibility:hidden}   /* הלוגו כבר בתפריט הצד */
+  .kb-hint{display:flex}
   #chatPop{right:calc(var(--dk-r) + 12px)}
   .scroll{padding-left:24px;padding-right:24px}
   .jobs-wrap{width:100%;max-width:560px;margin:0 auto}
   #pg-office{width:100%;max-width:430px;margin:0 auto}
-  .sheet{align-items:center}
-  .sheet-panel{max-width:600px;border-radius:24px;border-bottom:1px solid var(--glass-brd);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s,opacity .2s,visibility .2s}
+  /* 14.12: חלון צד בגובה מלא מימין, הרשימה או הלוח נשארים גלויים */
+  .sheet{align-items:stretch;justify-content:flex-start}
+  .sheet-panel{max-width:480px;height:100vh;max-height:none;margin-right:0;margin-left:auto;border-radius:0;border-left:1px solid var(--glass-brd);transform:translateX(24px);opacity:0;visibility:hidden;transition:transform .25s,opacity .2s,visibility .2s}
   .sheet.open .sheet-panel{opacity:1;visibility:visible}
   .dr-item{cursor:pointer}
 }
 
+.kb-hint{display:none;justify-content:center;gap:16px;margin-top:12px;font-size:12px;color:var(--ink3)}
+.kb-hint kbd{font:600 11px var(--font);border:1px solid var(--glass-brd);background:var(--card);border-radius:6px;padding:1px 6px;margin-inline-start:5px}
+@media (pointer:coarse){.kb-hint{display:none!important}}
+.dr-iv-co{display:block;font-size:11.5px;color:var(--ink3);font-weight:500}
 .note-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.note-row .hint-line{font-size:12px;color:var(--ink3);margin:0}.note-row .btn{margin-inline-start:auto}@media (pointer:coarse){.note-kb{display:none}}
 /* ערכת הגשה: 3 כרטיסים (קורות חיים, מכתב, מילוי) */
 .kit{margin-top:10px}
@@ -1535,6 +1543,7 @@ a.row{color:inherit;text-decoration:none}
           <button class="act save" aria-label="שמור את המשרה" onclick="decide('save')"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></button>
           <button class="act info" aria-label="פרטי המשרה" onclick="openJobInfo()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
         </div>
+        <div class="kb-hint" aria-hidden="true"><span>שמירה<kbd>→</kbd></span><span>דילוג<kbd>←</kbd></span><span>פרטים<kbd>i</kbd></span></div>
         <button class="add-link" id="addJobBtn" hidden onclick="openAddJob()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>מצאת משרה בעצמך? הוספה מקישור</button>
       </div>
     </section>
@@ -2471,7 +2480,8 @@ function syncChrome(){
   document.title=(q?`(${q}) `:'')+document.title.replace(/^\(\d+\)\s*/,'');   // מספר המשרות החדשות בלשונית
   try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
   const iv=S.apps.find(a=>a.status==='interview'&&a.iv);
-  $('drIv').hidden=!iv; if(iv) $('drIvTxt').textContent=`ראיון ב-${JOBS[iv.jobId].co}, ${iv.iv}`;
+  // 14.12: מועד בשורה הראשית והחברה מתחת (בשורה אחת זה נשבר באמצע)
+  $('drIv').hidden=!iv; if(iv) $('drIvTxt').innerHTML=`${iv.iv?'ראיון '+escB(iv.iv):'ראיון'}<span class="dr-iv-co" dir="auto">${escB(JOBS[iv.jobId].co)}</span>`;
   const ini=initials(prof().first||prof().name);
   ['tbAvatar','drAvatar'].forEach(i=>$(i).textContent=ini);
   $('drName').textContent=prof().name; $('drGoal').textContent=goalTxt();
@@ -2500,6 +2510,7 @@ document.addEventListener('keydown',e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
   if(curPg==='jobs'&&!$('sheet').classList.contains('open')&&!typing&&!$('onb').classList.contains('open')){
     if(e.key==='ArrowRight'){e.preventDefault();decide('save')} if(e.key==='ArrowLeft'){e.preventDefault();decide('skip')}
+    if(e.key==='i'||e.key==='ן'){e.preventDefault();openJobInfo()}   // 14.12: גם במקלדת עברית
   }
 });
 
@@ -2664,7 +2675,7 @@ function renderTodo(){
         <span class="ttext${t.done?' done':''}">${escB(t.text)}</span>
         <button class="thandle" aria-label="גרירה לשינוי הסדר" tabindex="-1"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
       </div>`).join('')}</div>
-    <div class="todo-foot"><label for="todoIn" class="vh">משימה חדשה</label><input id="todoIn" placeholder="הוסף משימה" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn btn-sm btn-ghost" onclick="addTodo()">הוסף</button>${all.length>4?`<button class="todo-more" onclick="S.todoOpen=!S.todoOpen;save();renderTodo()">${S.todoOpen?'פחות':`הכל (${all.length})`}</button>`:''}</div>`;
+    <div class="todo-foot"><label for="todoIn" class="vh">משימה חדשה</label><input id="todoIn" placeholder="משימה חדשה" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn btn-sm btn-ghost" onclick="addTodo()">הוסף</button>${all.length>4?`<button class="todo-more" onclick="S.todoOpen=!S.todoOpen;save();renderTodo()">${S.todoOpen?'פחות':`הכל (${all.length})`}</button>`:''}</div>`;
   $('todoBox').querySelectorAll('.thandle').forEach(bindTodoDrag);
 }
 function toggleTodo(id){const t=S.todos.find(x=>x.id===id);t.done=!t.done;save();renderTodo()}

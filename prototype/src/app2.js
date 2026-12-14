@@ -31,7 +31,8 @@ function syncChrome(){
   document.title=(q?`(${q}) `:'')+document.title.replace(/^\(\d+\)\s*/,'');   // מספר המשרות החדשות בלשונית
   try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
   const iv=S.apps.find(a=>a.status==='interview'&&a.iv);
-  $('drIv').hidden=!iv; if(iv) $('drIvTxt').textContent=`ראיון ב-${JOBS[iv.jobId].co}, ${iv.iv}`;
+  // 14.12: מועד בשורה הראשית והחברה מתחת (בשורה אחת זה נשבר באמצע)
+  $('drIv').hidden=!iv; if(iv) $('drIvTxt').innerHTML=`${iv.iv?'ראיון '+escB(iv.iv):'ראיון'}<span class="dr-iv-co" dir="auto">${escB(JOBS[iv.jobId].co)}</span>`;
   const ini=initials(prof().first||prof().name);
   ['tbAvatar','drAvatar'].forEach(i=>$(i).textContent=ini);
   $('drName').textContent=prof().name; $('drGoal').textContent=goalTxt();
@@ -60,6 +61,7 @@ document.addEventListener('keydown',e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
   if(curPg==='jobs'&&!$('sheet').classList.contains('open')&&!typing&&!$('onb').classList.contains('open')){
     if(e.key==='ArrowRight'){e.preventDefault();decide('save')} if(e.key==='ArrowLeft'){e.preventDefault();decide('skip')}
+    if(e.key==='i'||e.key==='ן'){e.preventDefault();openJobInfo()}   // 14.12: גם במקלדת עברית
   }
 });
 
@@ -224,7 +226,7 @@ function renderTodo(){
         <span class="ttext${t.done?' done':''}">${escB(t.text)}</span>
         <button class="thandle" aria-label="גרירה לשינוי הסדר" tabindex="-1"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
       </div>`).join('')}</div>
-    <div class="todo-foot"><label for="todoIn" class="vh">משימה חדשה</label><input id="todoIn" placeholder="הוסף משימה" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn btn-sm btn-ghost" onclick="addTodo()">הוסף</button>${all.length>4?`<button class="todo-more" onclick="S.todoOpen=!S.todoOpen;save();renderTodo()">${S.todoOpen?'פחות':`הכל (${all.length})`}</button>`:''}</div>`;
+    <div class="todo-foot"><label for="todoIn" class="vh">משימה חדשה</label><input id="todoIn" placeholder="משימה חדשה" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn btn-sm btn-ghost" onclick="addTodo()">הוסף</button>${all.length>4?`<button class="todo-more" onclick="S.todoOpen=!S.todoOpen;save();renderTodo()">${S.todoOpen?'פחות':`הכל (${all.length})`}</button>`:''}</div>`;
   $('todoBox').querySelectorAll('.thandle').forEach(bindTodoDrag);
 }
 function toggleTodo(id){const t=S.todos.find(x=>x.id===id);t.done=!t.done;save();renderTodo()}
