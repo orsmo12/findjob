@@ -340,7 +340,9 @@ function aiKeyStep(){const p=akProv||akProvOf(S.ai_key)||'groq',c=AK[p],back=S.a
 const akMark=p=>{try{p?localStorage.setItem('fj_akp',JSON.stringify({t:Date.now(),p})):localStorage.removeItem('fj_akp')}catch(e){}};
 const akMarked=()=>{try{const m=JSON.parse(localStorage.getItem('fj_akp')||'null');return m&&Date.now()-m.t<3600e3?m:null}catch(e){return null}};
 function akOpen(p){S.ak_pending=Date.now();akMark(p);save();track('key_open',{p});
-  const w=window.open(AK[p].url,'_blank','noopener');if(!w)location.href=AK[p].url;setTimeout(()=>{if($('onb').classList.contains('open'))renderOnb()},400)}
+  /* 14.12: עם 'noopener' הדפדפן מחזיר תמיד null, ולכן גם הדף של האפליקציה עבר ל-AI Studio (במחשב שתי כרטיסיות, בטלפון האפליקציה עזבה).
+     פותחים בלי noopener ומנתקים את opener ידנית. מעבר בדף עצמו רק אם החלון באמת נחסם */
+  const w=window.open(AK[p].url,'_blank');if(w){try{w.opener=null}catch(e){}}else location.href=AK[p].url;setTimeout(()=>{if($('onb').classList.contains('open'))renderOnb()},400)}
 /* חזרה מהחלון: מרעננים את המסך כך שיופיע שדה ההדבקה בראש */
 /* 13.12: חזרה בלי טעינה מחדש: גם אם מסך המפתח נסגר בינתיים, פותחים אותו שוב */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||S.ai_key||!(S.ak_pending||akMarked())||!$('onb'))return;

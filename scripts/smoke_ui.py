@@ -24,6 +24,9 @@ CHECK = r"""()=>{const out=[];const ok=(n,f)=>{try{f();out.push([n,'ok'])}catch(
     const RX=[/מודעה המלאה|כל המודעה|פתח את המשרה/,/הכנה לראיון|להכנה עם/,/לשאול את/];
     const chk=w=>{const t=vis();for(const rx of RX){const n=t.filter(x=>rx.test(x)).length;if(n>1)throw Error(w+': '+rx+' ×'+n)}};
     openJobInfo();chk('jobinfo');for(const t of ['details','letter','ref']){openApp('a-j2',t);chk('app '+t)}closeSheet()});
+  ok('key tab stays',()=>{   // 14.12: פתיחת ספק המפתח לא מעבירה את דף האפליקציה
+    const o=window.open,h=location.href;let n=0;window.open=()=>{n++;return {}};try{akOpen('gemini')}finally{window.open=o}
+    if(n!==1||location.href!==h)throw Error('opened '+n);S.ak_pending=0;akMark(null);closeOnb()});
   ok('settings once',()=>{   // 13.12: "להוסיף מפתח" וגם "להחליף מפתח" (כפתור עם hidden שהוצג). כל פעולה פעם אחת בהגדרות ובפרופיל
     for(const pg of ['settings','profile']){goPage(pg);const t=[...document.querySelectorAll('#pg-'+pg+' button,#pg-'+pg+' a')].filter(e=>e.offsetParent!==null&&!e.closest('.dr,.tabbar,nav')).map(e=>e.textContent.trim()).filter(Boolean);
       const d=t.filter((x,i)=>t.indexOf(x)!==i);if(d.length)throw Error(pg+': '+d.join('|'));if(t.filter(x=>/^(להוסיף|להחליף|לחבר|להדביק)/.test(x)).length>1)throw Error(pg+': key x2')}});
