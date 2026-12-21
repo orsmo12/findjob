@@ -18,6 +18,31 @@ from scripts.insights import get
 from agent_core.handoffs import cv_mixed, _CV_HEADS   # noqa: E402
 
 
+def logo_stats(rows: list) -> str:
+    """21.12: למה לוגואים נעלמים. מונים בלבד: מקור הלוגו, תוקף הקישור של LinkedIn (e=), ותשובת השרת לדגימה."""
+    import time
+    from collections import Counter
+    import httpx
+    now, c, exp, smp = time.time(), Counter(), Counter(), []
+    for r in rows:
+        card = r.get("card") or {}
+        lg, site = card.get("logo") or "", card.get("site") or ""
+        host = re.sub(r"^https?://([^/]+).*", r"\1", lg) if lg else ("site" if site else "none")
+        c[host + ("+site" if lg and site else "")] += 1
+        m = re.search(r"[?&]e=(\d{9,11})", lg)
+        if m:
+            exp["פג" if int(m.group(1)) < now else "בתוקף"] += 1
+            if len(smp) < 4:
+                smp.append(lg)
+    st = []
+    for u in smp:
+        try:
+            st.append(httpx.get(u, timeout=10).status_code)
+        except Exception:  # noqa: BLE001
+            st.append("err")
+    return f"לוגואים ({len(rows)} משרות): מקור {dict(c.most_common(6))}, LinkedIn לפי e= {dict(exp)}, דגימה {st}"
+
+
 def cv_shape(t: str) -> str:
     """13.12: למה קורות החיים מעורבבים, במדדים בלבד (בלי הטקסט). כותרות החלקים הן מילים כלליות ולכן מותר להציג."""
     import statistics
@@ -93,6 +118,10 @@ def main(idx=None, days=10):
     from agent_core.agents.hunter import off_field, prefs_text, MIN_SHOWN, NEAR_FIT
     from agent_core.taste import learn, role_words
     skips = st.get("skip") or {}
+    try:
+        print(logo_stats(db.all_jobs(uid, days=90)))
+    except Exception as e:  # noqa: BLE001
+        print("   לוגואים: שגיאה", str(e)[:80])
     try:
         plan["taste"] = learn(db.all_jobs(uid, days=60), skips, st.get("taste_off") or [], role_words(plan))
         print(f"\nטעם: { {k: plan['taste'][k] for k in ('likes', 'dislikes', 'avoid_cos', 'avoid_locs', 'reasons', 'own', 'n')} }")
