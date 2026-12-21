@@ -52,7 +52,8 @@ PROVIDERS = {
     # 13.12: רשימת המודלים מה-API המקורי של Google (מפתחות AQ. נבדקו שם לפי התיעוד), הצ'אט דרך נתיב ה-OpenAI
     "gemini": {"base": "https://generativelanguage.googleapis.com/v1beta/openai", "name": "Google Gemini",
                "list": "https://generativelanguage.googleapis.com/v1beta/models",
-               "light": [r"flash-lite", r"flash"], "judge": [r"flash(?!-lite)", r"flash"], "temp": True, "json": False,
+               # 21.12: בחינם ל-Flash יש כ-20 בקשות ביום ול-Flash-Lite כ-500. לכן Flash-Lite קודם גם לדירוג, Flash רק אחרון
+               "light": [r"flash-lite", r"gemma-4"], "judge": [r"flash-lite", r"flash(?!-lite)"], "temp": True, "json": False,
                "extra": {"reasoning_effort": "low"}, "fallback": {"light": ["gemini-2.5-flash-lite"], "judge": ["gemini-2.5-flash"]}},
     "anthropic": {"base": "https://api.anthropic.com/v1", "name": "Claude",
                   "light": [r"haiku"], "judge": [r"sonnet", r"haiku"], "temp": False, "json": False, "extra": {},
@@ -225,7 +226,7 @@ def chat(agent: str, task: str, messages: list, tier: str = "judge",
          max_tokens: int = 600, temperature: float | None = None, json_mode: bool = False,
          max_wait: float = 75.0) -> str:
     """max_wait: מגבלות הדקה של Groq מתאפסות תוך שניות — מחכים במקום לדחות למחר."""
-    if not _key and bg.user_over_cap():   # תקרה יומית למשתמש על המפתח המשותף: המשימה תרוץ מחר
+    if not _key and bg.user_over_cap(agent):   # תקרה יומית למשתמש על המפתח המשותף: המשימה תרוץ מחר
         raise bg.BudgetDeferred("התקרה היומית של המשתמש על המפתח המשותף")
     try:
         return _chat_once(agent, task, messages, tier, max_tokens, temperature, json_mode)

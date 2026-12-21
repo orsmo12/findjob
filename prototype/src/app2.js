@@ -87,9 +87,10 @@ function toast(msg,{undo,chips,ms=3600}={}){
 function face(cv,idx,state){if(cv) drawFace(cv,idx,state||CAREER.agents[idx].state)}
 /* הלוגו האמיתי של החברה (מ-LinkedIn/Indeed, או סמל האתר שלה) על ריבוע לבן; אם אין או שלא נטען — ראשי תיבות בצפחה */
 function logo(j){const tile=`<span class="logo-tile" aria-hidden="true" style="background:linear-gradient(140deg,${j.c[0]},${j.c[1]})">${escB(j.ini)}</span>`;
-  const src=j.logo||(j.site?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(j.site)}&sz=128`:'');
+  /* 21.12: לוגו, ואם פג או לא נטען — סמל האתר, ורק אז ראשי תיבות */
+  const fav=j.site?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(j.site)}&sz=128`:'',src=j.logo||fav,f2=j.logo&&fav?fav:'';
   if(!src)return tile;
-  return `<span class="logo-tile logo-img" aria-hidden="true"><img src="${escB(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=this.parentNode.dataset.f" onload="if(this.naturalWidth<24)this.onerror()"></span>`.replace('class="logo-tile logo-img"',`class="logo-tile logo-img" data-f="${escB(tile)}"`)}
+  return `<span class="logo-tile logo-img" aria-hidden="true"><img src="${escB(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const p=this.parentNode;if(p.dataset.f2){this.src=p.dataset.f2;p.dataset.f2=''}else p.outerHTML=p.dataset.f" onload="if(this.naturalWidth<24)this.onerror()"></span>`.replace('class="logo-tile logo-img"',`class="logo-tile logo-img" data-f="${escB(tile)}" data-f2="${escB(f2)}"`)}
 const pav=n=>`<span class="pav" aria-hidden="true">${escB([...n.trim()][0]||'?')}</span>`;
 const ICO={
   li:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v6M8 7.5v.01M12 16v-3.5a2 2 0 014 0V16M12 10v6"/></svg>',

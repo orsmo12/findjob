@@ -164,6 +164,17 @@ def test_shared_key_daily_cap_per_user():
         bg.set_user("bbbbbbbb-2222")
         assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light").startswith("ok")
         bg.set_user("aaaaaaaa-1111")
+        # 21.12: סוכן אחר (מכתבים) נעצר כבר ב-60% מהתקרה, הדירוג ממשיך עד התקרה
+        bg.set_user("cccccccc-3333"); bg.SHARED_USER_TPD = 300
+        lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light")
+        lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light")   # 240 ≥ 180 (60% מ-300)
+        try:
+            lr.chat("letters", "t", [{"role": "user", "content": "x"}], tier="light")
+            assert False, "side agent should defer"
+        except bg.BudgetDeferred:
+            pass
+        assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light").startswith("ok")
+        bg.set_user("aaaaaaaa-1111")
         bg.SHARED_USER_TPD = 0                                                        # מתג החזרה
         assert lr.chat("hunter", "t", [{"role": "user", "content": "x"}], tier="light").startswith("ok")
     finally:

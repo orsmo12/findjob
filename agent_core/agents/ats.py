@@ -165,12 +165,20 @@ def _parse(board: str, data, company: str) -> list[dict]:
             details = ((j.get("custom_fields") or {}).get("details") or [])
             desc = "\n".join(f"{d.get('name', '')}:\n{_text(d.get('value', ''))}" for d in details if d.get("value"))
             out.append({"title": j.get("name", ""), "location": ", ".join(x for x in (loc.get("city") or loc.get("name"), "Israel" if loc.get("country") == "IL" else loc.get("country")) if x),
-                        "url": comeet_url(j), "description": desc,
+                        "url": comeet_url(j), "description": desc, "site": _co_site(j),
                         "posted": (j.get("time_updated") or "")[:10]})
     elif board == "workday":
         out = data or []
     return [{**x, "company": company, "source": board, "salary": "", "description": (x.get("description") or "")[:6000]}
             for x in out if x.get("title") and x.get("url") and ISRAEL.search(x.get("location") or "")]
+
+
+def _co_site(j: dict) -> str:
+    """21.12: עמוד המשרה באתר החברה (url_active_page) נותן את הדומיין של החברה, ללוגו."""
+    from agent_core.logos import registrable, _ok_dom
+    m = re.match(r"https?://([^/]+)", str(j.get("url_active_page") or "").lower())
+    d = registrable(m.group(1)) if m else ""
+    return d if _ok_dom(d) else ""
 
 
 def comeet_url(j: dict) -> str:

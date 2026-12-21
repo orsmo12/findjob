@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from agent_core.logos import site_of
 import re
 from datetime import datetime, date, timezone
 from pathlib import Path
@@ -947,7 +948,7 @@ def to_card(j: dict, r: dict, cv: str = "") -> dict:
     except ValueError:
         pass
     return {"id": j["id"], "co": j["company"], "title": j["title"], "loc": j["location"],
-            **({"logo": j["logo"]} if j.get("logo") else {}), **({"site": j["site"]} if j.get("site") else {}),
+            **({"logo": j["logo"]} if j.get("logo") else {}), **({"site": s} if (s := j.get("site") or site_of(j)) else {}),   # 21.12: אתר מכל מקור
             "fit": r["fit"], "reasons": r["reasons"], "gaps": r["gaps"], "partial": r["partial"],
             "level_gap": LEVEL_HE.get(r.get("level_gap") or ""), "dims": r.get("dims"),
             "tags": tags_for(j.get("description", ""), cv),

@@ -956,7 +956,7 @@ a.person>svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--ink3);s
 .ak-prov{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
 .ak-prov button{display:grid;gap:2px;justify-items:center;padding:9px 4px;border-radius:12px;background:var(--glass,#fff);border:1.5px solid var(--line,#DDE3E6);font-size:13.5px}
 .ak-prov button.on{border-color:var(--brand);background:var(--hi-lt,#E6F7EF)}
-.ak-prov span{font-size:11.5px;color:var(--ink3)}.ak-prov span.free{color:var(--hi-ink,#173B33);font-weight:600}
+.ak-prov span{font-size:11.5px;white-space:nowrap;color:var(--ink3)}.ak-prov span.free{color:var(--hi-ink,#173B33);font-weight:600}
 .ak-back{background:var(--hi-lt,#E6F7EF);color:var(--hi-ink,#173B33);border-radius:12px;padding:10px 13px;margin-bottom:10px;font-weight:600;font-size:14px}
 .ak-why-full p{margin:0 0 10px;line-height:1.6;font-size:14.5px}
 

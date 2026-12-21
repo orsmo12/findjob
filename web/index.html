@@ -1103,7 +1103,7 @@ a.person>svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--ink3);s
 .ak-prov{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
 .ak-prov button{display:grid;gap:2px;justify-items:center;padding:9px 4px;border-radius:12px;background:var(--glass,#fff);border:1.5px solid var(--line,#DDE3E6);font-size:13.5px}
 .ak-prov button.on{border-color:var(--brand);background:var(--hi-lt,#E6F7EF)}
-.ak-prov span{font-size:11.5px;color:var(--ink3)}.ak-prov span.free{color:var(--hi-ink,#173B33);font-weight:600}
+.ak-prov span{font-size:11.5px;white-space:nowrap;color:var(--ink3)}.ak-prov span.free{color:var(--hi-ink,#173B33);font-weight:600}
 .ak-back{background:var(--hi-lt,#E6F7EF);color:var(--hi-ink,#173B33);border-radius:12px;padding:10px 13px;margin-bottom:10px;font-weight:600;font-size:14px}
 .ak-why-full p{margin:0 0 10px;line-height:1.6;font-size:14.5px}
 
@@ -2536,9 +2536,10 @@ function toast(msg,{undo,chips,ms=3600}={}){
 function face(cv,idx,state){if(cv) drawFace(cv,idx,state||CAREER.agents[idx].state)}
 /* הלוגו האמיתי של החברה (מ-LinkedIn/Indeed, או סמל האתר שלה) על ריבוע לבן; אם אין או שלא נטען — ראשי תיבות בצפחה */
 function logo(j){const tile=`<span class="logo-tile" aria-hidden="true" style="background:linear-gradient(140deg,${j.c[0]},${j.c[1]})">${escB(j.ini)}</span>`;
-  const src=j.logo||(j.site?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(j.site)}&sz=128`:'');
+  /* 21.12: לוגו, ואם פג או לא נטען — סמל האתר, ורק אז ראשי תיבות */
+  const fav=j.site?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(j.site)}&sz=128`:'',src=j.logo||fav,f2=j.logo&&fav?fav:'';
   if(!src)return tile;
-  return `<span class="logo-tile logo-img" aria-hidden="true"><img src="${escB(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=this.parentNode.dataset.f" onload="if(this.naturalWidth<24)this.onerror()"></span>`.replace('class="logo-tile logo-img"',`class="logo-tile logo-img" data-f="${escB(tile)}"`)}
+  return `<span class="logo-tile logo-img" aria-hidden="true"><img src="${escB(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const p=this.parentNode;if(p.dataset.f2){this.src=p.dataset.f2;p.dataset.f2=''}else p.outerHTML=p.dataset.f" onload="if(this.naturalWidth<24)this.onerror()"></span>`.replace('class="logo-tile logo-img"',`class="logo-tile logo-img" data-f="${escB(tile)}" data-f2="${escB(f2)}"`)}
 const pav=n=>`<span class="pav" aria-hidden="true">${escB([...n.trim()][0]||'?')}</span>`;
 const ICO={
   li:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v6M8 7.5v.01M12 16v-3.5a2 2 0 014 0V16M12 10v6"/></svg>',
@@ -4766,16 +4767,17 @@ const maskKey=k=>k?k.slice(0,4)+'…'+k.slice(-4):'';
 /* ═════════ מפתח AI אישי: Groq / Gemini (חינם) או Claude / OpenAI (בתשלום) ═════════
    מסך קצר. ההסבר המלא בחלון "למה זה חשוב?". יצירת המפתח נפתחת בחלון נפרד, וכשחוזרים
    (גם אם האפליקציה נטענה מחדש) נוחתים ישר על שדה ההדבקה. הספק מזוהה לבד מתחילת המפתח. */
-const AK={groq:{n:'Groq',tag:'חינם',url:'https://console.groq.com/keys',ph:'gsk_...',re:/^gsk_\w{20,}$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API Key</bdi> ומעתיקים']},
-  gemini:{n:'Gemini',tag:'חינם',url:'https://aistudio.google.com/apikey',ph:'AQ... או AIza...',re:/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API key</bdi> ומעתיקים']},
+/* 21.12: Gemini ראשון ומומלץ. מ-14.12 ל-Groq בחינם יש 100 בקשות ביום למודל (בערך 300 ביום), ל-Gemini Flash-Lite כ-500 למודל */
+const AK={gemini:{n:'Gemini',tag:'חינם, מומלץ',url:'https://aistudio.google.com/apikey',ph:'AQ... או AIza...',re:/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API key</bdi> ומעתיקים']},
+  groq:{n:'Groq',tag:'חינם',url:'https://console.groq.com/keys',ph:'gsk_...',re:/^gsk_\w{20,}$/,steps:['נכנסים עם חשבון Google','לוחצים <bdi dir="ltr">Create API Key</bdi> ומעתיקים']},
   anthropic:{n:'Claude',tag:'בתשלום',url:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',re:/^sk-ant-[\w-]{20,}$/,steps:['נכנסים לחשבון המפתחים (נפרד מהמנוי)','טוענים קרדיט, לוחצים <bdi dir="ltr">Create Key</bdi> ומעתיקים']},
   openai:{n:'OpenAI',tag:'בתשלום',url:'https://platform.openai.com/api-keys',ph:'sk-...',re:/^sk-(?!ant-)[\w-]{20,}$/,steps:['נכנסים לחשבון המפתחים (נפרד מ-ChatGPT Plus)','טוענים קרדיט, לוחצים <bdi dir="ltr">Create new secret key</bdi> ומעתיקים']}};
 const akProvOf=k=>{k=(k||'').trim();return k.startsWith('gsk_')?'groq':k.startsWith('AIza')||k.startsWith('AQ.')?'gemini':k.startsWith('sk-ant-')?'anthropic':k.startsWith('sk-')?'openai':''};
 const akValid=k=>{const p=akProvOf(k);return !!p&&AK[p].re.test((k||'').trim())};
 let akProv=null;
-function aiKeyStep(){const p=akProv||akProvOf(S.ai_key)||'groq',c=AK[p],back=S.ak_pending&&!S.ai_key;
+function aiKeyStep(){const p=akProv||akProvOf(S.ai_key)||'gemini',c=AK[p],back=S.ak_pending&&!S.ai_key;
   return `<h1>מפתח AI אישי</h1><p class="lead">לוקח דקה, והסוכנים שלך עובדים מהר יותר. <button class="link" onclick="akWhy()">למה זה חשוב?</button></p>
-  <div class="ak-prov" role="radiogroup" aria-label="ספק">${Object.entries(AK).map(([k,v])=>`<button role="radio" aria-checked="${k===p}" class="${k===p?'on':''}" onclick="akProv='${k}';renderOnb()"><b>${v.n}</b><span class="${v.tag==='חינם'?'free':''}">${v.tag}</span></button>`).join('')}</div>
+  <div class="ak-prov" role="radiogroup" aria-label="ספק">${Object.entries(AK).map(([k,v])=>`<button role="radio" aria-checked="${k===p}" class="${k===p?'on':''}" onclick="akProv='${k}';renderOnb()"><b>${v.n}</b><span class="${v.tag==='בתשלום'?'':'free'}">${v.tag}</span></button>`).join('')}</div>
   ${back?`<div class="ak-back">חזרת? מדביקים את המפתח כאן למטה.</div>`:`<button class="btn btn-primary btn-block" onclick="akOpen('${p}')">לפתוח את ${c.n} וליצור מפתח</button>
   <ol class="ak-steps">${c.steps.map(x=>`<li>${x}</li>`).join('')}<li>סוגרים את החלון שנפתח (✕) ומדביקים כאן</li></ol>`}
   <div class="field"><label for="akIn">המפתח שלך</label><div style="display:flex;gap:8px"><input id="akIn" class="ltr" placeholder="${c.ph}" value="${escB(S.ai_key||'')}" autocomplete="off" spellcheck="false" oninput="akTyped()"><button class="btn btn-sm btn-ghost" onclick="akPaste()">להדביק</button></div>
@@ -4803,7 +4805,7 @@ function akWhy(){openSheet(`<h2 class="sheet-h">למה מפתח אישי?</h2>
     <p>אם המפתח מפסיק לעבוד (למשל נגמר הקרדיט), הסוכנים עוברים לבד למכסה המשותפת ולא נעצרים.</p>
   </div><button class="btn btn-primary btn-block" onclick="closeSheet()">הבנתי</button>`)}
 function akTyped(){const v=($('akIn').value||'').trim(),b=$('akBtn'),p=akProvOf(v);if(b)b.disabled=!akValid(v);
-  if(p&&p!==(akProv||'groq')&&v.length>8){akProv=p;document.querySelectorAll('.ak-prov button').forEach(x=>{const on=x.textContent.startsWith(AK[p].n);x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
+  if(p&&p!==(akProv||'gemini')&&v.length>8){akProv=p;document.querySelectorAll('.ak-prov button').forEach(x=>{const on=x.textContent.startsWith(AK[p].n);x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}}
 async function akPaste(){try{const t=(await navigator.clipboard.readText()||'').trim();$('akIn').value=t;akTyped()}catch(e){toast('לא הצלחתי לקרוא מהלוח. אפשר להדביק ידנית')}}
 async function saveAiKey(next){const v=(($('akIn')||{}).value||'').trim();if(!v&&S.ai_key){if(next)onbGo(1);return}
   const h=$('akHelp');h.classList.remove('ak-err');
@@ -4830,12 +4832,12 @@ function akStatus(){const p=akProvOf(S.ai_key),n=p?AK[p].n:'';
     <div class="duo"><button class="btn btn-sm btn-ghost" onclick="openOnb(3)">להחליף מפתח</button><button class="btn btn-sm btn-ghost" onclick="removeAiKey()">להסיר</button></div>`;
   if(S.ai_key)return`<div class="warn-line">המפתח האישי ב-${n} לא עובד</div><div class="card-sub" style="margin:6px 0 0">כנראה פג תוקף או בוטל. בינתיים הסוכנים עובדים במכסה המשותפת והמוגבלת.</div>
     <div class="duo"><button class="btn btn-sm btn-primary" onclick="openOnb(3)">להדביק מפתח חדש</button><button class="btn btn-sm btn-ghost" onclick="removeAiKey()">להסיר</button></div>`;
-  return`<div class="warn-line">הסוכנים עובדים במכסה משותפת ומוגבלת</div><div class="card-sub" style="margin:6px 0 0">מפתח אישי חינמי (Groq או Gemini) לוקח דקה, והסוכנים שלך לא מחכים בתור. <button class="link" onclick="akWhy()">למה זה חשוב?</button></div>
+  return`<div class="warn-line">הסוכנים עובדים במכסה משותפת ומוגבלת</div><div class="card-sub" style="margin:6px 0 0">מפתח אישי חינמי (Gemini או Groq) לוקח דקה, והסוכנים שלך לא מחכים בתור. <button class="link" onclick="akWhy()">למה זה חשוב?</button></div>
     <button class="btn btn-sm btn-primary btn-block" style="margin-top:12px" onclick="openOnb(3)">לחבר מפתח אישי</button>`}
 /* 13.12: כרטיס בבית כשאין מפתח או שהוא לא עובד. "אחר כך" מסתיר לשבוע */
 function akHomeCard(){if(!CLOUDM||(S.ai_key&&!keyBad())||Date.now()-(S.ak_snooze||0)<7*864e5)return'';const bad=!!S.ai_key;
   return`<section class="cv-redo" aria-labelledby="akHomeH"><h2 id="akHomeH">${bad?'המפתח האישי לא עובד':'הסוכנים עובדים במכסה משותפת'}</h2>
-    <p>${bad?'בינתיים הסוכנים עובדים במכסה המשותפת, ולכן פחות משרות מדורגות והמכתבים מתעכבים. מפתח חדש לוקח דקה.':'המכסה מתחלקת בין כל המשתמשים, ולכן ביום עמוס הסריקות והמכתבים שלך מתעכבים. מפתח חינמי (Groq או Gemini) לוקח דקה.'}</p>
+    <p>${bad?'בינתיים הסוכנים עובדים במכסה המשותפת, ולכן פחות משרות מדורגות והמכתבים מתעכבים. מפתח חדש לוקח דקה.':'המכסה מתחלקת בין כל המשתמשים, ולכן ביום עמוס הסריקות והמכתבים שלך מתעכבים. מפתח חינמי (Gemini או Groq) לוקח דקה.'}</p>
     <div class="duo"><button class="btn btn-primary btn-sm" onclick="openOnb(3)">${bad?'להדביק מפתח חדש':'לחבר מפתח אישי'}</button><button class="btn btn-ghost btn-sm" onclick="S.ak_snooze=Date.now();save();renderHome()">אחר כך</button></div></section>`}
 /* "להכין עכשיו": ריצה של הסוכנים רק בשבילך (מכתב, סקירה, הכנה, התאמת קורות חיים, בדיקה שהמשרות פתוחות) */
 let _prep=null;

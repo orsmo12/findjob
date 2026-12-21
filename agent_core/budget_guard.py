@@ -31,7 +31,10 @@ MIN_TOKENS_LEFT = 1500
 
 # 9.12: תקרה יומית למשתמש על המפתח המשותף, כדי שמשתמש אחד לא ירוקן אותו לכולם.
 # 3 מודלים × 200K טוקנים ביום ≈ 600K; משתמש פעיל צורך ~100–150K. מפתח אישי — בלי תקרה (מכסה משלו). 0 = בלי תקרה (מתג חזרה)
-SHARED_USER_TPD = 150_000
+# 21.12: מ-14.12 ב-Groq בחינם 200K טוקנים ביום לכל מודל (שלושה מודלים), לכל המשתמשים על המשותף יחד. 150K למשתמש היה כמעט מודל שלם.
+# הסורק (hunter: דירוג משרות) מקבל את כל התקרה. שאר הסוכנים (מכתבים, סקירות, הכנה, סיכום) רק את החלק SHARED_SIDE_SHARE ממנה
+SHARED_USER_TPD = 100_000
+SHARED_SIDE_SHARE = 0.6
 _user = [""]
 
 
@@ -40,11 +43,12 @@ def set_user(user_id: str | None) -> None:
     _user[0] = (user_id or "")[:8]
 
 
-def user_over_cap() -> bool:
-    """על המפתח המשותף בלבד (scope shared), ורק כשידוע מי המשתמש."""
+def user_over_cap(agent: str = "hunter") -> bool:
+    """על המפתח המשותף בלבד (scope shared), ורק כשידוע מי המשתמש. דירוג משרות קודם לשאר."""
     if not SHARED_USER_TPD or not _user[0] or STATE_FILE != _BASE:
         return False
-    return int(_load()["users"].get(_user[0], 0)) >= SHARED_USER_TPD
+    cap = SHARED_USER_TPD if agent == "hunter" else SHARED_USER_TPD * SHARED_SIDE_SHARE
+    return int(_load()["users"].get(_user[0], 0)) >= cap
 
 
 class BudgetDeferred(Exception):

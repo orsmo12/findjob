@@ -16,8 +16,37 @@ from agent_core.profile import build_search_plan
 from agent_core.agents.hunter import run, collect, rerate, RATING_V, BudgetDeferred, weak_queries
 from agent_core import activity as act
 from agent_core import handoffs as H
+from agent_core import logos as L
 from agent_core.budget_guard import set_user as bg_user
 COMEET_FIX = True
+
+
+def logo_pass(uid: str, cards: list) -> None:
+    """21.12: משלים לוגו/אתר למשרות החדשות מהטבלה המשותפת, ופעם אחת לכל משתמש גם למשרות הישנות (עד 300).
+    TODO: טבלה ייעודית ב-Supabase במקום שורת זיכרון שנכתבת מחדש בכל שינוי."""
+    tbl = db.system_memory("logos") or {}
+    dirty = L.remember(tbl, cards)
+    for c in cards:
+        c.update(L.fill(c, tbl))
+    done = set(tbl.get("_done") or [])
+    if uid[:8] not in done:
+        rows = db.all_jobs(uid, days=180)
+        dirty = L.remember(tbl, [r.get("card") or {} for r in rows]) or dirty
+        n = 0
+        for r in rows:
+            card = r.get("card") or {}
+            add = L.fill(card, tbl)
+            if add and n < 300:
+                db.update_job(uid, r["id"], {"card": {**card, **add}})
+                n += 1
+        tbl["_done"] = sorted(done | {uid[:8]})
+        dirty = True
+        print(f"{uid[:8]}: לוגואים, הושלמו {n} משרות ישנות")
+    if dirty:
+        cur = db.system_memory("logos") or {}   # ריצות במקביל: ממזגים עם מה שנשמר בינתיים
+        cur.update({k: {**(cur.get(k) or {}), **v} for k, v in tbl.items() if k != "_done"})
+        cur["_done"] = sorted(set(cur.get("_done") or []) | set(tbl.get("_done") or []))
+        db.save_system_memory("logos", cur)
 from agent_core import run_report as RR, budget_sync
 from agent_core.agents.live import check as still_open
 from agent_core.agents import hunter as _hunter
@@ -280,6 +309,11 @@ for u in users:
             if feed["jobs"]:
                 act.log("hunter", f"{len(feed['jobs'])} משרות חדשות מחכות ל{u.get('first') or 'משתמש'}. כשתישמר משרה — שי, גיל ומאיה, היא שלכם.", to="assistant")
             act.flush()
+            if L.LOGO_FILL:   # 21.12: לוגו ואתר מהטבלה המשותפת, ומילוי חד-פעמי למשרות שכבר שמורות
+                try:
+                    logo_pass(u["user_id"], feed["jobs"])
+                except Exception as e:  # noqa: BLE001
+                    RR.fail("לוגואים", u["user_id"], e)
             db.save_feed(u["user_id"], feed)
             if feed["stats"].get("shown"):   # התראה לטלפון, רק למי שהפעיל
                 from agent_core import push as P
