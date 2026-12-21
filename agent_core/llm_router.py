@@ -105,11 +105,11 @@ def _provider() -> str:
     return provider_of(_key) if _key else "groq"
 
 
-def _compat_headers(prov: str) -> dict:
+def _compat_headers(prov: str, native: bool = False) -> dict:
     if prov == "anthropic":   # Anthropic: מפתח בכותרת x-api-key (לא Bearer)
         return {"x-api-key": _key or "", "anthropic-version": "2023-06-01", "Content-Type": "application/json"}
-    if prov == "gemini":      # 13.12: Google דוחה מפתח ב-Bearer (ACCESS_TOKEN_TYPE_UNSUPPORTED). המפתח בכותרת x-goog-api-key
-        return {"x-goog-api-key": _key or "", "Content-Type": "application/json"}
+    if prov == "gemini" and native:   # 21.12, נבדק עם מפתח AQ. אמיתי: ה-API המקורי (רשימת מודלים) רק ב-x-goog-api-key,
+        return {"x-goog-api-key": _key or "", "Content-Type": "application/json"}   # ונתיב ה-OpenAI (צ'אט) רק ב-Bearer
     return {"Authorization": "Bearer " + (_key or ""), "Content-Type": "application/json"}
 
 
@@ -121,7 +121,7 @@ def _compat_models(tier: str) -> list[str]:
     prov, cfg = _provider(), PROVIDERS[_provider()]
     if _live is None:
         try:
-            r = httpx.get(cfg.get("list") or cfg["base"] + "/models", headers=_compat_headers(prov), timeout=20)
+            r = httpx.get(cfg.get("list") or cfg["base"] + "/models", headers=_compat_headers(prov, native=bool(cfg.get("list"))), timeout=20)
             data = r.json().get("data") or r.json().get("models") or []
             _live = [str(m.get("id") or m.get("name") or "").replace("models/", "") for m in data]
             _live = [m for m in _live if m and not any(x in m for x in _NOT_CHAT)]

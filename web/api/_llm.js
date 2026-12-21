@@ -22,17 +22,18 @@ function providerOf(k) {
   return '';
 }
 const validKey = k => (providerOf(k) && clean(k).length > 30 ? clean(k) : '');
-// 13.12: Gemini דוחה מפתח ב-Bearer. כל ספק בכותרת שלו (מראה של llm_router._headers, נבדק ב-tests/test_key_headers.py)
-const headers = (prov, key) => prov === 'anthropic'
+// 21.12, נבדק עם מפתח AQ. אמיתי: ב-Gemini רשימת המודלים (API מקורי) רק ב-x-goog-api-key, והצ'אט (נתיב OpenAI) רק ב-Bearer.
+// מראה של llm_router._compat_headers, נבדק ב-tests/test_key_headers.py
+const headers = (prov, key, native) => prov === 'anthropic'
   ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }
-  : prov === 'gemini' ? { 'x-goog-api-key': key, 'Content-Type': 'application/json' }
+  : prov === 'gemini' && native ? { 'x-goog-api-key': key, 'Content-Type': 'application/json' }
   : { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
 
 /* בדיקת מפתח: רשימת המודלים של הספק. מחזיר {ok, provider, why} */
 async function checkKey(key) {
   const k = clean(key), prov = providerOf(k);
   if (!prov || k.length < 30) return { ok: false, provider: '', why: 'format' };
-  const r = await fetch(P[prov].list || P[prov].base + '/models', { headers: headers(prov, k) });   // 13.12: Gemini נבדק ב-API המקורי
+  const r = await fetch(P[prov].list || P[prov].base + '/models', { headers: headers(prov, k, !!P[prov].list) });   // 13.12: Gemini נבדק ב-API המקורי
   if (!r.ok) console.log('checkkey', prov, r.status, (await r.text()).slice(0, 160).replace(/AQ\.[\w.-]+|AIza[\w-]+/g, '***'));   // לתיעוד ב-Vercel, בלי המפתח
   return { ok: r.ok, provider: prov, name: P[prov].name, why: r.ok ? '' : ([400, 401, 403].includes(r.status) ? 'invalid' : prov + '_' + r.status) };   // Google מחזיר 400 למפתח לא תקין
 }
@@ -41,7 +42,7 @@ async function models(prov, key) {
   if (prov === 'groq') return GROQ_MODELS;
   const c = P[prov];
   try {
-    const r = await fetch(c.list || c.base + '/models', { headers: headers(prov, key) });
+    const r = await fetch(c.list || c.base + '/models', { headers: headers(prov, key, !!c.list) });
     const d = await r.json();
     const live = (d.data || d.models || []).map(m => String(m.id || m.name || '').replace('models/', '')).filter(m => m && !NOT_CHAT.test(m));
     const ver = m => ((m.match(/\d+/g) || []).map(Number).concat([0, 0, 0])).slice(0, 3);

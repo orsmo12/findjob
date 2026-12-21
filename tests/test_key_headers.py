@@ -10,7 +10,8 @@ from agent_core import llm_router as L
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = {"gsk_" + "a" * 40: "groq", "AIzaSy" + "b" * 33: "gemini", "AQ.Ab8RN6" + "c" * 40: "gemini",
         "sk-ant-api03-" + "d" * 40: "anthropic", "sk-proj-" + "e" * 40: "openai"}
-AUTH = {"groq": "Authorization", "openai": "Authorization", "gemini": "x-goog-api-key", "anthropic": "x-api-key"}
+AUTH = {"groq": "Authorization", "openai": "Authorization", "gemini": "Authorization", "anthropic": "x-api-key"}
+NATIVE = {"gemini": "x-goog-api-key"}   # 21.12: רשימת המודלים של Gemini (API מקורי). הצ'אט ב-Bearer — נבדק עם מפתח AQ. אמיתי
 
 
 def test_python_provider_and_header():
@@ -20,7 +21,8 @@ def test_python_provider_and_header():
         L.use_key(k)
         h = L._compat_headers(prov)
         assert AUTH[prov] in h and k in h[AUTH[prov]], prov
-        assert prov != "gemini" or "Authorization" not in h
+        hn = L._compat_headers(prov, native=True)
+        assert NATIVE.get(prov, AUTH[prov]) in hn, prov
     L.use_key(None)
 
 
@@ -30,9 +32,10 @@ def _node(js: str):
 
 def test_server_matches_python():
     out = _node(f"const L=require('{ROOT}/web/api/_llm.js');const K={json.dumps(list(KEYS))};"
-                "console.log(JSON.stringify(K.map(k=>{const p=L.providerOf(k);return [p,Object.keys(L.headers(p,k)).find(h=>h!=='Content-Type'&&h!=='anthropic-version'),!!L.validKey(k)]})))")
-    for (k, prov), (p, h, ok) in zip(KEYS.items(), out):
-        assert (p, h, ok) == (prov, AUTH[prov], True), k[:6]
+                "const f=(p,k,n)=>Object.keys(L.headers(p,k,n)).find(h=>h!=='Content-Type'&&h!=='anthropic-version');"
+                "console.log(JSON.stringify(K.map(k=>{const p=L.providerOf(k);return [p,f(p,k,false),f(p,k,!!L.PROVIDERS[p].list),!!L.validKey(k)]})))")
+    for (k, prov), (p, h, hn, ok) in zip(KEYS.items(), out):
+        assert (p, h, hn, ok) == (prov, AUTH[prov], NATIVE.get(prov, AUTH[prov]), True), k[:6]
 
 
 def test_app_accepts_every_key():
