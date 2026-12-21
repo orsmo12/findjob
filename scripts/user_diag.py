@@ -3,6 +3,7 @@ user_diag.py — כלי מפתח: למה משתמש מסוים מקבל את ה�
 בלי שמות, בלי מייל, בלי קורות חיים. משתמש לפי מספר הסדר בהרשמה (0 = הראשון). ברירת מחדל: האחרון שנרשם.
   python scripts/user_diag.py [מספר] [ימים=10]
 """
+import os
 import re
 import sys
 from collections import Counter
@@ -118,6 +119,17 @@ def main(idx=None, days=10):
     from agent_core.agents.hunter import off_field, prefs_text, MIN_SHOWN, NEAR_FIT
     from agent_core.taste import learn, role_words
     skips = st.get("skip") or {}
+    try:   # 21.12: קריאה אחת עם המפתח האישי, בלי נפילה למשותף, כדי לראות את השגיאה האמיתית (בלי המפתח עצמו)
+        from agent_core import llm_router as LR
+        k = LR.valid_key(st.get("ai_key"))
+        if k:
+            os.environ.pop("GROQ_API_KEY", None)
+            LR.use_key(k)
+            print(f"בדיקת מפתח {LR.provider_of(k)}: מודלים {LR._models_for('light')[:3]}")
+            out = LR.chat("diag", "key_ping", [{"role": "user", "content": "Reply with the word OK"}], tier="light", max_tokens=20)
+            print(f"   עובד: {out[:20]!r}")
+    except Exception as e:  # noqa: BLE001
+        print("   נכשל:", re.sub(r"(AQ\.|AIza|gsk_|sk-)[\w.-]+", "***", str(e))[:600])
     try:
         print(logo_stats(db.all_jobs(uid, days=90)))
     except Exception as e:  # noqa: BLE001
