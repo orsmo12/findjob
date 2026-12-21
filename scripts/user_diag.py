@@ -126,16 +126,6 @@ def main(idx=None, days=10):
             os.environ.pop("GROQ_API_KEY", None)
             LR.use_key(k)
             print(f"בדיקת מפתח {LR.provider_of(k)}: מודלים {LR._models_for('light')[:3]}")
-            if LR.provider_of(k) == "gemini":   # 21.12: איזו צורת שליחה Google מקבלת למפתח הזה
-                import httpx
-                m = LR._models_for("light")[0]
-                body = {"model": m, "messages": [{"role": "user", "content": "Say OK"}], "max_tokens": 5}
-                r1 = httpx.post("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", json=body,
-                                headers={"Authorization": "Bearer " + k}, timeout=30)
-                r2 = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                                json={"contents": [{"parts": [{"text": "Say OK"}]}]}, headers={"x-goog-api-key": k}, timeout=30)
-                print(f"   compat+Bearer: {r1.status_code} {r1.text[:160]!r}")
-                print(f"   native+x-goog-api-key: {r2.status_code} {r2.text[:160]!r}")
             out = LR.chat("diag", "key_ping", [{"role": "user", "content": "Reply with the word OK"}], tier="light", max_tokens=20)
             print(f"   עובד: {out[:20]!r}")
     except BaseException as e:  # noqa: BLE001
