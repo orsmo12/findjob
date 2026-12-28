@@ -2,7 +2,7 @@
 
 **A team of AI agents that runs a job search end to end, matched to your level and field, and is only allowed to say true things.**
 
-<p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="820" alt="findjob demo: new jobs ranked against the CV, saving a job, a ready cover letter, and tracking applications"></a></p>
+<p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="680" alt="findjob demo: six agents, jobs ranked against the CV, what fits and what is missing, company research and application tracking"></a></p>
 
 <p align="center"><a href="https://findjob-web.vercel.app"><b>Open the app</b></a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
 
