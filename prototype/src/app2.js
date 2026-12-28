@@ -292,7 +292,7 @@ function cardInner(j){
     <div class="jc-reasons">${j.reasons.slice(0,2).map(r=>`<div class="jc-r"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}${j.gaps.slice(0,1).map(g=>`<div class="jc-r"><span class="ic gap" aria-hidden="true">!</span><span>חסר${j.dims&&j.dims.gn?' (יתרון)':''}: ${escB(g)}</span></div>`).join('')}</div>
     <div class="jc-desc" dir="auto">${escT(j.about&&j.about.role?[j.about.role,j.about.company].filter(Boolean).join(" "):j.desc)}</div>
     <div class="jc-tags">${j.tags.map(t=>`<span class="chip" lang="en">${escB(t)}</span>`).join('')}</div>
-    <div class="jc-foot"><span>${escB(j.src)} · ${agoTxt(j.posted)}</span>${j.salary?`<span>${escB(j.salary)}</span>`:''}</div>`;
+    <div class="jc-foot"><span>${escB(srcName(j))} · ${agoTxt(j.posted)}</span>${j.salary?`<span>${escB(j.salary)}</span>`:''}</div>`;
 }
 function bindSwipe(card){
   if(!card)return;
@@ -359,8 +359,8 @@ function openJobInfo(id){
     ${j.partial?`<div class="s-sec"><p style="font-size:13px;color:var(--ink3)">לא היה תיאור מלא של המשרה, אז הדירוג לפי הכותרת בלבד ולא נכתב מה חסר.</p></div>`:''}
     ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>`:'<div hidden>'}${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
-    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${[escB(agoTxt(j.posted)),j.src?`ב-<bdi>${escB(j.src)}</bdi>`:''].filter(Boolean).join(', ')}</b></div></div>
-    ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
+    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${[escB(agoTxt(j.posted)),escB(adAt(j).trim())].filter(Boolean).join(', ')}</b></div></div>
+    ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${escB(adAt(j))} ↗</a>`:''}
     ${CLOUDM?`<button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="askAboutJob('${id}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
     <div class="field" style="margin-top:14px"><label for="jNote">הערה שלך למשרה</label><input id="jNote" value="${escB((S.jnotes||{})[id]||'')}" placeholder="למשל: יש לי מכר שם, לשאול על משמרות" onchange="S.jnotes=S.jnotes||{};S.jnotes['${id}']=this.value.trim();save()"></div>
     ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>

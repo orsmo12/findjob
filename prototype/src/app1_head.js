@@ -161,6 +161,10 @@ function gapFix(gs){const cv=String((typeof prof==='function'&&prof().cv)||'').t
     if(cv&&t.length&&!/[֐-׿]/.test(g)&&!GAP_GEN.test(g)&&!/\d/.test(g)&&g.split(/\s+/).length<=3&&t.every(w=>cv.includes(w.toLowerCase().replace(/^[.\-,;:()]+|[.\-,;:()]+$/g,''))))continue;
     const h=gapHe(g);if(!out.some(x=>x.toLowerCase()===h.toLowerCase()))out.push(h)}return out}
 function gapTxt(g){g=String(g||'').trim().replace(/\.$/,'');for(let k=0;k<3;k++){const n=g.replace(GAP_LEAD,'').trim();if(n===g)break;g=n}return g}
+/* 28.12: שם המקור נקבע לפי הכתובת שהכפתור באמת פותח, לא לפי המקום שבו הסוכן מצא את המשרה */
+function srcName(j){let h='';try{h=new URL(j.url).hostname}catch(e){}
+  return /(^|\.)linkedin\.com$/.test(h)?'LinkedIn':/(^|\.)indeed\.com$/.test(h)?'Indeed':h==='t.me'?'Telegram':h&&/^(linkedin|indeed|google jobs|telegram|comeet|workday|smartrecruiters)$/i.test(j.src||'')?'אתר החברה':j.src||''}
+function adAt(j){const n=srcName(j);return n==='אתר החברה'?' באתר החברה':/^(LinkedIn|Indeed|Telegram)$/.test(n)?` ב-${n}`:''}
 function fromFeed(f){const o={};f.jobs.forEach((j,i)=>{let h=0;for(const ch of j.co)h=(h*31+ch.charCodeAt(0))>>>0;
   o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)),
     partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}

@@ -657,7 +657,7 @@ function fitFull(j){const dh=dimsHtml(j),hasRq=j.dims&&Array.isArray(j.dims.req)
     ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>`:''}
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
     ${dh?`<div class="s-sec"><h4>הדרישות במודעה</h4>${dh}</div>`:''}
-    ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${j.src?` ב-${escB(j.src)}`:''}${ICO.open}</a>`:''}`}
+    ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${escB(adAt(j))}${ICO.open}</a>`:''}`}
 function kitHelp(k,appId,q){const T={cv:['קורות חיים למשרה',`${escB(N('linkedin'))} מציע ניסוח וסדר למשרה הזו, רק ממה שכבר כתוב אצלך: בלי להוסיף ובלי להשמיט כלים או פרטים. מה שתסמן ייכנס ל-PDF, ואם לא תסמן כלום אפשר להוריד את קורות החיים כמו שהם.`],
   letter:['מכתב פנייה',`${escB(N('assistant'))} כותב מכתב באנגלית לכל משרה שנשמרה, רק מעובדות שבקורות החיים, במודעה ובמה שכתבת על עצמך. אפשר לערוך, ואז להעתיק ולהדביק בשדה המכתב בטופס.`],
   form:['מילוי הטופס','הסימנייה ממלאת את הפרטים בטופס. אתה בודק ושולח.<br><button class="kc-more" style="color:inherit;text-decoration:underline" onclick="fillHow(this)">איך מוסיפים את הסימנייה</button>']}[k];

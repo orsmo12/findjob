@@ -1809,6 +1809,10 @@ function gapFix(gs){const cv=String((typeof prof==='function'&&prof().cv)||'').t
     if(cv&&t.length&&!/[֐-׿]/.test(g)&&!GAP_GEN.test(g)&&!/\d/.test(g)&&g.split(/\s+/).length<=3&&t.every(w=>cv.includes(w.toLowerCase().replace(/^[.\-,;:()]+|[.\-,;:()]+$/g,''))))continue;
     const h=gapHe(g);if(!out.some(x=>x.toLowerCase()===h.toLowerCase()))out.push(h)}return out}
 function gapTxt(g){g=String(g||'').trim().replace(/\.$/,'');for(let k=0;k<3;k++){const n=g.replace(GAP_LEAD,'').trim();if(n===g)break;g=n}return g}
+/* 28.12: שם המקור נקבע לפי הכתובת שהכפתור באמת פותח, לא לפי המקום שבו הסוכן מצא את המשרה */
+function srcName(j){let h='';try{h=new URL(j.url).hostname}catch(e){}
+  return /(^|\.)linkedin\.com$/.test(h)?'LinkedIn':/(^|\.)indeed\.com$/.test(h)?'Indeed':h==='t.me'?'Telegram':h&&/^(linkedin|indeed|google jobs|telegram|comeet|workday|smartrecruiters)$/i.test(j.src||'')?'אתר החברה':j.src||''}
+function adAt(j){const n=srcName(j);return n==='אתר החברה'?' באתר החברה':/^(LinkedIn|Indeed|Telegram)$/.test(n)?` ב-${n}`:''}
 function fromFeed(f){const o={};f.jobs.forEach((j,i)=>{let h=0;for(const ch of j.co)h=(h*31+ch.charCodeAt(0))>>>0;
   o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)),
     partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
@@ -2741,7 +2745,7 @@ function cardInner(j){
     <div class="jc-reasons">${j.reasons.slice(0,2).map(r=>`<div class="jc-r"><span class="ic ok" aria-hidden="true">✓</span><span>${escT(r)}</span></div>`).join('')}${j.gaps.slice(0,1).map(g=>`<div class="jc-r"><span class="ic gap" aria-hidden="true">!</span><span>חסר${j.dims&&j.dims.gn?' (יתרון)':''}: ${escB(g)}</span></div>`).join('')}</div>
     <div class="jc-desc" dir="auto">${escT(j.about&&j.about.role?[j.about.role,j.about.company].filter(Boolean).join(" "):j.desc)}</div>
     <div class="jc-tags">${j.tags.map(t=>`<span class="chip" lang="en">${escB(t)}</span>`).join('')}</div>
-    <div class="jc-foot"><span>${escB(j.src)} · ${agoTxt(j.posted)}</span>${j.salary?`<span>${escB(j.salary)}</span>`:''}</div>`;
+    <div class="jc-foot"><span>${escB(srcName(j))} · ${agoTxt(j.posted)}</span>${j.salary?`<span>${escB(j.salary)}</span>`:''}</div>`;
 }
 function bindSwipe(card){
   if(!card)return;
@@ -2808,8 +2812,8 @@ function openJobInfo(id){
     ${j.partial?`<div class="s-sec"><p style="font-size:13px;color:var(--ink3)">לא היה תיאור מלא של המשרה, אז הדירוג לפי הכותרת בלבד ולא נכתב מה חסר.</p></div>`:''}
     ${j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>`:'<div hidden>'}${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
-    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${[escB(agoTxt(j.posted)),j.src?`ב-<bdi>${escB(j.src)}</bdi>`:''].filter(Boolean).join(', ')}</b></div></div>
-    ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה ב-${escB(j.src)} ↗</a>`:''}
+    <div class="s-sec"><h4>פרטים</h4><div class="kv"><span>שכר</span><b>${escB(salaryTxt(j))}</b></div><div class="kv"><span>פורסם</span><b>${[escB(agoTxt(j.posted)),escB(adAt(j).trim())].filter(Boolean).join(', ')}</b></div></div>
+    ${j.url?`<a class="btn btn-ghost" style="margin-top:14px;width:100%" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${escB(adAt(j))} ↗</a>`:''}
     ${CLOUDM?`<button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="askAboutJob('${id}')">לשאול את ${escB(N('assistant'))} על המשרה</button>`:''}
     <div class="field" style="margin-top:14px"><label for="jNote">הערה שלך למשרה</label><input id="jNote" value="${escB((S.jnotes||{})[id]||'')}" placeholder="למשל: יש לי מכר שם, לשאול על משמרות" onchange="S.jnotes=S.jnotes||{};S.jnotes['${id}']=this.value.trim();save()"></div>
     ${inDeck?`<div class="duo" style="margin-top:20px"><button class="btn btn-ghost" onclick="closeSheet();decide('skip')">דלג</button><button class="btn btn-primary" style="flex:2" onclick="closeSheet();decide('save')">שמור</button></div>
@@ -3490,7 +3494,7 @@ function fitFull(j){const dh=dimsHtml(j),hasRq=j.dims&&Array.isArray(j.dims.req)
     ${!hasRq&&j.gaps.length?`<div class="s-sec"><h4>מה חסר</h4>${j.gaps.map(g=>`<div class="jc-r" style="margin-bottom:7px"><span class="ic gap" aria-hidden="true">!</span><span>${escT(g)}</span></div>`).join('')}</div>`:''}
     <div class="s-sec"><h4>על המשרה</h4>${aboutHtml(j)}</div>
     ${dh?`<div class="s-sec"><h4>הדרישות במודעה</h4>${dh}</div>`:''}
-    ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${j.src?` ב-${escB(j.src)}`:''}${ICO.open}</a>`:''}`}
+    ${j.url?`<a class="btn btn-ghost btn-block ext" style="margin:4px 0 14px" href="${escB(j.url)}" target="_blank" rel="noopener">למודעה המלאה${escB(adAt(j))}${ICO.open}</a>`:''}`}
 function kitHelp(k,appId,q){const T={cv:['קורות חיים למשרה',`${escB(N('linkedin'))} מציע ניסוח וסדר למשרה הזו, רק ממה שכבר כתוב אצלך: בלי להוסיף ובלי להשמיט כלים או פרטים. מה שתסמן ייכנס ל-PDF, ואם לא תסמן כלום אפשר להוריד את קורות החיים כמו שהם.`],
   letter:['מכתב פנייה',`${escB(N('assistant'))} כותב מכתב באנגלית לכל משרה שנשמרה, רק מעובדות שבקורות החיים, במודעה ובמה שכתבת על עצמך. אפשר לערוך, ואז להעתיק ולהדביק בשדה המכתב בטופס.`],
   form:['מילוי הטופס','הסימנייה ממלאת את הפרטים בטופס. אתה בודק ושולח.<br><button class="kc-more" style="color:inherit;text-decoration:underline" onclick="fillHow(this)">איך מוסיפים את הסימנייה</button>']}[k];
