@@ -2011,21 +2011,26 @@ function stages(el,msgs,every=3500){if(!el)return()=>{};let i=0;el.setAttribute(
 const skelHtml=(n=3)=>`<div class="skel-wrap" role="status" aria-label="טוען">${'<div class="skel glass"><b></b><i></i><i></i></div>'.repeat(n)}</div>`;
 
 /* ═════════ OFFICE — copied verbatim from Life Building (unchanged) ═════════ */
-// ── OFFICE CHARACTERS (The Office cast) — 6 palettes ──
+// ── דמויות המשרד: מקוריות, באותו סגנון של סרטון findjob. look = צורת השיער (offHair) ──
 const OFF_CHARS=[
-  // Michael Scott: dark brown slicked-back, charcoal-navy suit, light-blue shirt, blue-grey tie
-  {skin:'#f1c27d',hair:'#3b2209',shirt:'#ddeaff',tie:'#6b83a8',pants:'#2c3448',suit:'#2e3448',name:'Michael'},
-  // Dwight Schrute: light-brown curtain bangs, glasses, mustard shirt, brown tie
-  {skin:'#f5d5a8',hair:'#9b7a4a',shirt:'#f0c040',tie:'#7a5c30',pants:'#5a4a32',glasses:true,name:'Dwight'},
-  // Jim Halpert: medium-brown shaggy, light-blue rolled shirt, black tie
-  {skin:'#ffdbac',hair:'#7a5030',shirt:'#b8d8f0',tie:'#1a1a1a',pants:'#c8b890',rolled:true,name:'Jim'},
-  // Pam Beesly: strawberry-blonde half-up, pink cardigan, white blouse
-  {skin:'#f6cfa6',hair:'#d4896a',shirt:'#f5f5f5',cardigan:'#dba8c8',woman:true,name:'Pam'},
-  // Kevin Malone: dark-brown balding, boxy grey-brown suit, white shirt, brown tie
-  {skin:'#e8b88a',hair:'#2a1a0e',shirt:'#f8f8f8',tie:'#8a6a4a',pants:'#4a4040',suit:'#6a6258',balding:true,name:'Kevin'},
-  // Stanley Hudson: black+grey buzz+mustache, navy suit, bold red tie
-  {skin:'#8d5524',hair:'#1a1a1a',shirt:'#f8f8f8',tie:'#cc2222',pants:'#2a3060',suit:'#1e2a4a',mustache:true,glasses2:true,name:'Stanley'},
+  {skin:'#d9a066',hair:'#3a2a22',shirt:'#3b6e9b',look:'beard'},                  // מנהל הצוות: קירח עם זקן, חולצה כחולה
+  {skin:'#f3c9a0',hair:'#8a5a34',shirt:'#4f8a4c',look:'beanie',hat:'#d64b3c'},   // צייד משרות: כובע צמר אדום, חולצה ירוקה
+  {skin:'#7a4a32',hair:'#15161c',shirt:'#f2f3f6',suit:'#6a55c4',look:'curly'},   // חוקר חברות: תלתלים, ז'קט סגול פתוח
+  {skin:'#eebd92',hair:'#1b1d26',shirt:'#e0a243',look:'long'},                   // מאמנת ראיונות: שיער שחור ארוך, חולצת חרדל
+  {skin:'#c98a5c',hair:'#e4e6ee',shirt:'#dc6249',look:'silver'},                 // קורות חיים ו-LinkedIn: שיער כסוף ומשקפיים, חולצת אלמוג
+  {skin:'#f7d0ae',hair:'#c4502a',shirt:'#4fc09a',hoodie:true,look:'tuft'},       // עוזר אישי: ג'ינג'י, קפוצ'ון מנטה
 ];
+/* שיער ואביזרים, גם לפנים הקטנות וגם לבמה. y = ראש הראש */
+function offHair(R,cx,y,p){const h=p.hair;switch(p.look){
+  case'beard':R(cx-4,y-1,8,1,p.skin);R(cx-3,y,3,1,'#ecbb84');   // קודקוד מעוגל עם ברק
+    R(cx-5,y+3,1,5,h);R(cx+4,y+3,1,5,h);R(cx-4,y+3,2,1,h);R(cx+2,y+3,2,1,h);               // פאות וגבות
+    R(cx-2,y+7,4,1,h);R(cx-5,y+8,3,2,h);R(cx+2,y+8,3,2,h);R(cx-4,y+9,8,2,h);break;          // שפם וזקן קצר, הפה גלוי
+  case'beanie':R(cx-5,y-2,10,4,p.hat);R(cx-5,y+1,10,1,'#a93528');R(cx-1,y-3,2,1,'#f3e7df');R(cx-5,y+2,1,2,h);R(cx+4,y+2,1,2,h);break;
+  case'curly':R(cx-6,y-1,12,4,h);R(cx-5,y-3,4,2,h);R(cx,y-3,4,2,h);R(cx-7,y,2,4,h);R(cx+5,y,2,4,h);R(cx-5,y+3,1,1,h);R(cx+4,y+3,1,1,h);break;
+  case'long':R(cx-5,y-2,10,4,h);R(cx-6,y-1,2,13,h);R(cx+4,y-1,2,13,h);R(cx-4,y+2,3,1,h);break;
+  case'silver':R(cx-5,y-2,10,4,h);R(cx-6,y,2,5,h);R(cx+4,y,2,5,h);R(cx+1,y-3,3,1,h);
+    R(cx-4,y+4,3,1,'#3d4350');R(cx+1,y+4,3,1,'#3d4350');R(cx-1,y+5,2,1,'#3d4350');break;
+  case'tuft':R(cx-5,y-1,10,3,h);R(cx-4,y-3,5,2,h);R(cx+2,y-2,3,1,h);R(cx-5,y+2,2,2,h);R(cx+4,y+2,1,2,h);break}}
 // map domain agents to character indices
 const CHAR_MAP=[0,1,2,3,4,5];
 
@@ -2043,11 +2048,9 @@ function drawFace(canvas, charIdx, state){
   // background
   ctx.fillStyle='#E8EBF5';ctx.fillRect(0,0,W,H);
   // body / torso
-  const topC=p.cardigan||p.shirt;
-  ctx.fillStyle=topC;ctx.fillRect(cx-6,cy+5,12,10);
+  ctx.fillStyle=p.shirt;ctx.fillRect(cx-6,cy+5,12,10);
   if(p.suit){ctx.fillStyle=p.suit;ctx.fillRect(cx-6,cy+5,3,10);ctx.fillRect(cx+3,cy+5,3,10);}
-  if(p.cardigan){ctx.fillStyle=p.shirt;ctx.fillRect(cx-2,cy+5,4,3);}
-  if(p.tie){ctx.fillStyle=p.tie;ctx.fillRect(cx-1,cy+5,2,8);}
+  if(p.hoodie){ctx.fillStyle='#fff';ctx.fillRect(cx-2,cy+7,1,3);ctx.fillRect(cx+1,cy+7,1,3);}
   // neck
   ctx.fillStyle=p.skin;ctx.fillRect(cx-2,cy+3,4,4);
   // head
@@ -2055,36 +2058,13 @@ function drawFace(canvas, charIdx, state){
   // ears
   ctx.fillStyle=p.skin;ctx.fillRect(cx-6,cy-5,1,3);ctx.fillRect(cx+5,cy-5,1,3);
   // hair
-  ctx.fillStyle=p.hair;
-  if(p.woman){
-    ctx.fillRect(cx-6,cy-9,12,4);ctx.fillRect(cx-6,cy-9,2,12);ctx.fillRect(cx+4,cy-9,2,12);
-  } else if(p.balding){
-    ctx.fillRect(cx-5,cy-9,4,3);ctx.fillRect(cx+1,cy-9,4,3);ctx.fillRect(cx-5,cy-9,2,4);ctx.fillRect(cx+3,cy-9,2,4);
-  } else if(p.glasses){
-    ctx.fillRect(cx-5,cy-9,4,3);ctx.fillRect(cx+1,cy-9,4,3);ctx.fillRect(cx-5,cy-9,2,6);ctx.fillRect(cx+3,cy-9,2,6);
-  } else if(p.rolled){
-    ctx.fillRect(cx-5,cy-9,10,4);ctx.fillRect(cx-6,cy-8,2,7);ctx.fillRect(cx+4,cy-8,2,6);ctx.fillRect(cx-4,cy-10,2,2);ctx.fillRect(cx+2,cy-10,2,2);
-  } else if(p.mustache){
-    // buzz cut
-    ctx.fillRect(cx-5,cy-9,10,3);ctx.fillRect(cx-4,cy-9,8,2);
-  } else {
-    // slicked back
-    ctx.fillRect(cx-5,cy-9,10,2);ctx.fillRect(cx-5,cy-9,2,5);ctx.fillRect(cx-4,cy-9,8,1);
-  }
-  // mustache
-  if(p.mustache){ctx.fillStyle=p.hair;ctx.fillRect(cx-3,cy-3,6,2);}
+  offHair((x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},cx,cy-8,p);
   // eyes
   const stateT=performance.now()/1000;
   const blink=((stateT+(charIdx*.31))%4)<.14;
   ctx.fillStyle='#111';
   ctx.fillRect(cx-3,cy-4,1,blink?1:2);ctx.fillRect(cx+2,cy-4,1,blink?1:2);
   if(state==='sleeping'){ctx.fillStyle='#555';ctx.fillRect(cx-3,cy-4,2,1);ctx.fillRect(cx+2,cy-4,2,1);}
-  // glasses
-  if(p.glasses||p.glasses2){
-    ctx.strokeStyle='#8a7a60';ctx.lineWidth=0.5;
-    ctx.strokeRect(cx-4,cy-5,3,3);ctx.strokeRect(cx+1,cy-5,3,3);
-    ctx.beginPath();ctx.moveTo(cx-1,cy-4);ctx.lineTo(cx+1,cy-4);ctx.stroke();
-  }
   // mouth (state-based)
   ctx.fillStyle='#8a4a3a';
   if(state==='working'){ctx.fillRect(cx-2,cy-1,4,1);}
@@ -2175,20 +2155,6 @@ function closeAgSheet(e){
 }
 
 // ── PIXEL-ART OFFICE CANVAS ──
-// Character palettes per the design spec
-// char_01: Strategist — dark brown slicked-back hair, charcoal-navy suit, light-blue shirt, blue-grey tie
-// char_02: Finder/Scout — light brown curtain-bangs + glasses, mustard yellow shirt, brown striped tie
-// char_03: Mentor/Coordinator — medium brown shaggy mop, light-blue rolled-up shirt, loose black tie
-// char_04: Assistant/receptionist — strawberry-blonde half-up, pastel pink cardigan, white blouse
-const OFF_P={
-  p1:{skin:'#f1c27d',hair:'#3b2209',shirt:'#ddeaff',tie:'#6b83a8',pants:'#2c3448',suit:'#2e3448'},   // Michael Scott: dark brown slick, charcoal-navy suit
-  p2:{skin:'#f5d5a8',hair:'#9b7a4a',shirt:'#f0c040',tie:'#7a5c30',pants:'#5a4a32',glasses:true},       // Dwight Schrute: curtain bangs, mustard shirt, glasses
-  p3:{skin:'#ffdbac',hair:'#7a5030',shirt:'#b8d8f0',tie:'#1a1a1a',pants:'#c8b890',rolled:true},        // Jim Halpert: shaggy brown, light-blue rolled shirt
-  p4:{skin:'#f6cfa6',hair:'#d4896a',shirt:'#f5f5f5',cardigan:'#dba8c8',woman:true},                    // Pam Beesly: strawberry blonde, pink cardigan
-  p5:{skin:'#e8b88a',hair:'#2a1a0e',shirt:'#f8f8f8',tie:'#8a6a4a',pants:'#4a4040',suit:'#6a6258',balding:true},  // Kevin Malone: dark balding, grey-brown suit
-  p6:{skin:'#8d5524',hair:'#1a1a1a',shirt:'#f8f8f8',tie:'#cc2222',pants:'#2a3060',suit:'#1e2a4a',mustache:true,glasses2:true},  // Stanley Hudson: dark skin, buzz+mustache, navy suit, red tie
-};
-
 // Map each agent slot (0-5) to a palette and animation role
 // state → animation: working→typist, idle→phoneGuy, sleeping→sleeper
 // Layout: 3 desks back row (ROW1), 3 desks front row (ROW2)
@@ -2248,36 +2214,16 @@ function drawOff(){
   }
   function offHead(cx,hy,p,eyes){
     R(cx-5,hy,10,11,p.skin);
-    if(p.woman){
-      // strawberry blonde half-up: wide top, side tendrils
-      R(cx-6,hy-1,12,4,p.hair);R(cx-6,hy-1,2,14,p.hair);R(cx+4,hy-1,2,14,p.hair);
-      // cardigan collar hint
-      R(cx+2,hy-2,3,2,'#dba8c8');
-    } else if(p.glasses){
-      // curtain bangs: center part
-      R(cx-5,hy-1,4,3,p.hair);R(cx+1,hy-1,4,3,p.hair);R(cx-5,hy-1,2,5,p.hair);R(cx+3,hy-1,2,5,p.hair);
-    } else if(p.rolled){
-      // shaggy mop: bigger, messier
-      R(cx-5,hy-1,10,4,p.hair);R(cx-6,hy,2,6,p.hair);R(cx+4,hy,2,5,p.hair);R(cx-4,hy-2,2,2,p.hair);R(cx+2,hy-2,2,2,p.hair);
-    } else {
-      // slicked-back: tight, smooth
-      R(cx-5,hy-1,10,2,p.hair);R(cx-5,hy-1,2,4,p.hair);R(cx-4,hy-1,8,1,p.hair);
-    }
     R(cx-6,hy+5,1,2,p.skin);R(cx+5,hy+5,1,2,p.skin);
-    // glasses overlay
-    if(p.glasses){ctx.strokeStyle='#8a7a60';ctx.lineWidth=0.5;ctx.strokeRect(cx-4,hy+4,4,3);ctx.strokeRect(cx+0,hy+4,4,3);}
+    offHair(R,cx,hy,p);
     if(eyes==='closed'){R(cx-3,hy+5,2,1,'#222');R(cx+1,hy+5,2,1,'#222');}
     else if(eyes!=='none'){const blink=((offT+cx*.13)%4)<.12;R(cx-3,hy+5,1,blink?1:2,'#111');R(cx+2,hy+5,1,blink?1:2,'#111');}
   }
   function offTorso(cx,ty,p,h){
-    const topC=p.cardigan||p.shirt;
-    R(cx-7,ty,14,h,topC);
-    if(p.cardigan){// blouse under cardigan: peek at collar
-      R(cx-3,ty,6,2,p.shirt||'#fff');
-    }
-    if(p.tie){R(cx-1,ty,2,h-2,p.tie);}
-    else if(!p.woman){R(cx-2,ty,4,2,p.skin);}
-    if(p.suit){// suit jacket over shirt
+    R(cx-7,ty,14,h,p.shirt);
+    if(p.hoodie){R(cx-2,ty+2,1,4,'#fff');R(cx+1,ty+2,1,4,'#fff');}
+    else if(!p.suit){R(cx-2,ty,4,2,p.skin);}
+    if(p.suit){// ז'קט פתוח
       R(cx-7,ty,3,h,p.suit);R(cx+4,ty,3,h,p.suit);
     }
   }
@@ -2289,7 +2235,7 @@ function drawOff(){
     offDesk(dx,y);R(cx-8,y,16,2,'#e4e4ea');
     for(let i=0;i<7;i++) R(cx-7+i*2,y,1,1,'#b9b9c4');
     const a=Math.sin(offT*speed)>0?-1:0,b=Math.sin(offT*speed+1.7)>0?-1:0;
-    R(cx-9,y-6,3,5,p.shirt||p.cardigan);R(cx+6,y-6,3,5,p.shirt||p.cardigan);
+    R(cx-9,y-6,3,5,p.shirt);R(cx+6,y-6,3,5,p.shirt);
     R(cx-7,y-1+a,3,2,p.skin);R(cx+4,y-1+b,3,2,p.skin);
     offMonitor(dx+36,y,'type');
     R(dx+3,y-3,4,3,'#fff');R(dx+7,y-2,1,1,'#fff');R(dx+4,y-3,2,1,'#6b3a1a');
@@ -2300,7 +2246,7 @@ function drawOff(){
     offTorso(cx,y-13,p,13);offHead(cx,y-25,p);
     const talk=Math.floor(offT*7)%3!==0&&(offT%5)<3.6;
     R(cx-1,y-17,2,talk?2:1,'#8a4a3a');
-    R(cx-10,y-19,3,9,p.shirt||p.cardigan);R(cx-9,y-21,3,3,p.skin);
+    R(cx-10,y-19,3,9,p.shirt);R(cx-9,y-21,3,3,p.skin);
     R(cx-7,y-24,2,8,'#151515');R(cx-7,y-24,2,1,'#e74c3c');
     offDesk(dx,y);R(cx-8,y,16,2,'#e4e4ea');R(cx+5,y-1,3,2,p.skin);
     offMonitor(dx+36,y,'call');
@@ -2313,7 +2259,7 @@ function drawOff(){
     offDesk(dx,y);R(cx-8,y,16,2,'#e4e4ea');
     R(cx-12,y-5,22,6,'#f6f6fb');R(cx-12,y,22,1,'#cfd0e0');
     R(cx-12,y-5,1,6,'#dcdcec');R(cx+9,y-5,1,6,'#dcdcec');
-    R(cx-11,y-4,3,3,p.shirt||p.cardigan);R(cx+6,y-4,3,3,p.shirt||p.cardigan);
+    R(cx-11,y-4,3,3,p.shirt);R(cx+6,y-4,3,3,p.shirt);
     offHead(cx-1,y-13+br,p,'closed');R(cx-2,y-6+br,2,1,'#8a4a3a');
     if(((offT%3)<1.5)) R(cx-3,y-5+br,1,2,'#9bd8ff');
     offMonitor(dx+36,y,'saver');
@@ -2395,12 +2341,12 @@ function drawOff(){
     R(cx-1+face,fy-29,2,gesture?2:1,'#8a4a3a');
     const up=gesture&&Math.sin(offT*5)>0;
     if(face<0){
-      R(cx-9,fy-25-(up?5:0),3,up?7:10,p.shirt||p.cardigan);
+      R(cx-9,fy-25-(up?5:0),3,up?7:10,p.shirt);
       R(cx-9,fy-(up?20:15),3,3,p.skin);
-      R(cx+6,fy-25,3,10,p.shirt||p.cardigan);R(cx+6,fy-15,3,3,p.skin);
+      R(cx+6,fy-25,3,10,p.shirt);R(cx+6,fy-15,3,3,p.skin);
     } else {
-      R(cx-9,fy-25,3,10,p.shirt||p.cardigan);R(cx-9,fy-15,3,3,p.skin);
-      R(cx+6,fy-25,3,10,p.shirt||p.cardigan);R(cx+6,fy-15,3,3,p.skin);
+      R(cx-9,fy-25,3,10,p.shirt);R(cx-9,fy-15,3,3,p.skin);
+      R(cx+6,fy-25,3,10,p.shirt);R(cx+6,fy-15,3,3,p.skin);
     }
   }
 
@@ -2428,7 +2374,7 @@ function drawOff(){
       {dx:OFF_DX[0],y:OFF_ROW2},{dx:OFF_DX[1],y:OFF_ROW2},
       {dx:OFF_DX[0],y:OFF_ROW3},{dx:OFF_DX[1],y:OFF_ROW3}
     ];
-    const allPalettes=[OFF_P.p1,OFF_P.p2,OFF_P.p3,OFF_P.p4,OFF_P.p5,OFF_P.p6];
+    const allPalettes=OFF_CHARS;
     const speeds=[22,26,18,24,20,28];
     const agents=d.agents;
 
