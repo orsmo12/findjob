@@ -2,9 +2,9 @@
 
 **A team of AI agents that runs a job search end to end, matched to your level and field, and is only allowed to say true things.**
 
-<p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="680" alt="findjob in 19 seconds: an office of six agents scans job boards, shows why a job fits, prepares the application kit and tracks every application"></a></p>
+<p align="center"><a href="https://findjob-web.vercel.app/?demo"><img src="docs/demo.gif" width="680" alt="findjob in 19 seconds: an office of six agents scans job boards, shows why a job fits, prepares the application kit and tracks every application"></a></p>
 
-<p align="center"><a href="https://findjob-web.vercel.app"><b>Open the app</b></a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
+<p align="center"><a href="https://findjob-web.vercel.app/?demo"><b>Try the demo</b></a> (no sign-up) · <a href="https://findjob-web.vercel.app">Open the app</a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
 
 <sub>Animated demo with sample jobs and companies. The interface is in Hebrew.</sub>
 
@@ -12,7 +12,7 @@ findjob reads your CV and a short questionnaire, then a team of six agents searc
 
 Built by **Or Smolarchik** (B.Sc. Computer Science, HIT). Hebrew-first mobile web app · Python agents · free API tiers only.
 
-**Live app:** https://findjob-web.vercel.app (sign in with Google or email)
+**Live app:** https://findjob-web.vercel.app (sign in with Google). Demo with sample jobs, no sign-up: https://findjob-web.vercel.app/?demo
 
 ## What it does
 
@@ -82,7 +82,7 @@ Built by **Or Smolarchik** (B.Sc. Computer Science, HIT). Hebrew-first mobile we
 | Server | Vercel serverless functions (Node) |
 | Data | Supabase: Postgres, Auth (Google / email), Row-Level Security |
 | Runs | GitHub Actions on a schedule, plus developer tools (end-to-end test, shadow run, calibration, health) |
-| Tests | 218 tests without keys (`python tests/run_all.py`), Playwright for screenshots and the end-to-end check |
+| Tests | 223 tests without keys (`python tests/run_all.py`), Playwright for screenshots and the end-to-end check |
 
 ## Repository layout
 
@@ -96,7 +96,7 @@ agent_core/            Python agents and shared code
 scripts/               nightly.py, assistant_job.py (entry points for Actions)
 prototype/src/         the app source (built into one HTML file by build.py)
 web/                   deployed app + Vercel serverless functions
-tests/                 218 tests: python tests/run_all.py
+tests/                 223 tests: python tests/run_all.py
 ```
 
 ## Running

@@ -47,6 +47,41 @@ LIGHT_IN_DARK = r"""async()=>{const out=new Set();const scan=()=>document.queryS
   return [...out]}"""
 
 
+DEMO = r"""async()=>{const out=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=async(n,f)=>{try{await f()}catch(e){out.push(n+': '+e.message)}};
+  await ok('open',()=>{if(ME||SB)throw Error('client');if(!document.querySelector('#demoBar button').offsetParent)throw Error('no bar');if(!document.querySelector('.dm-card'))throw Error('no card')});
+  /* כל כפתור גלוי בכל מסך נלחץ פעם אחת (חוץ מיציאה) */
+  for(const pg of ['main','jobs','apps','prep','linkedin','office','profile','settings'])await ok('page '+pg,async()=>{goPage(pg);await w(60);
+    const n=document.querySelectorAll('#pg-'+pg+' button').length;for(let i=0;i<n;i++){const b=document.querySelectorAll('#pg-'+pg+' button')[i];if(!b||!b.offsetParent||b.disabled)continue;
+      const t=b.textContent.trim().slice(0,30);try{b.click()}catch(e){out.push(pg+' "'+t+'": '+e.message)}await w(5);closeSheet();closeOnb();if(typeof tourEnd==='function'&&document.querySelector('#tour'))tourEnd();if(curPg!==pg)goPage(pg)}});
+  for(const t of ['details','letter','ref'])await ok('app '+t,()=>{for(const a of [...S.apps])openApp(a.id,t);closeSheet()});
+  for(const f of ['openAddJob','openOnb','confirmWipe','pushToggle','openFeedback'])await ok('lock '+f,()=>{window[f]?window[f]():eval(f+'()');if(!/אחרי הרשמה/.test(document.querySelector('#sheetBody').textContent))throw Error('open')});
+  await ok('chat',()=>{closeSheet();toggleChat(true);for(const q of ['מה הכי חשוב לעשות היום?','שאלה חופשית'])chatAsk(q);if(S.chat.filter(m=>m.role==='assistant').length<2)throw Error('no answer');toggleChat()});
+  setTheme('dark');save();setTheme('light');await w(900);
+  let net=0;try{await fetch('https://example.com/');net=1}catch(e){}if(net)out.push('network open');
+  return out}"""
+
+
+async def demo(b, path):
+    """מצב דמו: כל כפתור נלחץ, בלי שגיאות, בלי אף בקשה לשרת, ובלי לשנות את מה ששמור במכשיר של משתמש מחובר."""
+    bad = []
+    for w in (390, 1440):
+        cx = await b.new_context(viewport={"width": w, "height": 900})
+        pg = await cx.new_page()
+        errs, reqs = [], []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("request", lambda r: reqs.append(r.url) if r.url.startswith("http") and "fonts.g" not in r.url else None)
+        await pg.add_init_script("if(!localStorage.getItem('keep')){localStorage.setItem('keep','1');localStorage.setItem('findjob_state3','{\"mine\":1}');localStorage.setItem('fj_theme','light');localStorage.setItem('sb-x-auth-token','t')}")
+        await pg.goto("file://" + os.path.abspath(path) + "?demo")
+        await pg.wait_for_timeout(1500)
+        before = await pg.evaluate("JSON.stringify(localStorage)")
+        bad += [f"demo {w}px {x}" for x in await pg.evaluate(DEMO)]
+        if await pg.evaluate("JSON.stringify(localStorage)") != before:
+            bad.append(f"demo {w}px: האחסון במכשיר השתנה")
+        bad += [f"demo {w}px pageerror: {e}" for e in errs] + [f"demo {w}px בקשה: {u}" for u in reqs if not u.startswith("https://example.com/")]
+        await cx.close()
+    return bad
+
+
 async def main(path):
     async with async_playwright() as p:
         exe = "/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None
@@ -67,6 +102,7 @@ async def main(path):
                 bad += [f"{w}px dark: משטח בהיר {x}" for x in light]
             # שגיאות שקשורות לשרת האמיתי (אין רשת בבדיקה) לא נחשבות
             bad += [f"{w}px pageerror: {e}" for e in errs if not any(x in e for x in ("supabase", "fetch", "Failed to"))]
+        bad += await demo(b, path)
         await b.close()
     for x in bad:
         print("✗", x)

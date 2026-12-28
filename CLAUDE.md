@@ -14,7 +14,7 @@ findjob היא אפליקציית ווב לטלפון (עברית, מימין ל
 - מכתב פנייה נכתב אוטומטית לכל משרה שנשמרה. בציר הזמן של הגשה לא מופיעים שמות סוכנים.
 - מחשב: CSS לרוחב מחשב רק בתוך `@media (min-width:1024px)`, כדי שהטלפון לא ייפגע.
 - צבעים לפי 60-30-10: 60% ניטרלי (רקע וכרטיסים), 30% צפחה (`--brand`), 10% מנטה (`--mint`) רק למה שדורש תשומת לב עכשיו. ענבר ואדום רק כמשמעות.
-- לא משאירים בריפו קבצי בנייה זמניים (למשל `findjob.html` של הדמו).
+- לא משאירים בריפו קבצי בנייה זמניים.
 - סודות לא נכנסים לקוד, ל-commit או ליומן. הם נשמרים רק ב-GitHub Secrets וב-Vercel.
 
 ## כתוב פחות
@@ -58,6 +58,7 @@ findjob היא אפליקציית ווב לטלפון (עברית, מימין ל
 | `app3.js` | הגשות: `stepsOf`, `addStep`, `renderApps`, `appCard`, `timelineHtml`, `openNext`, `endApp`, `openMail`, `parseMail`, `funnelHtml` |
 | `app1_head.js`, `app1_tail.js`, `app4.js`, `onb_q.js`, `plan.js` | מצב כללי, שלבי הגשה, פרופיל, שאלון, מראה של תוכנית החיפוש |
 | `cloud.js` | התחברות וסנכרון עם Supabase |
+| `demo.js` | מצב דמו (`/?demo`): נתונים מומצאים, רשת ושמירה חסומות. פעולה חדשה שקוראת לשרת מתווספת לרשימה ב-`demoBoot` |
 | `office.*` | המשרד והאנימציה (לא משנים) |
 
 ### שרת: `web/`
@@ -73,7 +74,6 @@ findjob היא אפליקציית ווב לטלפון (עברית, מימין ל
 pip install httpx langgraph playwright --break-system-packages   # סביבה
 python3 tests/run_all.py                                         # כל הבדיקות, בלי מפתחות
 cd prototype/src && python3 build.py --cloud <SUPABASE_URL> <PUBLISHABLE_KEY> ../../web/index.html   # בנייה
-cd prototype/src && python3 build.py                             # דמו מקומי (למחוק את הקובץ אחר כך)
 ```
 - תחביר: מריצים `new Function` על כל `<script>` בקובץ הבנוי.
 - בדיקת עשן: `python3 scripts/smoke_ui.py web/index.html` (כל המסכים והלשוניות, 390 ו-1440). רצה גם ב-CI על כל push (`ci.yml`), יחד עם הבדיקות ובדיקה ש-`web/index.html` נבנה מחדש.

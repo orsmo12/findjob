@@ -1467,6 +1467,22 @@ a.row{color:inherit;text-decoration:none}
 .ab-full summary{font-size:13.5px;color:var(--brand);font-weight:500;cursor:pointer;list-style:none;padding:4px 0}.ab-full summary::-webkit-details-marker{display:none}
 .ab-full p{font-size:13.5px;line-height:1.6;color:var(--ink2);margin:8px 0 0}
 
+/* ── מצב דמו (demo.js) ── */
+.dm-or{display:flex;align-items:center;gap:12px;color:var(--ink3);font-size:13px;margin:12px 0}.dm-or:before,.dm-or:after{content:"";flex:1;height:1px;background:rgba(47,72,88,.16)}
+.dm-btn{border:1.5px solid var(--brand);color:var(--brand);font-weight:700}
+.dm-en{direction:ltr;text-align:left;font-size:13px;line-height:1.5;color:var(--ink2);margin:0 0 14px}.dm-en.c{text-align:center;margin:9px 0 2px}
+#demoBar{display:none}
+.demo{--dm:calc(42px + env(safe-area-inset-top,0px))}
+.demo #demoBar{display:flex;align-items:flex-end;position:fixed;top:0;left:0;right:0;height:var(--dm);z-index:400;background:#2F4858;color:#fff;font-size:13.5px}
+#demoBar>div{width:100%;max-width:430px;height:42px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+#demoBar button{background:#7FE0C3;color:#17303d;font-family:inherit;font-weight:700;font-size:13px;border:0;border-radius:9px;min-height:32px;padding:0 13px;cursor:pointer}
+.demo #topbar{top:var(--dm);padding-top:0}.demo #app{margin-top:var(--dm);height:calc(100dvh - var(--dm))}.demo #pages{padding-top:var(--topbar)}
+.dm-card{position:relative;text-align:left;background:var(--card,#fff);border:1px solid var(--glass-brd);border-radius:18px;padding:14px 16px 6px}
+.dm-card h2{font-size:16px;font-weight:700;margin:0 30px 4px 0;color:var(--ink)}.dm-card p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0 0 8px}
+.dm-r{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-top:1px solid rgba(47,72,88,.12);background:none;color:var(--brand);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;padding:0}
+.dm-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--ink3);font-size:16px;cursor:pointer}
+@media (min-width:1024px){#demoBar>div{max-width:none;padding:0 28px}.demo #drawerOverlay,.demo #drawerOverlay.open{top:var(--dm)}}
+
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -1649,9 +1665,11 @@ a.row{color:inherit;text-decoration:none}
 
 <script>
 const CLOUD={"url": "https://cavfthbkwosnwqdqkmap.supabase.co", "key": "sb_publishable_kTXa--U7akPkHozrbkw0Xg_w4_u5iOH"};
+/* מצב דמו (demo.js): ‎/?demo. נקבע לפני הכל, כדי ששום דבר לא ייקרא או יישמר במכשיר */
+const DEMO=/[?&]demo\b/.test(location.search);
 /* ערכת צבעים: בהיר (ברירת מחדל) / כהה / לפי המכשיר. נשמר במכשיר, נקבע לפני הציור הראשון */
 (()=>{let t='light';try{t=localStorage.getItem('fj_theme')||'light'}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)})();
-function setTheme(t){try{localStorage.setItem('fj_theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);if(typeof renderSettings==='function'&&curPg==='settings')renderSettings()}
+function setTheme(t){if(!DEMO)try{localStorage.setItem('fj_theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);if(typeof renderSettings==='function'&&curPg==='settings')renderSettings()}
 
 /* ═════════ helpers ═════════ */
 const $=id=>document.getElementById(id);
@@ -1662,9 +1680,9 @@ const _esc=esc; window.escB=x=>_esc(x).replace(BIDI_RNG,'\u2066$1\u2069');
 /* 10.12: C++ ו-C# בשורה בעברית יוצאים "++C". בידוד כיוון רק בטקסט לתצוגה (לא בשדות קלט, כדי שלא יישמרו תווים נסתרים) */
 window.escT=x=>escB(x).replace(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.]*[+#]+)/g,'$1\u2066$2\u2069');
 const LS={
-  get(k,d){try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},
-  clear(){try{Object.keys(localStorage).filter(k=>k.startsWith('findjob_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  get(k,d){if(DEMO)return d;try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){if(DEMO)return;try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},
+  clear(){if(DEMO)return;try{Object.keys(localStorage).filter(k=>k.startsWith('findjob_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 };
 const DAY=864e5;
 const daysAgoISO=n=>new Date(Date.now()-n*DAY).toISOString();
@@ -1727,14 +1745,7 @@ const N=key=>AG(key).name;
 function buildWorkflow(){
   const n=k=>N(k);
   if(typeof CLOUDM!=='undefined'&&CLOUDM&&window.__runsReady){CAREER.workflow=realWorkflow(n);return}
-  CAREER.workflow=[
-    {cmd:`${n('hunter')}.חיפוש לילה`,out:'41 משרות נאספו · 6 עברו את הסף · 3 סוננו כבכירות מדי',tag:'הושלם',state:'idle'},
-    {cmd:`${n('researcher')}.מחקר`,out:'Mobileye: תקציר חברה וממליצים אפשריים',tag:'עובד',state:'working'},
-    {cmd:`${n('assistant')}.מכתב`,out:'מכתב פנייה ל-Mobileye, לפי קורות החיים בלבד',tag:'ממתין',state:'idle'},
-    {cmd:`${n('coach')}.הכנה`,out:'ראיון ב-Monday.com: 5 שאלות ומבנה תשובה',tag:'הושלם',state:'idle'},
-    {cmd:`${n('linkedin')}.רדאר`,out:'3 פוסטים רלוונטיים מהיומיים האחרונים',tag:'עובד',state:'working'},
-    {cmd:`${n('strategist')}.תכנון`,out:'יעד השבוע: 5 הגשות טובות · 5 תגובות · פוסט אחד',tag:'מתוזמן',state:'idle'},
-  ];
+  CAREER.workflow=[];
 }
 /* תהליך העבודה: היומן החי של הסוכנים — מה כל אחד עושה, ומה הוא מעביר למי. החדש למעלה */
 function realWorkflow(n){
@@ -1751,37 +1762,7 @@ function realWorkflow(n){
 const DOMS=[CAREER]; let selDom=0, selAg=0;
 
 /* ═════════ data — jobs ═════════ */
-const DEMO_JOBS={
-  'j-mobileye':{co:'Mobileye',ini:'Me',c:['#0E7C86','#19A7A6'],title:'Computer Vision Student',loc:'ירושלים · משרת סטודנט',fit:4.5,
-    reasons:['OpenCV ו-TensorFlow — אותו stack של AI Smart Crosswalk','משרת סטודנט, מתאים לשנה ג׳','צוות מחקר שעובד עם Python ו-C++'],
-    gaps:['C++ מודרני (17/20) מופיע כדרישה'],tags:['Python','OpenCV','Deep Learning'],src:'אתר החברה',posted:1,salary:'₪60–75 לשעה',
-    desc:'הצטרפות לצוות אלגוריתמים בתחום זיהוי אובייקטים בזמן אמת. 24 שעות שבועיות לפחות, גמישות בתקופת מבחנים.',deck:true},
-  'j-guardz':{co:'Guardz',ini:'Gz',c:['#2B2D42','#4A4E78'],title:'Junior Software Engineer',loc:'תל אביב',fit:4.4,
-    reasons:['Python ו-Backend הם הליבה של המשרה','מוגדרת לג׳וניורים, ללא דרישת שנות ניסיון','סטארט-אפ סייבר בצמיחה עם צוות קטן'],
-    gaps:['Kubernetes — יתרון, לא חובה'],tags:['Python','AWS','REST'],src:'LinkedIn',posted:2,salary:'',
-    desc:'פיתוח שירותי backend לפלטפורמת אבטחה לעסקים קטנים. עבודה צמודה עם צוות המוצר.',deck:true},
-  'j-riskified':{co:'Riskified',ini:'Rf',c:['#3B5BDB','#5C7CFA'],title:'Junior Backend Engineer',loc:'תל אביב · היברידי',fit:4.1,
-    reasons:['Python ו-SQL מופיעים בראש הדרישות','תוכנית קליטה מסודרת לג׳וניורים'],
-    gaps:['Kafka','מערכות מבוזרות'],tags:['Python','SQL','Microservices'],src:'Greenhouse',posted:3,salary:'₪18–22K',
-    desc:'צוות Data Platform מחפש מהנדס backend לבניית pipelines של עיבוד עסקאות בזמן אמת.',deck:true},
-  'j-vhive':{co:'vHive',ini:'vH',c:['#F08C00','#FFA94D'],title:'Full Stack Developer',loc:'פתח תקווה',fit:4.0,
-    reasons:['React ו-Socket.IO — כמו המערכות בזמן אמת שבנית','Computer Vision ברחפנים, מתחבר לפרויקט שלך'],
-    gaps:['Docker','בסיסי נתונים גאוגרפיים'],tags:['React','Node.js','Real-time'],src:'Indeed',posted:4,salary:'',
-    desc:'פיתוח ממשק ניהול לצי רחפנים אוטונומיים, מהשרת ועד התצוגה.',deck:true},
-  'j-checkpoint':{co:'Check Point',ini:'CP',c:['#C2255C','#E64980'],title:'Software Engineer Student',loc:'תל אביב · משרת סטודנט',fit:3.9,
-    reasons:['C++ ו-Linux מהקורסים ומהפרויקטים','משרת סטודנט עם מסלול להמשך'],
-    gaps:['Networking','Reversing — יתרון'],tags:['C++','Linux'],src:'Comeet',posted:5,salary:'₪55–65 לשעה',
-    desc:'פיתוח רכיבי אבטחה בצוות Threat Prevention. נדרשות 20 שעות שבועיות.',deck:true},
-  'j-earnix':{co:'Earnix',ini:'Ex',c:['#2F9E44','#51CF66'],title:'Automation Engineer',loc:'רמת גן',fit:3.6,
-    reasons:['Python לאוטומציה ובדיקות'],gaps:['CI/CD','Selenium / Playwright'],tags:['Python','QA Automation'],src:'Indeed',posted:6,salary:'',
-    desc:'בניית תשתית בדיקות אוטומטיות למערכת תמחור ביטוחית.',deck:true},
-  'j-monday':{co:'Monday.com',ini:'mo',c:['#6741D9','#9775FA'],title:'Full-Stack Developer',loc:'תל אביב · היברידי',fit:4.6,
-    reasons:['React ו-TypeScript','צוות פלטפורמה עם Node.js'],gaps:['GraphQL'],tags:['React','TypeScript','Node.js'],src:'Greenhouse',posted:12,salary:'',
-    desc:'פיתוח full-stack בצוות פלטפורמה של Work OS.',deck:false},
-  'j-wix':{co:'Wix',ini:'Wx',c:['#1C1C1C','#495057'],title:'Frontend Engineer',loc:'תל אביב · היברידי',fit:4.2,
-    reasons:['React ו-TypeScript','רכיבי drag & drop מורכבים'],gaps:['בדיקות E2E'],tags:['React','TypeScript'],src:'אתר החברה',posted:14,salary:'',
-    desc:'פיתוח רכיבי עורך מתקדמים בצוות Editor.',deck:false},
-};
+const DEMO_JOBS={};   // 28.12: הדוגמאות עברו ל-demo.js (חברות מומצאות)
 /* משרות אמיתיות: אם נבנה עם קובץ התוצאות של דורון (memory/feed/jobs.json), רק הן מוצגות */
 const CLOUDM=typeof CLOUD!=='undefined'&&!!CLOUD;   // גרסת הענן: משתמש מחובר, נתונים ב-Supabase
 let FEEDD=(typeof FEED!=='undefined'&&FEED)?FEED:null;
@@ -1836,93 +1817,31 @@ const STATUSES={saved:'שמרתי',applied:'הגשתי',screening:'שיחה רא
 const CLOSED=['rejected','ghosted','withdrew','accepted','closed'];
 
 /* ═════════ agent messages (live in the Office) ═════════ */
-const UPDATES=[
-  {a:1,time:'לפני 12 דק׳',body:'סרקתי הלילה 41 משרות. 6 מתאימות לך, ו-3 בכירות מדי סיננתי.'},
-  {a:4,time:'לפני 40 דק׳',body:'מצאתי 2 פוסטים חמים של מגייסים בחברות שברשימה שלך. הכנתי לך תגובות.'},
-  {a:3,time:'לפני שעה',body:'ההכנה לראיון ב-Monday.com מוכנה: 5 שאלות, ולכל אחת דוגמה מהניסיון שלך.'},
-  {a:2,time:'לפני 3 שעות',body:'בדקתי את Guardz: צוות קטן שמגייס ג׳וניורים עכשיו. כדאי לפנות השבוע.'},
-  {a:5,time:'אתמול',body:'המכתב ל-Wix מוכן. הוא מבוסס רק על מה שכתוב בקורות החיים שלך.'},
-  {a:0,time:'יום ראשון',body:'יעד השבוע: 5 הגשות טובות, לא 15 מהירות. כרגע 2 מתוך 5.'},
-  {a:5,time:'יום ראשון',body:'Wix לא ענו כבר שבוע. הכנתי הודעת המשך קצרה.'},
-];
+const UPDATES=[];
 
 /* ═════════ LinkedIn ═════════ */
 const LI_URL='https://www.linkedin.com/';
 const liSearch=q=>'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(q);
-const POSTS=[
-  {id:'p1',author:'מיכל אברהם',role:'גיוס, Riskified',mins:22,lang:'he',why:'מגייסת בחברה שברשימה שלך',
-   text:'מגייסים 3 ג׳וניורים ל-Backend בצוות Data Platform. אם בניתם משהו אמיתי עם Python מחוץ לקורסים, אשמח לשמוע מה למדתם ממנו 👇',
-   drafts:[
-    {k:'ניסיון אישי',t:'בניתי מערכת סוכנים ב-Python ו-LangGraph שסורקת משרות כל לילה. הלקח הכי גדול שלי: להגביל קריאות API לפני שמגיעים לתקרה, לא אחרי. איך הצוות שלכם מתמודד עם עומסים בזמן אמת?'},
-    {k:'שאלה',t:'פוסט מעניין. בפרויקט AI Smart Crosswalk עבדתי עם Computer Vision ב-Python, ותמיד מתלבט מה עדיף להציג. מה הכי חשוב לכם לראות אצל ג׳וניור: עומק בפרויקט אחד או רוחב?'}]},
-  {id:'p2',author:'Daniel Cohen',role:'Engineering Manager, Guardz',mins:48,lang:'en',why:'מנהל פיתוח בחברה שמגייסת עכשיו',
-   text:'What separates a junior who ramps up in 3 months from one who takes a year? In my experience: asking good questions early, and writing things down.',
-   drafts:[
-    {k:'ניסיון אישי',t:'Agree. Writing a question down before asking it often answers half of it. As a student building a multi-agent app in Python, I am curious: how does your team make it easy for juniors to ask the other half?'},
-    {k:'שאלה',t:'Great point. Do you see a difference between juniors who ask in public channels and those who ask in private messages? Curious which one your team encourages, and why.'}]},
-  {id:'p3',author:'יעל בן-דוד',role:'CTO, vHive',mins:300,lang:'he',why:'Computer Vision, כמו הפרויקט שלך',
-   text:'שלוש שנים של Computer Vision על רחפנים לימדו אותנו שמודל טוב שווה פחות מ-pipeline נתונים טוב. מה הלקח הכי גדול שלכם מעבודה עם נתונים אמיתיים?',
-   drafts:[
-    {k:'ניסיון אישי',t:'מתחבר מאוד. ב-AI Smart Crosswalk עבדתי עם Computer Vision על צילומים מהעולם האמיתי, וזה בדיוק המקום שבו הנתונים קובעים. מעניין איך אתם מתייגים נתונים בקנה מידה כזה.'},
-    {k:'שאלה',t:'לקח חשוב. איך אתם מחליטים מתי להשקיע באיסוף נתונים חדשים ומתי בשיפור המודל הקיים?'}]},
-];
-const LI_FIXES=[
-  {id:'f1',t:'כותרת עם תפקיד ותחום',why:'מגייסים מחפשים לפי מילות מפתח בכותרת.',copy:'Computer Science Student @ HIT | Python · React · AI Agents | Looking for Junior Backend & AI roles'},
-  {id:'f2',t:'About עם תוצאות ומספרים',why:'"בניתי" חזק יותר כשרואים מה זה עשה.',copy:'Third-year CS student at HIT. I build things that run in production: Lifeboard, a multi-agent career platform in Python, LangGraph and Next.js that scans jobs every night, and AI Smart Crosswalk, a real-time computer vision system. Former logistics officer and deputy company commander in the IDF.'},
-  {id:'f3',t:'כישורים שחסרים',why:'כישורי AI הם מה שמחפשים היום.',copy:'LangGraph, FastAPI, Prompt Engineering, Computer Vision, Supabase'},
-  {id:'f4',t:'GitHub מחובר לפרופיל',why:'פרויקטים אמיתיים מקבלים יותר פניות ממגייסים.',copy:''},
-  {id:'f5',t:'Open to Work למגייסים בלבד',why:'מגייסים רואים שאתה זמין, בלי תווית על התמונה.',copy:''},
-];
-const PEOPLE=[
-  {id:'n1',name:'רוני שפירא',role:'Backend Engineer, Riskified',why:'בוגר HIT',note:'היי רוני, אני סטודנט שנה ג׳ במדעי המחשב ב-HIT ומתעניין בצוות ה-Backend ב-Riskified. אשמח להתחבר ולשמוע איך היה המעבר שלך מהלימודים לתעשייה.'},
-  {id:'n2',name:'נועה לוי',role:'Talent Acquisition, Mobileye',why:'מגייסת למשרות סטודנט',note:'היי נועה, אני סטודנט שנה ג׳ במדעי המחשב עם פרויקט Computer Vision בזמן אמת. ראיתי שאת מגייסת למשרות סטודנט ב-Mobileye ואשמח להתחבר.'},
-  {id:'n3',name:'איתי גולן',role:'Team Lead, Monday.com',why:'שירת ביחידה טכנולוגית',note:'היי איתי, יש לי ראיון בקרוב לצוות הפלטפורמה ב-Monday.com. אשמח להתחבר ולשמוע ממך על אופי העבודה בצוות.'},
-];
-const POST_DRAFT='בונה בפומבי: Lifeboard 🧵\n\nהשבוע עבדתי על "שומר תקציב" לסוכני ה-AI שלי: רכיב שמחליט אילו משימות חשובות עכשיו ואילו יכולות לחכות למחר, כדי שהמערכת תרוץ כל לילה בלי לעבור את מכסת ה-API.\n\nמה שלמדתי: מערכת טובה יודעת לעצור בזמן, לא רק לרוץ מהר.\n\nמה הרכיב הכי קטן שבניתם שחסך לכם הכי הרבה כאב ראש?';
+const POSTS=[];
+const LI_FIXES=[];
+const PEOPLE=[];
+const POST_DRAFT='';
 const WEEK_GOAL={comments:5,posts:1};
 
 /* ═════════ per-application extras ═════════ */
-const REFERRALS={
-  'j-monday':[{name:'איתי גולן',role:'Team Lead, Platform',why:'שירת ביחידה טכנולוגית'}],
-  'j-wix':[{name:'שירה כהן',role:'Frontend Engineer, Editor',why:'בוגרת HIT 2023'}],
-  'j-mobileye':[{name:'נועה לוי',role:'Talent Acquisition',why:'מגייסת למשרות סטודנט'}],
-  'j-guardz':[{name:'Daniel Cohen',role:'Engineering Manager',why:'פרסם השבוע על גיוס ג׳וניורים'}],
-  'j-riskified':[{name:'רוני שפירא',role:'Backend Engineer',why:'בוגר HIT'}],
-};
+const REFERRALS={};
 const refNote=(r,j)=>`היי ${r.name}, ראיתי שאתה ב-${j.co} ואני מתעניין במשרת ה-${nb(j.title)}. אני סטודנט למדעי המחשב. אשמח לשמוע ממך על הצוות, ואם זה מתאים, גם להמלצה.`;
-const PREP={
-  screening:{title:'שאלות סינון',lead:'מגייסים שולחים היום שאלות קצרות לפני השיחה הראשונה, בטקסט או בווידאו. אלה השאלות שכדאי להכין:',
-    qs:[{tag:'מוטיבציה',q:'למה דווקא החברה הזו?',h:'שני משפטים: משהו ספציפי במוצר שלהם, וקשר לפרויקט שלך.'},
-        {tag:'זמינות',q:'מתי אתה יכול להתחיל, וכמה שעות בשבוע?',h:'תשובה מדויקת, בלי "גמיש". זה מה שהמגייס מסמן בטופס.'},
-        {tag:'ניסיון',q:'ספר על פרויקט אחד שבנית מאפס.',h:'60 שניות: מה הבעיה, מה בנית, ומה יצא. מספר אחד לפחות.'}]},
-  interview:{title:'הכנה לראיון',lead:'השאלות מבוססות על מודעת המשרה ועל מה שנמצא על החברה. לחץ על שאלה כדי לראות איך לבנות את התשובה.',
-    qs:[{tag:'System Design',q:'איך היית מתכנן מערכת התראות לבורד עם מיליון משתמשים?',h:'<b>מבנה:</b> דרישות ← רכיבים (API, תור הודעות, workers, WebSocket) ← צוואר בקבוק ← פשרות. <b>מהניסיון שלך:</b> Socket.IO במערכות זמן אמת.'},
-        {tag:'Backend',q:'מה ההבדל בין SQL ל-NoSQL, ומתי תבחר בכל אחד?',h:'<b>בקצרה:</b> קשרים ועקביות ← SQL. סכמה גמישה וגדילה ← NoSQL. <b>דוגמה:</b> למה בחרת ב-Postgres ב-Lifeboard.'},
-        {tag:'פרויקט',q:'ספר על האתגר הטכני הכי קשה בפרויקט שאתה גאה בו.',h:'<b>STAR:</b> מצב ← משימה ← פעולה ← תוצאה. מבנק הסיפורים: "Lifeboard: מגבלת API".'},
-        {tag:'Debugging',q:'ספר על באג קשה שפתרת.',h:'<b>מה מחפשים:</b> שיטתיות. שחזור, בידוד, השערה, בדיקה, מניעה.'},
-        {tag:'צוות',q:'מה אתה עושה כשאתה לא מסכים עם החלטה של הצוות?',h:'<b>יתרון שלך:</b> השירות כסגן מ״פ. דוגמה להבעת עמדה, הקשבה והחלטה.'}]},
-};
+const PREP={screening:{title:'שאלות סינון',lead:'',qs:[]},interview:{title:'הכנה לראיון',lead:'',qs:[]}};
 
 /* ═════════ state ═════════ */
 function defaultState(){return{
   v:2,onboarded:false,
   profile:{name:'',first:'',cv:'',cvName:'',key:'',ans:{}},qi:0,team:{},
   decisions:{},skipReasons:{},
-  apps:REAL?[]:[
-    {id:'a-monday',jobId:'j-monday',status:'interview',date:daysAgoISO(6),iv:'רביעי, 14:00'},
-    {id:'a-wix',jobId:'j-wix',status:'applied',date:daysAgoISO(9)},
-  ],
-  todos:REAL?[]:[
-    {id:'t1',text:'להעלות את Lifeboard ל-GitHub עם README מסודר',done:false},
-    {id:'t2',text:'לבקש המלצה מהמרצה בקורס מערכות מבוזרות',done:false},
-    {id:'t3',text:'לעדכן את קורות החיים עם הפרויקט האחרון',done:true},
-  ],
+  apps:[],
+  todos:[],
   li:{handled:{},drafts:{},fixes:{},people:{},comments:0,posts:0},
-  stories:REAL?[]:[
-    {id:'s1',t:'Lifeboard: מגבלת API',b:'מצב: הסוכנים של Lifeboard צורכים מכסת API מוגבלת.\nמשימה: לשמור על ריצה יומית בלי לשלם.\nפעולה: תכננתי שומר תקציב שמתעדף משימות ודוחה את השאר.\nתוצאה: '},
-    {id:'s2',t:'AI Smart Crosswalk: נתונים אמיתיים',b:'מצב: מערכת Computer Vision למעבר חצייה חכם.\nמשימה: \nפעולה: \nתוצאה: '},
-    {id:'s3',t:'סגן מ״פ: החלטה תחת לחץ',b:'מצב: \nמשימה: \nפעולה: \nתוצאה: '},
-  ],
+  stories:[],
   history:[],notif:true,todoOpen:false,
 }}
 const SKEY=REAL?'state3':'state2';  // גרסה אמיתית מתחילה נקייה, בלי נתוני הדגמה
@@ -1947,16 +1866,7 @@ const hotPosts=()=>CLOUDM?((typeof LI!=='undefined'&&LI.posts)||[]).filter(p=>!S
 const fixesLeft=()=>CLOUDM?((typeof LI!=='undefined'&&LI.fixes)||[]).filter(f=>!S.li.fixes[f.id]):REAL?[]:LI_FIXES.filter(f=>!S.li.fixes[f.id]);
 const liScore=()=>Math.min(100,62+Object.keys(S.li.fixes).length*8);
 const nb=x=>String(x).replace(/ /g,'\u00A0');
-const letterFor=j=>`שלום,
-
-אני ${prof().name}, סטודנט שנה שלישית למדעי המחשב ב-HIT. ראיתי את משרת ה-${nb(j.title)} ב-${j.co}, והיא מתאימה בדיוק לכיוון שאני בונה.
-
-${j.reasons[0]}. בנוסף פיתחתי את Lifeboard, מערכת עם סוכני AI ב-Next.js ו-Python שמריצה כל לילה איסוף וניתוח של משרות.
-
-אשמח לשיחה קצרה כדי לשמוע עוד על הצוות.
-
-תודה,
-${prof().name}`;
+const letterFor=()=>'';
 const followText=j=>`שלום,
 
 הגשתי לפני כשבוע מועמדות למשרת ה-${nb(j.title)}. אני עדיין מאוד מעוניין ואשמח לדעת אם יש עדכון לגבי התהליך.
@@ -2436,7 +2346,7 @@ function syncChrome(){
   $('menuDot').hidden=!(q||hotPosts().length);
   {const d=$('drDev');if(d)d.hidden=!(CLOUDM&&typeof isOwner==='function'&&isOwner())}
   document.title=(q?`(${q}) `:'')+document.title.replace(/^\(\d+\)\s*/,'');   // מספר המשרות החדשות בלשונית
-  try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
+  if(!DEMO)try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
   const iv=S.apps.find(a=>a.status==='interview'&&a.iv);
   // 14.12: מועד בשורה הראשית והחברה מתחת (בשורה אחת זה נשבר באמצע)
   $('drIv').hidden=!iv; if(iv) $('drIvTxt').innerHTML=`${iv.iv?'ראיון '+escB(iv.iv):'ראיון'}<span class="dr-iv-co" dir="auto">${escB(JOBS[iv.jobId].co)}</span>`;
@@ -4422,7 +4332,9 @@ function cloudLogin(msg){
     <div class="field" style="margin-top:12px"><label for="loginEmail">המייל שלך</label><input id="loginEmail" class="ltr" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')cloudSend()">
     <div class="help" id="mailHelp"></div></div>
     <button class="btn btn-ghost btn-block" id="loginBtn" onclick="cloudSend()">שלחו לי קישור</button></details>`;
-  $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" id="googleBtn" onclick="cloudGoogle()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-inline-end:8px;vertical-align:-3px;background:#fff;border-radius:50%;padding:1px"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>המשך עם Google</button>`;
+  $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" id="googleBtn" onclick="cloudGoogle()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-inline-end:8px;vertical-align:-3px;background:#fff;border-radius:50%;padding:1px"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>המשך עם Google</button>
+    <div class="dm-or">או</div><button class="btn btn-ghost btn-block dm-btn" id="demoBtn" onclick="location.href=location.pathname+'?demo'">לראות דמו, בלי להירשם</button>
+    <p class="dm-en c" lang="en"><b>View the demo.</b> Sample jobs, no sign-up.</p>`;
   setTimeout(()=>$('splash').classList.add('hide'),400);
 }
 async function cloudGoogle(){
@@ -4485,7 +4397,7 @@ function cloudSync(){clearTimeout(_syncT);_syncT=setTimeout(async()=>{
 const BOOT_WAIT=12000;
 function bootFail(){const s=$('splash');if(!s||s.classList.contains('hide')||s.querySelector('.boot-err'))return;s.removeAttribute('aria-hidden');
   s.querySelector('.splash-tag').outerHTML=`<div class="boot-err" role="alert"><b>האפליקציה לא נטענה</b><p>כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</p><button class="btn btn-primary" onclick="location.reload()">לנסות שוב</button></div>`}
-function bootApp(){setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
+function bootApp(){if(DEMO){demoBoot();return}setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
 async function cloudBoot(){
   SB=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
   const {data:{session}}=await SB.auth.getSession();
@@ -4846,7 +4758,7 @@ async function prepPoll(){if(!_prep)return;prepBar();
 
 /* התראות לטלפון (Web Push). המפתח הציבורי של השרת. ריק = עוד לא הוגדר */
 const VAPID_PUB='BIJTs9qVwO1m9UMkTlwH31BdzRQcVen8aESezqiYeSad9bZuaBlyuvSmMQ6hBkLGEOUbH3NiXjyfUsmHULBhJxs';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(!DEMO&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 async function pushToggle(){
   if(S.push){try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
@@ -4926,6 +4838,101 @@ function openDev(){const ur=(RUNS||[]).find(x=>x.stats&&x.stats.usage_report),u=
       <span class="cd-s">${r.stats.failures.length} תקלות</span></summary><table class="dev-t"><tr><th>איפה</th><th>משתמש</th><th>שגיאה</th></tr>${r.stats.failures.slice(0,10).map(f=>`<tr><td dir="auto">${escB(f.where)}</td><td class="num">${escB(f.user)}</td><td dir="ltr">${escB(f.error)}</td></tr>`).join('')}</table></details>`).join('')
       :'<p class="card-sub">אין תקלות. הכל רץ.</p>'}</details>`)}
 function setFbStatus(k,v){S.fb_status=Object.assign({},S.fb_status);if(v)S.fb_status[k]=v;else delete S.fb_status[k];save();toast('נשמר. המשתמש יקבל עדכון בבוקר')}
+
+/* ═════════ מצב דמו: ‎/?demo ═════════
+   רץ רק בדפדפן: לא נוצר חיבור ל-Supabase, הדפדפן חוסם כל קריאת רשת (demoSeal), ושום דבר לא נשמר (LS ב-app1_head.js).
+   לכן משתמש מחובר שנכנס לדמו לא מושפע. כל החברות, המשרות והאנשים כאן מומצאים. רענון = התחלה מחדש. */
+function demoSeal(){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="connect-src 'none'; form-action 'none'";document.head.appendChild(m)}
+const demoExit=()=>{location.href=location.pathname};   // בלי ‎?demo: מסך הכניסה, או החשבון של מי שכבר מחובר
+function demoLock(){closeOnb();openSheet(`<h3 id="sheetTitle">זה זמין אחרי הרשמה</h3><p class="sheet-sub" style="margin:6px 0 4px">בדמו אפשר לראות ולנסות את כל המסכים, אבל בלי AI חי, בלי העלאת קבצים ובלי לשמור.</p>
+  <p lang="en" dir="ltr" class="dm-en">Live AI, uploads and saving are off in the demo. Sign up to use findjob with your own CV.</p>
+  <button class="btn btn-primary btn-block" onclick="demoExit()">להרשמה</button><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeSheet()">להמשיך בדמו</button>`)}
+
+function demoData(){
+  const iso=d=>new Date(Date.now()-d*DAY).toISOString(),ex=p=>'https://example.com/'+p;   // example.com: דומיין ששמור לדוגמאות
+  const mark=(bg,shape)=>/* base64: escB מוסיף תווי כיוון בין מספרים, וזה שובר נתיבי SVG */'data:image/svg+xml;base64,'+btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48"><rect width="48" height="48" fill="${bg}"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${shape}</g></svg>`);
+  const LG={Fernloop:mark('#2F6F62','<path d="M14 24c0-6 8-6 10 0s10 6 10 0-8-6-10 0-10 6-10 0"/>'),Mossbyte:mark('#4A7A46','<path d="M14 14h8v8h-8zM26 14h8v8h-8zM14 26h8v8h-8zM26 26h8v8h-8z"/>'),
+    Duskfern:mark('#5B4B8A','<path d="M31 29a12 12 0 1 1-12-15 9 9 0 0 0 12 15z"/>'),Brackenly:mark('#9A5B34','<path d="M24 36V13M24 22l-8-6M24 22l8-6M24 30l-8-6M24 30l8-6"/>'),Tidepine:mark('#2E6E8E','<path d="M11 20q6-6 13 0t13 0M11 29q6-6 13 0t13 0"/>'),
+    Kitestone:mark('#B5533C','<path d="M24 11l10 12-10 14-10-14zM14 23h20"/>'),Larkworks:mark('#B98322','<path d="M12 28l9-12 5 7 4-4 6 9z"/>'),Quillmoss:mark('#3E5C6A','<path d="M14 35c2-12 9-19 20-21-1 11-8 18-18 18"/>'),Otterbyte:mark('#34505F','<circle cx="24" cy="24" r="10"/><path d="M20 24h.1M28 24h.1"/>')};
+  const letter=(co,role,why)=>({v:9,checked:true,lang:'en',text:`Dear ${co} team,\n\nI am a third-year Computer Science student applying for the ${role} role. ${why}\n\nFor my StudyBuddy project I built a Python service with LLM agents and a React dashboard, and wrote automated tests for it. I would be glad to show you the code and talk about the choices behind it.\n\nThank you for your time,\nNoa Regev`});
+  const brief=(co,what,facts,why)=>({found:true,what,what_src:0,facts:facts.map(t=>({text:t,src:0})),why_you:why,sources:[{url:ex('about'),title:`אודות ${co} (מקור לדוגמה)`,domain:'example.com'}]});
+  const prep=qs=>({no_more_tasks:true,questions:qs.map(([tag,q,h])=>({tag,q,h})),tasks:[{title:'שירות קיצור קישורים',summary:'שרת קטן שמקבל קישור ארוך, מחזיר קישור קצר וסופר כניסות.',req:['REST API','מסד נתונים','בדיקות'],time:'3–4 שעות',solution:['טבלה אחת: מזהה, קישור, מונה','יצירת מזהה קצר ובדיקה שהוא פנוי','הפניה שמעדכנת את המונה','בדיקות לקישור לא תקין ולמזהה שלא קיים'],why:'מתרגלת את מה שהמשרה מבקשת: שירות, נתונים ובדיקות.',url:ex('task'),repo:'example/tasks'}]});
+  const edit=(after,why)=>({v:2,edits:[{before:'Built a study-planning app with LLM agents in Python and a React dashboard',after,why}]});
+  const J=(id,co,title,loc,fit,days,req,nice,role,company,x)=>{const has=a=>a.filter(r=>r[1]).map(r=>r[0]),no=a=>a.filter(r=>!r[1]).map(r=>r[0]),miss=no(req);
+    return Object.assign({id,co,title,loc,fit,posted_days:days,src:'אתר החברה',url:ex('jobs/'+id),logo:LG[co],reasons:has(req).slice(0,3),gaps:(miss.length?miss:no(nice)).slice(0,2),tags:has(req).filter(t=>/^[A-Za-z.+#]+$/.test(t)),
+      dims:{req,nice,gn:!miss.length,level:'ok',skills:`${has(req).length}/${req.length}`},desc:role,about:{role,company}},x||{})};
+  const Q=[['פרויקט','מה הפרויקט הכי טוב שבנית, ומה היה קשה בו?','מצב, משימה, פעולה, תוצאה. כדאי לתת מספר אחד לפחות.'],['Python','איך בודקים שירות שתלוי ב-API חיצוני?','תשובה מדומה בבדיקות, ובדיקה אחת מול ה-API האמיתי.'],['SQL','שאילתה איטית. מה בודקים קודם?','תוכנית הביצוע, אינדקסים, וכמה שורות חוזרות.']];
+  return{iso,
+    jobs:[
+      J('d1','Fernloop','Junior AI Engineer','תל אביב · היברידי',4.6,0,[['Python',1],['סוכנים מבוססי LLM',1],['React',1],['Git',1]],[['Docker',0],['תואר במדעי המחשב',1]],'פיתוח סוכנים מבוססי LLM ב-Python, וממשק ב-React שמציג את התוצאות ללקוחות.','סטארט-אפ קטן שבונה כלי AI לצוותי שירות.',{letter:letter('Fernloop','Junior AI Engineer','Building LLM agents that people rely on every day is the work I enjoy most.'),tailor:edit('Built LLM agents in Python and a React dashboard for a study-planning app','המודעה פותחת בסוכנים וב-Python')}),
+      J('d2','Mossbyte','Full Stack Developer','רמת גן',4.3,1,[['React',1],['Node.js',1],['SQL',1]],[['TypeScript',0]],'פיתוח מוצר לניהול לוחות זמנים, מהשרת ועד המסך.','חברת מוצר עם צוות פיתוח של שמונה אנשים.',{letter:letter('Mossbyte','Full Stack Developer','I like owning a feature from the database to the screen.')}),
+      J('d3','Duskfern','Python Developer','הרצליה · היברידי',4.1,1,[['Python',1],['REST APIs',1],['SQL',1]],[['Kafka',0]],'פיתוח שירותי צד שרת שמעבדים נתונים בזמן אמת.','פלטפורמה לניטור מערכות ענן.',{letter:letter('Duskfern','Python Developer','Python services and clean APIs are where I have the most practice.')}),
+      J('d4','Brackenly','QA Automation Engineer','תל אביב',3.8,2,[['Python',1],['Git',1],['Playwright',0]],[['CI/CD',0]],'כתיבת בדיקות אוטומטיות לאפליקציית ווב ולשירותים שמאחוריה.','מערכת הזמנות לעסקים קטנים.',{letter:letter('Brackenly','QA Automation Engineer','Writing tests for my own projects taught me how much they save later.')}),
+      J('d5','Kitestone','Backend Developer','תל אביב · היברידי',4.4,8,[['Python',1],['SQL',1],['בדיקות אוטומטיות',1]],[['Redis',0],['Docker',0]],'פיתוח שירותי צד שרת למערכת תשלומים.','חברת פינטק שמפתחת תשתית תשלומים לחנויות.',{letter:letter('Kitestone','Backend Developer','Payments need careful, well-tested code, and that is how I like to work.'),brief:brief('Kitestone','מפתחת תשתית תשלומים לחנויות קטנות.',['הצוות עובד ב-Python וב-PostgreSQL','גייסה השנה לצוות הפיתוח'],['פרויקט StudyBuddy כולל שירות Python עם בדיקות']),prep:prep(Q),tailor:edit('Built and tested a Python service with LLM agents and a React dashboard for a study-planning app','המודעה מדגישה בדיקות')}),
+      J('d6','Larkworks','Junior Software Engineer','פתח תקווה',4.2,5,[['Python',1],['React',1],['Git',1]],[['AWS',0]],'פיתוח כלים פנימיים לצוותי תפעול.','מערכת לניהול משלוחים.',{letter:letter('Larkworks','Junior Software Engineer','Tools that save people time every day are fun to build.'),brief:brief('Larkworks','מערכת לניהול משלוחים לעסקים.',['מפתחת את כל המוצר בישראל'],['ניסיון ב-React וב-Python']),prep:prep(Q),tailor:edit('Built a study-planning app: LLM agents in Python and a React dashboard','ניסוח קצר וברור יותר')}),
+      J('d7','Tidepine','Data Engineer','תל אביב',4.0,10,[['Python',1],['SQL',1]],[['Spark',0]],'בניית תהליכי נתונים וניטור האיכות שלהם.','ניתוח נתוני אנרגיה לבניינים.',{letter:letter('Tidepine','Data Engineer','I enjoy turning messy data into something people can trust.')}),
+      J('d8','Quillmoss','Frontend Developer','רעננה',3.9,14,[['React',1],['CSS',1]],[['TypeScript',0]],'פיתוח ממשק עריכה לצוותי תוכן.','כלי כתיבה לצוותים.',{letter:letter('Quillmoss','Frontend Developer','I care about interfaces that stay simple as they grow.')}),
+      J('d9','Otterbyte','Software Developer','חיפה',3.7,20,[['Python',1],['Git',1]],[['C++',0]],'פיתוח תוכנה למכשירי מדידה.','ציוד מדידה למעבדות.',{letter:letter('Otterbyte','Software Developer','Software that meets the physical world is a direction I want to learn.')})],
+    cv:`Noa Regev
+noa@example.com | Tel Aviv
+
+Profile
+Third-year Computer Science student who likes building useful tools with Python and React
+
+Projects
+StudyBuddy | 2026
+• Built a study-planning app with LLM agents in Python and a React dashboard
+• Wrote automated tests and a REST API with a SQL database
+Bus Watch | 2025
+• Built a Node.js app that shows live bus arrivals on a map
+
+Education
+B.Sc. in Computer Science, 2024 - present
+
+Skills
+Python, JavaScript, React, Node.js, SQL, Git, HTML, CSS`}}
+
+/* צ'אט: תשובות מוכנות לשאלות המוצעות. כל שאלה אחרת מקבלת הסבר, בלי AI */
+const DEMO_QA=[['איזו משרה חדשה הכי מתאימה לי?',/מתאימ|משרה חדשה/,'**Junior AI Engineer ב-Fernloop**, התאמה 4.6.\n- Python, React וסוכנים מבוססי LLM מופיעים בפרויקט StudyBuddy\n- חסר: Docker, אבל זה יתרון ולא חובה'],
+  ['תתרגל איתי ראיון ל-Kitestone',/תרגל|ראיון/,'בוא נתחיל. שאלה ראשונה: איך בודקים שירות שתלוי ב-API חיצוני?\n- רמז: תשובה מדומה בבדיקות, ובדיקה אחת מול ה-API האמיתי\n\nאחרי הרשמה אפשר לענות כאן ולקבל משוב.'],
+  ['מה הכי חשוב לעשות היום?',/חשוב|היום/,'1. להתכונן לראיון ב-Kitestone. השאלות כבר מוכנות.\n2. להגיש ל-Larkworks: המכתב מוכן, והמשרה מחכה כמה ימים.']];
+function demoChat(v){S.chat=S.chat||[];S.chat.push({role:'user',content:v});const hit=DEMO_QA.find(q=>q[0]===v)||DEMO_QA.find(q=>q[1].test(v)),r=hit?hit[2]:'בדמו אני עונה רק על השאלות המוכנות למטה. אחרי הרשמה אני עונה על כל שאלה, לפי קורות החיים והמשרות שלך.';
+  S.chat.push({role:'assistant',content:r});addBotMsg(r,null,S.chat.length-1);chatSugs()}
+
+function demoBar(){document.documentElement.classList.add('demo');
+  document.body.insertAdjacentHTML('afterbegin','<div id="demoBar" role="region" aria-label="מצב דמו"><div><span><b>דמו</b> · חברות ומשרות מומצאות</span><button onclick="demoExit()">להרשמה</button></div></div>')}
+function demoCard(){if(S.demoCardOff)return;const at=document.querySelector('#homeScroll .greet');if(!at)return;
+  at.insertAdjacentHTML('beforebegin',`<section class="dm-card" lang="en" dir="ltr" aria-labelledby="dmH"><button class="dm-x" aria-label="Close" onclick="S.demoCardOff=1;this.parentNode.remove()">✕</button><h2 id="dmH">You are in the findjob demo</h2><p>Six AI agents run a job search. The app is in Hebrew. Start here:</p>
+    ${[["goPage('jobs')",'See why a job fits'],["goPage('apps');openApp('a-d5','letter')",'Open a ready application kit'],["goPage('office')",'Visit the agents’ office']].map(([go,t])=>`<button class="dm-r" onclick="${go}"><span>${t}</span><span aria-hidden="true">›</span></button>`).join('')}</section>`)}
+
+function demoBoot(){
+  demoSeal();const D=demoData(),{iso}=D,iv=new Date(Date.now()+2*DAY);while([5,6].includes(iv.getDay()))iv.setDate(iv.getDate()+1);iv.setHours(14,0,0,0);
+  /* כל מה שדורש שרת, AI, קובץ או חשבון. שם שנמחק מהקוד יפיל את tests/test_demo.py */
+  openAddJob=submitAddJob=requestMoreTasks=prepNow=parseMail=cvTrim=openOnb=openQuestions=onCvFile=onCvEnFile=onLiFile=openFeedback=sendFeedback=pushToggle=confirmWipe=openLetterPrefs=openKitEdit=
+    saveGithub=saveLinkedin=savePortfolio=addTarget=editTarget=renameTarget=confirmTarget=addChannel=openCvSuggest=editCvText=cvEditOwn=saveAiKey=removeAiKey=akOpen=buildPack=demoLock;
+  akStatus=()=>'';targetCompanies=()=>realTargets()||[];   // בלי מצב מפתח, ובלי חברות מהקטלוג האמיתי
+  cloudChat=demoChat;chatSugs=()=>{$('chatSugs').innerHTML=DEMO_QA.map(q=>`<button onclick="chatAsk(this.textContent)">${escB(q[0])}</button>`).join('')};
+  const home=renderHome;renderHome=()=>{home();demoCard()};
+  document.addEventListener('click',e=>{const t=e.target.closest('a[target="_blank"],input[type=file],label[for]');if(!t)return;
+    if(t.tagName==='LABEL'){const f=$(t.htmlFor);if(!f||f.type!=='file')return}
+    e.preventDefault();e.stopPropagation();t.tagName==='A'?toast('בדמו הקישורים החיצוניים כבויים'):demoLock()},true);
+  Object.assign(S.profile,{first:'נועה',name:'נועה רגב',cv:D.cv,cvName:'Noa Regev CV.pdf',key:'demo',ans:{domains:['פיתוח תוכנה'],roles:['AI / ML','Full-Stack','Backend'],status:'סטודנט/ית',study:'לומד/ת לתואר',exp:'אין עדיין',scope:['משרה מלאה','משרה חלקית / משרת סטודנט'],locs:['תל אביב','גוש דן והמרכז'],mode:'היברידי',start:'מיידית',linkedin:'https://example.com/noa',github:'https://example.com/noa-code',salaryH:'לפי הצעה',kit:{email:'noa@example.com',phone:'050-0000000',city:'תל אביב',site:'https://example.com/noa',edu:'B.Sc. Computer Science, 2027',auth:'כן'}}});
+  setFeed({generated_at:iso(.2),stats:{too_senior:9},jobs:D.jobs});
+  const app=(n,status,d,x)=>({id:'a-d'+n,jobId:'d'+n,status,date:iso(d),letter:'',...x});
+  Object.assign(S,{onboarded:true,tourDone:true,ak_snooze:Date.now(),tips:{main:1,jobs:1,apps:1,prep:1,linkedin:1,office:1,profile:1,settings:1},decisions:{d5:'save',d6:'save',d7:'save',d8:'save',d9:'save'},
+    apps:[app(5,'interview',7,{when:iv.toISOString(),iv:iv.toLocaleDateString('he-IL',{weekday:'long'}).replace('יום ','')+', 14:00'}),app(6,'saved',4),app(7,'applied',9),app(8,'applied',3),app(9,'rejected',12,{stop:'applied'})],
+    todos:[{id:'t1',text:'להעלות את StudyBuddy ל-GitHub',done:false}],stories:[{id:'s1',t:'StudyBuddy: באג לפני ההצגה',b:'מצב: יום לפני ההצגה הסוכן החזיר תשובות ריקות.\nמשימה: למצוא את הסיבה.\nפעולה: הוספתי יומן ובדיקה, ומצאתי מגבלת קצב.\nתוצאה: ההצגה עבדה, והבדיקה נשארה.'}]});
+  LI={updated:iso(.2),fixes:[{id:'f1',t:'כותרת עם תפקיד ותחום',why:'מגייסים מחפשים לפי מילות מפתח בכותרת.',copy:'Computer Science Student | Python · React · LLM Agents'},{id:'f2',t:'תיאור עם פרויקט אחד',why:'פרויקט אמיתי מראה יותר מרשימת כישורים.',copy:'I built StudyBuddy, a study-planning app with LLM agents in Python and a React dashboard.'}],
+    posts:[{id:'p1',author:'גיוס Mossbyte',role:'פוסט לדוגמה',mins:null,lang:'he',why:'חברה שמגייסת עכשיו',url:'https://example.com/post',text:'מחפשים מפתחים בתחילת הדרך. ספרו לנו על פרויקט אחד שבניתם ומה למדתם ממנו.',drafts:[{k:'ניסיון אישי',t:'בניתי אפליקציה לתכנון לימודים עם סוכנים ב-Python. הלקח הכי גדול: לכתוב בדיקות לפני שמוסיפים עוד סוכן.'},{k:'שאלה',t:'מה אתם מעדיפים לראות: פרויקט אחד לעומק, או כמה קטנים?'}]}],
+    draft:'השבוע הוספתי בדיקות לסוכנים של StudyBuddy.\n\nמה שלמדתי: בדיקה קטנה שרצה בכל שינוי חוסכת שעות של חיפוש.'};
+  const run=(agent,d,stats)=>({agent,created_at:iso(d),stats});
+  RUNS=[run('assistant',.1,{brief_ai:{headline:'4 משרות חדשות מחכות לך',items:[{tone:'update',t:'ההכנה לראיון ב-Kitestone מוכנה',go:'prep'},{tone:'update',t:'מכתב פנייה מוכן ל-Larkworks',go:'apps'}]}}),
+    run('hunter',.12,{log:'156 משרות נאספו, 4 מתאימות לך'}),run('hunter',.12,{msg:'סרקתי 156 משרות. 4 מתאימות לך, ו-9 בכירות מדי סיננתי.',to:'assistant'}),run('assistant',.15,{log:'כותב מכתב ל-Larkworks, רק ממה שכתוב בקורות החיים'}),
+    run('assistant',.15,{msg:'המכתב ל-Larkworks מוכן. הוא מבוסס רק על קורות החיים והמודעה.'}),run('coach',.3,{log:'3 שאלות ומטלה אחת לראיון ב-Kitestone'}),run('coach',.3,{msg:'ההכנה לראיון ב-Kitestone מוכנה: 3 שאלות ומטלה לתרגול.'}),
+    run('researcher',.5,{log:'סקירת חברה על Kitestone'}),run('strategist',1.1,{log:'תוכנית החיפוש: 3 תפקידים, 2 אזורים'}),
+    run('hunter',.12,{boards:[{name:'Fernloop',status:'board',board:'אתר החברה',il:6,rel:2},{name:'Kitestone',status:'board',board:'אתר החברה',il:9,rel:1},{name:'Larkworks',status:'by_name_ok',n:1}]}),
+    run('coach',2,{skills:{cards:[{skill:'Docker',jobs:3,time:'סוף שבוע',what:'אריזה של שירות עם כל מה שהוא צריך כדי לרוץ.',how:'להוסיף Dockerfile לשירות של StudyBuddy.',examples:['Fernloop','Kitestone']}]}})];
+  window.__runsReady=true;applyTeam();demoBar();closeOnb();init()}
 
 bootApp();
 </script>

@@ -12,7 +12,9 @@ function cloudLogin(msg){
     <div class="field" style="margin-top:12px"><label for="loginEmail">המייל שלך</label><input id="loginEmail" class="ltr" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')cloudSend()">
     <div class="help" id="mailHelp"></div></div>
     <button class="btn btn-ghost btn-block" id="loginBtn" onclick="cloudSend()">שלחו לי קישור</button></details>`;
-  $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" id="googleBtn" onclick="cloudGoogle()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-inline-end:8px;vertical-align:-3px;background:#fff;border-radius:50%;padding:1px"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>המשך עם Google</button>`;
+  $('onbFoot').innerHTML=`<button class="btn btn-primary btn-block" id="googleBtn" onclick="cloudGoogle()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-inline-end:8px;vertical-align:-3px;background:#fff;border-radius:50%;padding:1px"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>המשך עם Google</button>
+    <div class="dm-or">או</div><button class="btn btn-ghost btn-block dm-btn" id="demoBtn" onclick="location.href=location.pathname+'?demo'">לראות דמו, בלי להירשם</button>
+    <p class="dm-en c" lang="en"><b>View the demo.</b> Sample jobs, no sign-up.</p>`;
   setTimeout(()=>$('splash').classList.add('hide'),400);
 }
 async function cloudGoogle(){
@@ -75,7 +77,7 @@ function cloudSync(){clearTimeout(_syncT);_syncT=setTimeout(async()=>{
 const BOOT_WAIT=12000;
 function bootFail(){const s=$('splash');if(!s||s.classList.contains('hide')||s.querySelector('.boot-err'))return;s.removeAttribute('aria-hidden');
   s.querySelector('.splash-tag').outerHTML=`<div class="boot-err" role="alert"><b>האפליקציה לא נטענה</b><p>כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</p><button class="btn btn-primary" onclick="location.reload()">לנסות שוב</button></div>`}
-function bootApp(){setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
+function bootApp(){if(DEMO){demoBoot();return}setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
 async function cloudBoot(){
   SB=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
   const {data:{session}}=await SB.auth.getSession();
@@ -436,7 +438,7 @@ async function prepPoll(){if(!_prep)return;prepBar();
 
 /* התראות לטלפון (Web Push). המפתח הציבורי של השרת. ריק = עוד לא הוגדר */
 const VAPID_PUB='BIJTs9qVwO1m9UMkTlwH31BdzRQcVen8aESezqiYeSad9bZuaBlyuvSmMQ6hBkLGEOUbH3NiXjyfUsmHULBhJxs';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(!DEMO&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 async function pushToggle(){
   if(S.push){try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}

@@ -1,6 +1,8 @@
+/* מצב דמו (demo.js): ‎/?demo. נקבע לפני הכל, כדי ששום דבר לא ייקרא או יישמר במכשיר */
+const DEMO=/[?&]demo\b/.test(location.search);
 /* ערכת צבעים: בהיר (ברירת מחדל) / כהה / לפי המכשיר. נשמר במכשיר, נקבע לפני הציור הראשון */
 (()=>{let t='light';try{t=localStorage.getItem('fj_theme')||'light'}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)})();
-function setTheme(t){try{localStorage.setItem('fj_theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);if(typeof renderSettings==='function'&&curPg==='settings')renderSettings()}
+function setTheme(t){if(!DEMO)try{localStorage.setItem('fj_theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);if(typeof renderSettings==='function'&&curPg==='settings')renderSettings()}
 
 /* ═════════ helpers ═════════ */
 const $=id=>document.getElementById(id);
@@ -11,9 +13,9 @@ const _esc=esc; window.escB=x=>_esc(x).replace(BIDI_RNG,'\u2066$1\u2069');
 /* 10.12: C++ ו-C# בשורה בעברית יוצאים "++C". בידוד כיוון רק בטקסט לתצוגה (לא בשדות קלט, כדי שלא יישמרו תווים נסתרים) */
 window.escT=x=>escB(x).replace(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.]*[+#]+)/g,'$1\u2066$2\u2069');
 const LS={
-  get(k,d){try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},
-  clear(){try{Object.keys(localStorage).filter(k=>k.startsWith('findjob_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  get(k,d){if(DEMO)return d;try{const v=localStorage.getItem('findjob_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){if(DEMO)return;try{localStorage.setItem('findjob_'+k,JSON.stringify(v))}catch(e){}},
+  clear(){if(DEMO)return;try{Object.keys(localStorage).filter(k=>k.startsWith('findjob_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 };
 const DAY=864e5;
 const daysAgoISO=n=>new Date(Date.now()-n*DAY).toISOString();
@@ -76,14 +78,7 @@ const N=key=>AG(key).name;
 function buildWorkflow(){
   const n=k=>N(k);
   if(typeof CLOUDM!=='undefined'&&CLOUDM&&window.__runsReady){CAREER.workflow=realWorkflow(n);return}
-  CAREER.workflow=[
-    {cmd:`${n('hunter')}.חיפוש לילה`,out:'41 משרות נאספו · 6 עברו את הסף · 3 סוננו כבכירות מדי',tag:'הושלם',state:'idle'},
-    {cmd:`${n('researcher')}.מחקר`,out:'Mobileye: תקציר חברה וממליצים אפשריים',tag:'עובד',state:'working'},
-    {cmd:`${n('assistant')}.מכתב`,out:'מכתב פנייה ל-Mobileye, לפי קורות החיים בלבד',tag:'ממתין',state:'idle'},
-    {cmd:`${n('coach')}.הכנה`,out:'ראיון ב-Monday.com: 5 שאלות ומבנה תשובה',tag:'הושלם',state:'idle'},
-    {cmd:`${n('linkedin')}.רדאר`,out:'3 פוסטים רלוונטיים מהיומיים האחרונים',tag:'עובד',state:'working'},
-    {cmd:`${n('strategist')}.תכנון`,out:'יעד השבוע: 5 הגשות טובות · 5 תגובות · פוסט אחד',tag:'מתוזמן',state:'idle'},
-  ];
+  CAREER.workflow=[];
 }
 /* תהליך העבודה: היומן החי של הסוכנים — מה כל אחד עושה, ומה הוא מעביר למי. החדש למעלה */
 function realWorkflow(n){
@@ -100,37 +95,7 @@ function realWorkflow(n){
 const DOMS=[CAREER]; let selDom=0, selAg=0;
 
 /* ═════════ data — jobs ═════════ */
-const DEMO_JOBS={
-  'j-mobileye':{co:'Mobileye',ini:'Me',c:['#0E7C86','#19A7A6'],title:'Computer Vision Student',loc:'ירושלים · משרת סטודנט',fit:4.5,
-    reasons:['OpenCV ו-TensorFlow — אותו stack של AI Smart Crosswalk','משרת סטודנט, מתאים לשנה ג׳','צוות מחקר שעובד עם Python ו-C++'],
-    gaps:['C++ מודרני (17/20) מופיע כדרישה'],tags:['Python','OpenCV','Deep Learning'],src:'אתר החברה',posted:1,salary:'₪60–75 לשעה',
-    desc:'הצטרפות לצוות אלגוריתמים בתחום זיהוי אובייקטים בזמן אמת. 24 שעות שבועיות לפחות, גמישות בתקופת מבחנים.',deck:true},
-  'j-guardz':{co:'Guardz',ini:'Gz',c:['#2B2D42','#4A4E78'],title:'Junior Software Engineer',loc:'תל אביב',fit:4.4,
-    reasons:['Python ו-Backend הם הליבה של המשרה','מוגדרת לג׳וניורים, ללא דרישת שנות ניסיון','סטארט-אפ סייבר בצמיחה עם צוות קטן'],
-    gaps:['Kubernetes — יתרון, לא חובה'],tags:['Python','AWS','REST'],src:'LinkedIn',posted:2,salary:'',
-    desc:'פיתוח שירותי backend לפלטפורמת אבטחה לעסקים קטנים. עבודה צמודה עם צוות המוצר.',deck:true},
-  'j-riskified':{co:'Riskified',ini:'Rf',c:['#3B5BDB','#5C7CFA'],title:'Junior Backend Engineer',loc:'תל אביב · היברידי',fit:4.1,
-    reasons:['Python ו-SQL מופיעים בראש הדרישות','תוכנית קליטה מסודרת לג׳וניורים'],
-    gaps:['Kafka','מערכות מבוזרות'],tags:['Python','SQL','Microservices'],src:'Greenhouse',posted:3,salary:'₪18–22K',
-    desc:'צוות Data Platform מחפש מהנדס backend לבניית pipelines של עיבוד עסקאות בזמן אמת.',deck:true},
-  'j-vhive':{co:'vHive',ini:'vH',c:['#F08C00','#FFA94D'],title:'Full Stack Developer',loc:'פתח תקווה',fit:4.0,
-    reasons:['React ו-Socket.IO — כמו המערכות בזמן אמת שבנית','Computer Vision ברחפנים, מתחבר לפרויקט שלך'],
-    gaps:['Docker','בסיסי נתונים גאוגרפיים'],tags:['React','Node.js','Real-time'],src:'Indeed',posted:4,salary:'',
-    desc:'פיתוח ממשק ניהול לצי רחפנים אוטונומיים, מהשרת ועד התצוגה.',deck:true},
-  'j-checkpoint':{co:'Check Point',ini:'CP',c:['#C2255C','#E64980'],title:'Software Engineer Student',loc:'תל אביב · משרת סטודנט',fit:3.9,
-    reasons:['C++ ו-Linux מהקורסים ומהפרויקטים','משרת סטודנט עם מסלול להמשך'],
-    gaps:['Networking','Reversing — יתרון'],tags:['C++','Linux'],src:'Comeet',posted:5,salary:'₪55–65 לשעה',
-    desc:'פיתוח רכיבי אבטחה בצוות Threat Prevention. נדרשות 20 שעות שבועיות.',deck:true},
-  'j-earnix':{co:'Earnix',ini:'Ex',c:['#2F9E44','#51CF66'],title:'Automation Engineer',loc:'רמת גן',fit:3.6,
-    reasons:['Python לאוטומציה ובדיקות'],gaps:['CI/CD','Selenium / Playwright'],tags:['Python','QA Automation'],src:'Indeed',posted:6,salary:'',
-    desc:'בניית תשתית בדיקות אוטומטיות למערכת תמחור ביטוחית.',deck:true},
-  'j-monday':{co:'Monday.com',ini:'mo',c:['#6741D9','#9775FA'],title:'Full-Stack Developer',loc:'תל אביב · היברידי',fit:4.6,
-    reasons:['React ו-TypeScript','צוות פלטפורמה עם Node.js'],gaps:['GraphQL'],tags:['React','TypeScript','Node.js'],src:'Greenhouse',posted:12,salary:'',
-    desc:'פיתוח full-stack בצוות פלטפורמה של Work OS.',deck:false},
-  'j-wix':{co:'Wix',ini:'Wx',c:['#1C1C1C','#495057'],title:'Frontend Engineer',loc:'תל אביב · היברידי',fit:4.2,
-    reasons:['React ו-TypeScript','רכיבי drag & drop מורכבים'],gaps:['בדיקות E2E'],tags:['React','TypeScript'],src:'אתר החברה',posted:14,salary:'',
-    desc:'פיתוח רכיבי עורך מתקדמים בצוות Editor.',deck:false},
-};
+const DEMO_JOBS={};   // 28.12: הדוגמאות עברו ל-demo.js (חברות מומצאות)
 /* משרות אמיתיות: אם נבנה עם קובץ התוצאות של דורון (memory/feed/jobs.json), רק הן מוצגות */
 const CLOUDM=typeof CLOUD!=='undefined'&&!!CLOUD;   // גרסת הענן: משתמש מחובר, נתונים ב-Supabase
 let FEEDD=(typeof FEED!=='undefined'&&FEED)?FEED:null;

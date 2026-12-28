@@ -29,7 +29,7 @@ function syncChrome(){
   $('menuDot').hidden=!(q||hotPosts().length);
   {const d=$('drDev');if(d)d.hidden=!(CLOUDM&&typeof isOwner==='function'&&isOwner())}
   document.title=(q?`(${q}) `:'')+document.title.replace(/^\(\d+\)\s*/,'');   // מספר המשרות החדשות בלשונית
-  try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
+  if(!DEMO)try{if('setAppBadge' in navigator)q?navigator.setAppBadge(q):navigator.clearAppBadge()}catch(e){}
   const iv=S.apps.find(a=>a.status==='interview'&&a.iv);
   // 14.12: מועד בשורה הראשית והחברה מתחת (בשורה אחת זה נשבר באמצע)
   $('drIv').hidden=!iv; if(iv) $('drIvTxt').innerHTML=`${iv.iv?'ראיון '+escB(iv.iv):'ראיון'}<span class="dr-iv-co" dir="auto">${escB(JOBS[iv.jobId].co)}</span>`;
