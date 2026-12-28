@@ -2,11 +2,11 @@
 
 **A team of AI agents that runs a job search end to end, matched to your level and field, and is only allowed to say true things.**
 
-<p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="680" alt="findjob demo: six agents, jobs ranked against the CV, what fits and what is missing, company research and application tracking"></a></p>
+<p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="680" alt="findjob in 19 seconds: an office of six agents scans job boards, shows why a job fits, prepares the application kit and tracks every application"></a></p>
 
 <p align="center"><a href="https://findjob-web.vercel.app"><b>Open the app</b></a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
 
-<sub>The demo uses sample jobs and companies. The interface is in Hebrew.</sub>
+<sub>Animated demo with sample jobs and companies. The interface is in Hebrew.</sub>
 
 findjob reads your CV and a short questionnaire, then a team of six agents searches jobs twice a day, ranks them against your CV, researches the companies you save, writes tailored cover letters, prepares you for interviews and suggests CV and LinkedIn improvements. Every generated sentence is checked against its source (your CV, the job ad, or a cited web page) before you see it, and nothing happens in your accounts without you: the agents draft, you approve and act.
 
