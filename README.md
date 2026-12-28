@@ -4,9 +4,9 @@
 
 <p align="center"><a href="https://findjob-web.vercel.app"><img src="docs/demo.gif" width="820" alt="findjob demo: new jobs ranked against the CV, saving a job, a ready cover letter, and tracking applications"></a></p>
 
-<p align="center"><a href="https://findjob-web.vercel.app"><b>Open the app</b></a> · <a href="https://github.com/orsmo12/orsmo12/blob/main/assets/findjob-video.mp4"><b>▶ Watch the 43-second video</b></a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
+<p align="center"><a href="https://findjob-web.vercel.app"><b>Open the app</b></a> · <a href="#the-agents">The agents</a> · <a href="#how-ranking-works">How ranking works</a> · <a href="#architecture">Architecture</a></p>
 
-<sub>The demo and the video use sample jobs and companies. The interface is in Hebrew.</sub>
+<sub>The demo uses sample jobs and companies. The interface is in Hebrew.</sub>
 
 findjob reads your CV and a short questionnaire, then a team of six agents searches jobs twice a day, ranks them against your CV, researches the companies you save, writes tailored cover letters, prepares you for interviews and suggests CV and LinkedIn improvements. Every generated sentence is checked against its source (your CV, the job ad, or a cited web page) before you see it, and nothing happens in your accounts without you: the agents draft, you approve and act.
 
