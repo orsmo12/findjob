@@ -8,7 +8,7 @@
 <title>findjob</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- לא חוסם: אם Google Fonts לא עונה, האפליקציה נפתחת עם גופן המערכת -->
 <style>
 /* ══════════════════════════════
    OFFICE SCREEN — v15 layout
@@ -220,6 +220,9 @@ label.btn,label.drop{cursor:pointer}
 .wordmark::after{content:'';width:.22em;height:.22em;border-radius:50%;background:var(--brand-hi);margin-inline-start:.06em;transform:translateY(-.02em)}
 .splash-in .wordmark{font-size:30px}
 .splash-tag{font-size:13px;color:var(--ink3)}
+.boot-err{text-align:center;max-width:280px;margin-top:10px;color:var(--ink2);font-size:14px;line-height:1.55}
+.boot-err b{display:block;font-size:17px;color:var(--ink)}
+.boot-err p{margin:4px 0 16px}
 
 /* ── shell ── */
 #app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:430px;margin:0 auto;display:flex;overflow:hidden}
@@ -1468,7 +1471,7 @@ a.row{color:inherit;text-decoration:none}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-2.49.4.js"></script>
 </head>
 <body>
 <div id="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1813,9 +1816,14 @@ function gapTxt(g){g=String(g||'').trim().replace(/\.$/,'');for(let k=0;k<3;k++)
 function srcName(j){let h='';try{h=new URL(j.url).hostname}catch(e){}
   return /(^|\.)linkedin\.com$/.test(h)?'LinkedIn':/(^|\.)indeed\.com$/.test(h)?'Indeed':h==='t.me'?'Telegram':h&&/^(linkedin|indeed|google jobs|telegram|comeet|workday|smartrecruiters)$/i.test(j.src||'')?'אתר החברה':j.src||''}
 function adAt(j){const n=srcName(j);return n==='אתר החברה'?' באתר החברה':/^(LinkedIn|Indeed|Telegram)$/.test(n)?` ב-${n}`:''}
+/* 28.12: "עד שנתיים" / "0–2 שנים" מתקיים גם בלי ניסיון. תצוגה בלבד (הציון לא משתנה), ורק כשהסוכן קבע שהניסיון מתאים לרמה.
+   TODO: להעביר ל-hunter.computed_fit אחרי calibrate, כשהכלי לא ידפיס שמות משרות ביומן הציבורי */
+const ZERO_YRS=/(^|[^\d])0\s*(?:-|–|to|עד)\s*\d|\bup to (?:\d+|one|two|three) years?|עד (?:שנה|שנתיים|\d+ שנ)/i;
+function zeroYrs(d){if(!d||d.level!=='ok'||!Array.isArray(d.req))return d||null;const req=d.req.map(r=>r[1]||!ZERO_YRS.test(r[0])?r:[r[0],1]);
+  return Object.assign({},d,{req,gn:d.gn||req.every(r=>r[1])})}
 function fromFeed(f){const o={};f.jobs.forEach((j,i)=>{let h=0;for(const ch of j.co)h=(h*31+ch.charCodeAt(0))>>>0;
-  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)),
-    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
+  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)).filter(g=>!(j.dims&&j.dims.level==='ok'&&ZERO_YRS.test(g))),
+    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:zeroYrs(j.dims),check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
 let JOBS=CLOUDM?{}:FEEDD?fromFeed(FEEDD):DEMO_JOBS;
 function feedWhen(){if(!FEEDD||!FEEDD.generated_at)return'';const d=new Date(FEEDD.generated_at),h=Math.round((Date.now()-d)/36e5);
   return h<1?'מהשעה האחרונה':h<24?`מלפני ${h===1?'שעה':h===2?'שעתיים':h+' שעות'}`:`מ-${d.toLocaleDateString('he-IL')}`}
@@ -2558,14 +2566,19 @@ const ICO={
 };
 
 /* ═════════ לוח בקרה ═════════ */
+const byFit=(x,y)=>((JOBS[y.jobId]||{}).fit||0)-((JOBS[x.jobId]||{}).fit||0);
 function nextSteps(){
   const out=[],hp=hotPosts(),q=queue();
   if(hp.length&&(CLOUDM||!REAL)) out.push({ic:ICO.li,c:'i-amber',b:hp.length===1?'פוסט ששווה להגיב עליו':`${hp.length} פוסטים ששווה להגיב עליהם`,s:CLOUDM?'תגובות מוכנות להעתקה':`הראשון פורסם לפני ${Math.min(...hp.map(p=>p.mins))} דק׳`,w:CLOUDM?null:['עכשיו','w-urgent'],go:"goPage('linkedin')"});
   S.apps.filter(a=>a.status==='interview').forEach(a=>out.push({ic:ICO.cal,c:'i-amber',b:`ראיון ב-${JOBS[a.jobId].co}${a.iv?', '+a.iv:''}`,s:'ההכנה מוכנה',w:['השבוע','w-soon'],go:`openPrep('${a.jobId}')`}));
   S.apps.filter(a=>a.status==='screening').forEach(a=>out.push({ic:ICO.cal,c:'i-sky',b:`שיחה ראשונה עם ${JOBS[a.jobId].co}`,s:'ההכנה מחכה לך',go:`openPrep('${a.jobId}')`}));
+  /* 28.12: משרה טובה ששמרת ומחכה יומיים עולה למעלה (עד 2). קודם השמורות היו בסוף ונחתכו אחרי 5 שורות */
+  const saved=S.apps.filter(a=>a.status==='saved').sort(byFit),hot=saved.filter(a=>JOBS[a.jobId].fit>=4&&daysSince(a.date)>=2).slice(0,2);
+  const svStep=a=>({ic:ICO.send,c:'i-green',b:`${JOBS[a.jobId].co}: שמרת ועוד לא הגשת`,s:`התאמה ${JOBS[a.jobId].fit} · נשמרה ${agoTxt(daysSince(a.date))}${lettered(JOBS[a.jobId])?' · המכתב מוכן':''}`,go:`openApp('${a.id}','letter')`});
+  hot.forEach(a=>out.push(svStep(a)));
   if(q.length) out.push({ic:ICO.jobs,c:'i-green',b:q.length===1?'משרה חדשה מחכה לך':`${q.length} משרות חדשות מחכות לך`,s:q.slice(0,2).map(id=>JOBS[id].co).join(', ')+(q.length>2?` ועוד ${q.length-2}`:''),go:"goPage('jobs')"});
   S.apps.filter(followDue).forEach(a=>out.push({ic:ICO.mail,c:'i-teal',b:`${JOBS[a.jobId].co} לא ענו ${daysSince(a.date)} ימים`,s:'הודעת המשך מוכנה',go:`openApp('${a.id}','details')`}));
-  S.apps.filter(a=>a.status==='saved').forEach(a=>out.push({ic:ICO.send,c:'i-green',b:`${JOBS[a.jobId].co}: שמרת ועוד לא הגשת`,s:'המכתב מוכן',go:`openApp('${a.id}','letter')`}));
+  saved.filter(a=>!hot.includes(a)).forEach(a=>out.push(svStep(a)));
   const fl=(REAL&&!CLOUDM)?0:fixesLeft().length; if(fl) out.push({ic:ICO.spark,c:'i-teal',b:fl===1?'שיפור אחד לפרופיל LinkedIn':`${fl} שיפורים לפרופיל LinkedIn`,s:'טקסט מוכן להעתקה',go:"goPage('linkedin','liFixes')"});
   return out;
 }
@@ -2950,7 +2963,8 @@ function renderApps(){S.apps.forEach(stepsOf);
   if(!S.apps.length){$('seg').innerHTML='';$('appsList').innerHTML=historyHtml(true)+`<div class="empty"><div class="empty-ic">📋</div><h3>עוד אין הגשות</h3><p>משרות ששמרת יופיעו כאן, עם מכתב פנייה מוכן.</p><button class="btn btn-primary" onclick="goPage('jobs')">למשרות</button></div>`;return}
   const by={open:[],progress:[],waiting:[],closed:[]};S.apps.forEach(a=>by[groupOf(a)].push(a));
   const when=a=>a.when?new Date(a.when).getTime():9e15;
-  by.open.sort((x,y)=>when(x)-when(y));by.progress.sort((x,y)=>(soonOf(y)-soonOf(x))||((REACH[y.status]||0)-(REACH[x.status]||0)));
+  by.open.sort((x,y)=>when(x)-when(y)||byFit(x,y));   // בלי מועד: ההתאמה הגבוהה ראשונה
+  by.progress.sort((x,y)=>(soonOf(y)-soonOf(x))||((REACH[y.status]||0)-(REACH[x.status]||0)));
   by.waiting.sort((x,y)=>(x.status==='saved')-(y.status==='saved')||new Date(x.date)-new Date(y.date));   // הוותיקות ראשונות, "עוד לא הוגש" בסוף
   by.closed.sort((x,y)=>new Date((lastStep(y)||{}).at||y.date)-new Date((lastStep(x)||{}).at||x.date));
   if(!appGrp||!by[appGrp].length)appGrp=GRP.map(([k])=>k).find(k=>by[k].length);
@@ -4521,6 +4535,11 @@ function cloudSync(){clearTimeout(_syncT);_syncT=setTimeout(async()=>{
   for(const id of ids){const v=S.decisions[id]||null;if((_decSnap[id]||null)===v||!JOBS[id])continue;
     const {error}=await SB.from('jobs').update({decision:v}).eq('user_id',ME.id).eq('id',id);if(!error){if(v)_decSnap[id]=v;else delete _decSnap[id]}}
 },700)}
+/* 28.12: הרכיב של Supabase נטען מאצלנו (web/vendor). אם הטעינה נכשלה או נתקעה: הודעה וכפתור במקום מסך פתיחה בלי סוף */
+const BOOT_WAIT=12000;
+function bootFail(){const s=$('splash');if(!s||s.classList.contains('hide')||s.querySelector('.boot-err'))return;s.removeAttribute('aria-hidden');
+  s.querySelector('.splash-tag').outerHTML=`<div class="boot-err" role="alert"><b>האפליקציה לא נטענה</b><p>כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</p><button class="btn btn-primary" onclick="location.reload()">לנסות שוב</button></div>`}
+function bootApp(){setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
 async function cloudBoot(){
   SB=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
   const {data:{session}}=await SB.auth.getSession();
@@ -4962,7 +4981,7 @@ function openDev(){const ur=(RUNS||[]).find(x=>x.stats&&x.stats.usage_report),u=
       :'<p class="card-sub">אין תקלות. הכל רץ.</p>'}</details>`)}
 function setFbStatus(k,v){S.fb_status=Object.assign({},S.fb_status);if(v)S.fb_status[k]=v;else delete S.fb_status[k];save();toast('נשמר. המשתמש יקבל עדכון בבוקר')}
 
-cloudBoot();
+bootApp();
 </script>
 </body>
 </html>

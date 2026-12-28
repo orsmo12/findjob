@@ -113,7 +113,8 @@ function renderApps(){S.apps.forEach(stepsOf);
   if(!S.apps.length){$('seg').innerHTML='';$('appsList').innerHTML=historyHtml(true)+`<div class="empty"><div class="empty-ic">📋</div><h3>עוד אין הגשות</h3><p>משרות ששמרת יופיעו כאן, עם מכתב פנייה מוכן.</p><button class="btn btn-primary" onclick="goPage('jobs')">למשרות</button></div>`;return}
   const by={open:[],progress:[],waiting:[],closed:[]};S.apps.forEach(a=>by[groupOf(a)].push(a));
   const when=a=>a.when?new Date(a.when).getTime():9e15;
-  by.open.sort((x,y)=>when(x)-when(y));by.progress.sort((x,y)=>(soonOf(y)-soonOf(x))||((REACH[y.status]||0)-(REACH[x.status]||0)));
+  by.open.sort((x,y)=>when(x)-when(y)||byFit(x,y));   // בלי מועד: ההתאמה הגבוהה ראשונה
+  by.progress.sort((x,y)=>(soonOf(y)-soonOf(x))||((REACH[y.status]||0)-(REACH[x.status]||0)));
   by.waiting.sort((x,y)=>(x.status==='saved')-(y.status==='saved')||new Date(x.date)-new Date(y.date));   // הוותיקות ראשונות, "עוד לא הוגש" בסוף
   by.closed.sort((x,y)=>new Date((lastStep(y)||{}).at||y.date)-new Date((lastStep(x)||{}).at||x.date));
   if(!appGrp||!by[appGrp].length)appGrp=GRP.map(([k])=>k).find(k=>by[k].length);

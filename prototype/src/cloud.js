@@ -71,6 +71,11 @@ function cloudSync(){clearTimeout(_syncT);_syncT=setTimeout(async()=>{
   for(const id of ids){const v=S.decisions[id]||null;if((_decSnap[id]||null)===v||!JOBS[id])continue;
     const {error}=await SB.from('jobs').update({decision:v}).eq('user_id',ME.id).eq('id',id);if(!error){if(v)_decSnap[id]=v;else delete _decSnap[id]}}
 },700)}
+/* 28.12: הרכיב של Supabase נטען מאצלנו (web/vendor). אם הטעינה נכשלה או נתקעה: הודעה וכפתור במקום מסך פתיחה בלי סוף */
+const BOOT_WAIT=12000;
+function bootFail(){const s=$('splash');if(!s||s.classList.contains('hide')||s.querySelector('.boot-err'))return;s.removeAttribute('aria-hidden');
+  s.querySelector('.splash-tag').outerHTML=`<div class="boot-err" role="alert"><b>האפליקציה לא נטענה</b><p>כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</p><button class="btn btn-primary" onclick="location.reload()">לנסות שוב</button></div>`}
+function bootApp(){setTimeout(bootFail,BOOT_WAIT);cloudBoot().catch(e=>{console.error(e);bootFail()})}
 async function cloudBoot(){
   SB=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
   const {data:{session}}=await SB.auth.getSession();

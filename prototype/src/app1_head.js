@@ -165,9 +165,14 @@ function gapTxt(g){g=String(g||'').trim().replace(/\.$/,'');for(let k=0;k<3;k++)
 function srcName(j){let h='';try{h=new URL(j.url).hostname}catch(e){}
   return /(^|\.)linkedin\.com$/.test(h)?'LinkedIn':/(^|\.)indeed\.com$/.test(h)?'Indeed':h==='t.me'?'Telegram':h&&/^(linkedin|indeed|google jobs|telegram|comeet|workday|smartrecruiters)$/i.test(j.src||'')?'אתר החברה':j.src||''}
 function adAt(j){const n=srcName(j);return n==='אתר החברה'?' באתר החברה':/^(LinkedIn|Indeed|Telegram)$/.test(n)?` ב-${n}`:''}
+/* 28.12: "עד שנתיים" / "0–2 שנים" מתקיים גם בלי ניסיון. תצוגה בלבד (הציון לא משתנה), ורק כשהסוכן קבע שהניסיון מתאים לרמה.
+   TODO: להעביר ל-hunter.computed_fit אחרי calibrate, כשהכלי לא ידפיס שמות משרות ביומן הציבורי */
+const ZERO_YRS=/(^|[^\d])0\s*(?:-|–|to|עד)\s*\d|\bup to (?:\d+|one|two|three) years?|עד (?:שנה|שנתיים|\d+ שנ)/i;
+function zeroYrs(d){if(!d||d.level!=='ok'||!Array.isArray(d.req))return d||null;const req=d.req.map(r=>r[1]||!ZERO_YRS.test(r[0])?r:[r[0],1]);
+  return Object.assign({},d,{req,gn:d.gn||req.every(r=>r[1])})}
 function fromFeed(f){const o={};f.jobs.forEach((j,i)=>{let h=0;for(const ch of j.co)h=(h*31+ch.charCodeAt(0))>>>0;
-  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)),
-    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:j.dims||null,check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
+  o[j.id]={co:j.co,ini:coIni(j.co),c:PALETTE[h%PALETTE.length],title:j.title,loc:j.loc,fit:j.fit,reasons:j.reasons||[],gaps:gapFix((j.gaps||[]).map(gapTxt).filter(Boolean)).filter(g=>!(j.dims&&j.dims.level==='ok'&&ZERO_YRS.test(g))),
+    partial:!!j.partial,tags:j.tags||[],src:j.src,posted:j.posted_days,salary:j.salary||'',desc:String(j.desc||'').replace(/[*#_`>\\]/g,'').replace(/\s+/g,' ').trim(),url:j.url,logo:j.logo||'',site:j.site||'',letter:j.letter||null,brief:j.brief||null,prep:j.prep||null,tailor:j.tailor||null,about:j.about||null,lvl:j.level_gap||'',dims:zeroYrs(j.dims),check:j.check||null,closed_at:j.closed_at||null,warn:j.warn||'',deck:true}});return o}
 let JOBS=CLOUDM?{}:FEEDD?fromFeed(FEEDD):DEMO_JOBS;
 function feedWhen(){if(!FEEDD||!FEEDD.generated_at)return'';const d=new Date(FEEDD.generated_at),h=Math.round((Date.now()-d)/36e5);
   return h<1?'מהשעה האחרונה':h<24?`מלפני ${h===1?'שעה':h===2?'שעתיים':h+' שעות'}`:`מ-${d.toLocaleDateString('he-IL')}`}

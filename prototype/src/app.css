@@ -73,6 +73,9 @@ label.btn,label.drop{cursor:pointer}
 .wordmark::after{content:'';width:.22em;height:.22em;border-radius:50%;background:var(--brand-hi);margin-inline-start:.06em;transform:translateY(-.02em)}
 .splash-in .wordmark{font-size:30px}
 .splash-tag{font-size:13px;color:var(--ink3)}
+.boot-err{text-align:center;max-width:280px;margin-top:10px;color:var(--ink2);font-size:14px;line-height:1.55}
+.boot-err b{display:block;font-size:17px;color:var(--ink)}
+.boot-err p{margin:4px 0 16px}
 
 /* ── shell ── */
 #app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:430px;margin:0 auto;display:flex;overflow:hidden}
